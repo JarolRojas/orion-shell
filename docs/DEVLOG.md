@@ -2,6 +2,18 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-002] 2026-12-08 — Configurable Global Translucency Sliders in Nexus & Live Hyprland Blur (`orion`)
+- **Requested task:** Add subtle translucency across the bar, launcher, drawers, and toasts, and make it configurable directly from Nexus.
+- **Solution summary:**
+  - Added two live `SliderRow` controls (`Surface opacity` -> `GlobalConfig.appearance.transparency.base`, `Card opacity` -> `GlobalConfig.appearance.transparency.layers`) directly below the `Transparency` toggle in `modules/nexus/pages/WallpaperAndStyle.qml` (`15207867`).
+  - Updated `services/Colours.qml::reloadHyprRules()` to emit a valid named Hyprland 0.57.2 Lua `hl.layer_rule` (`name = "caelestia-drawers-blur"`) with dynamic `ignore_alpha` so Kawase blur updates in real time as the sliders move (`15207867`).
+  - Switched `modules/utilities/toasts/ToastItem.qml` background colors to `Colours.tPalette.*` so system toasts share shell translucency (`15207867`).
+  - Applied an initial frosted-glass preset (`base: 0.76, layers: 0.48`) in `~/.config/caelestia/shell.json` and lowered `ignore_alpha` to `0.15` in `~/.config/hypr/hyprland.lua`.
+- **Files touched:** `modules/nexus/pages/WallpaperAndStyle.qml`, `services/Colours.qml`, `modules/utilities/toasts/ToastItem.qml`, `docs/plans/001-nexus-translucency-sliders-and-blur.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-002` | Plan: `docs/plans/001-nexus-translucency-sliders-and-blur.md` | Commits: `15207867`
+- **Verification:** `./tools/check-gates.sh` (pass: 19 QML files), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors), `hyprctl reload` (`ok`).
+- **Next step:** User tests `Super + I` -> `Wallpaper & style` -> `Surface opacity` / `Card opacity` live sliders across bar, launcher, dashboard, and toasts.
+
 ## [T-001] 2026-12-08 — Fork Caelestia v2.5.0, Configurable Left/Right Bar Position & Compact Notifications/Toasts (`orion`)
 - **Requested task:** Fork `caelestia-dots/shell` into `JarolRojas/orion-shell`, add a live Nexus setting to anchor the vertical bar on Left or Right (mirroring opposing side drawers cleanly), and make notifications and system toasts slightly more compact.
 - **Solution summary:**

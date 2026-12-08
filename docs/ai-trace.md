@@ -2,6 +2,16 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-002] 2026-12-08 — Configurable Global Translucency Sliders in Nexus & Live Hyprland Blur (`orion`) {#t-002}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-002]`) | **Plan:** `docs/plans/001-nexus-translucency-sliders-and-blur.md`
+- **Commits (immutable):** `15207867` — `feat(appearance): add Nexus translucency sliders and live Hyprland blur`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 61s, 0 Kimi / 0 Claude tokens)` — attempt 1 applied all edits and hit `max_turns (12)`; attempt 2 verified `./tools/check-gates.sh` and committed `15207867`.
+- **Technical reasoning & mental model:**
+  - Caelestia already computes translucent `Colours.tPalette.*` from `GlobalConfig.appearance.transparency.{enabled,base,layers}`, but Nexus only exposed the boolean toggle (leaving `base` stuck at opaque `0.85`). Adding two `SliderRow` controls wired directly to `GlobalConfig.appearance.transparency.{base,layers}` unlocks real-time glassmorphism tuning across bar, launcher, dashboard, popouts, sidebar, OSD, notifications, and toasts.
+  - Hyprland 0.57.2 Lua `hl.layer_rule` requires a `name` field; emitting a single named `caelestia-drawers-blur` rule keeps live Kawase blur synced with `transparency.base`.
+- **Handoff notes for next AI:**
+  - `GlobalConfig.appearance.transparency` writes directly to `~/.config/caelestia/shell.json`; no `OrionConfig.qml` duplication is needed for translucency.
+
 ## [T-001] 2026-12-08 — Fork Caelestia v2.5.0, Configurable Left/Right Bar Position & Compact Notifications/Toasts (`orion`) {#t-001}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-001]`)
 - **Commits (immutable):**

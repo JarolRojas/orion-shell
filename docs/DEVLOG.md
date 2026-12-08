@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-013] 2026-12-08 — Launcher `>wallpaper` Left/Right Navigation & Reliable Live Theme Preview (`orion`)
+- **Requested task:** Allow navigating the launcher `>wallpaper` carousel with Up/Left (previous) and Down/Right (next), and ensure the shell theme previews live as the user moves between wallpapers.
+- **Solution summary:**
+  - Added `Keys.onLeftPressed` (`decrementCurrentIndex`) and `Keys.onRightPressed` (`incrementCurrentIndex`) when `list.showWallpapers` is active in `modules/launcher/Content.qml`, passing cursor movement through normally in standard search mode (`aebb4349`).
+  - Added 60 ms debouncing and single-flight queueing (`previewDebounce` + `previewColourQueued` + `onExited` relaunch) to `services/Wallpapers.qml`, removed the `Colours.scheme === "dynamic"` preview restriction, guarded `onStreamFinished` against stale post-close outputs, and reset `pendingPreviewClear` cleanly (`aebb4349`).
+- **Files touched:** `modules/launcher/Content.qml`, `services/Wallpapers.qml`, `docs/plans/016-launcher-wallpaper-arrows-and-live-theme.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-013` | Plan: `016` | Commits: `aebb4349`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User tests `Super + Space` -> `>wallpaper`, navigates with Up/Left and Down/Right, and verifies live theme preview.
+
 ## [T-012] 2026-12-08 — Per-App System Tray Visibility Filter & Nexus Tray App Toggles (`orion`)
 - **Requested task:** Let users choose individually which system tray apps are shown or hidden on the taskbar (including `Status.Passive` apps like Spotify) instead of globally showing all passive icons.
 - **Solution summary:**

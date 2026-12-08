@@ -2,6 +2,14 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-013] 2026-12-08 — Launcher `>wallpaper` Left/Right Navigation & Reliable Live Theme Preview (`orion`) {#t-013}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-013]`) | **Plan:** `docs/plans/016-launcher-wallpaper-arrows-and-live-theme.md`
+- **Commits (immutable):** `aebb4349` — `feat(launcher): support left/right wallpaper navigation and live theme preview`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 26s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - Setting `getPreviewColoursProc.running = true` while a previous `caelestia wallpaper -p` process was still running was a silent no-op in Quickshell, dropping colour previews during arrow navigation.
+  - A 60 ms `previewDebounce` timer plus a `previewColourQueued` flag checked in `onExited` guarantees the latest selected wallpaper always renders its live palette without spawning concurrent Python processes or leaking preview colours after `stopPreview()`.
+
 ## [T-012] 2026-12-08 — Per-App System Tray Visibility Filter & Nexus Tray App Toggles (`orion`) {#t-012}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-012]`) | **Plans:** `docs/plans/014-tray-per-app-visibility-backend.md`, `docs/plans/015-nexus-tray-apps-toggles.md`
 - **Commits (immutable):**

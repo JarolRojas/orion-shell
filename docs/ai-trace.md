@@ -2,6 +2,14 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-015] 2026-12-09 — Fix Stale Hyprland Borders & Restore Race on Wallpaper Preview Cancel (`orion`) {#t-015}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-015]`) | **Plan:** `docs/plans/019-fix-preview-cancel-borders-and-restore-race.md`
+- **Commits (immutable):** `9c444888` — `fix(launcher): restore borders and system theme cleanly on wallpaper preview cancel`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 21s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - In QML, `onShowPreviewChanged` runs synchronously before dependent `readonly property` bindings (`palette: showPreview ? preview : current`) re-evaluate; reading `root.showPreview ? root.preview : root.current` directly inside `syncHyprBorders()` eliminates the stale-border bug on cancel.
+  - Deferring `--restore` to `getPreviewColoursProc.onExited` whenever `getPreviewColoursProc.running` is true eliminates the parallel-process race where an in-flight `--wallpaper` preview could finish after `--restore`.
+
 ## [T-014] 2026-12-09 — Full System Theme Live Preview During Launcher `>wallpaper` Navigation (`orion`) {#t-014}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-014]`) | **Plans:** `docs/plans/017-live-system-theme-wallpaper-preview.md`, `docs/plans/018-fix-apply-preview-theme-import-path.md`
 - **Commits (immutable):**

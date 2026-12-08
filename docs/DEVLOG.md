@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-015] 2026-12-09 — Fix Stale Hyprland Borders & Restore Race on Wallpaper Preview Cancel (`orion`)
+- **Requested task:** Fix Hyprland window borders staying stuck on the previewed wallpaper's color when cancelling `>wallpaper` with `Escape` (and verify no other properties stay stuck).
+- **Solution summary:**
+  - Updated `services/Colours.qml::syncHyprBorders()` to read directly from `root.showPreview ? root.preview : root.current` instead of the intermediate `palette` binding so `onShowPreviewChanged` never sends stale preview border colors on cancel (`9c444888`).
+  - Added `restoreAfterExit` in `services/Wallpapers.qml` so cancelling while `getPreviewColoursProc` is still mid-flight defers `--restore` until `onExited`, preventing in-flight terminal/GTK preview writes from racing past restore (`9c444888`).
+- **Files touched:** `services/Colours.qml`, `services/Wallpapers.qml`, `docs/plans/019-fix-preview-cancel-borders-and-restore-race.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-015` | Plan: `019` | Commits: `9c444888`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User validates cancelling `>wallpaper` with `Escape` restores borders, terminal, GTK, and shell cleanly.
+
 ## [T-014] 2026-12-09 — Full System Theme Live Preview During Launcher `>wallpaper` Navigation (`orion`)
 - **Requested task:** Update not only the shell bar/launcher but also Hyprland window borders, open terminals (Ghostty), and GTK / color-scheme apps in real time as the user moves through wallpapers in `>wallpaper`, reverting cleanly on cancel (`Escape`).
 - **Solution summary:**

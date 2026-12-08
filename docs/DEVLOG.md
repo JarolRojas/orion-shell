@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-011] 2026-12-08 — `logout` Exit Icon & Protect Underlying Windows From `Super+Q` / `Super+H` in Empty Drawer (`orion`)
+- **Requested task:** Change the taskbar hidden-drawer exit button icon to an open-door exit arrow (`logout`), and prevent `Super+Q` from closing windows behind an empty hidden drawer.
+- **Solution summary:**
+  - Updated `exitHiddenBtn` in `modules/bar/Bar.qml` from `"close"` to `"logout"` (`dabdd2eb`).
+  - Guarded `Super+Q` and `Super+H` in `~/.config/hypr/hyprland.lua` so when `mon.active_special_workspace` is open and the focused window does not belong to that special workspace, neither keybind closes or hides the underlying window behind the drawer.
+- **Files touched:** `modules/bar/Bar.qml`, `docs/plans/013-hidden-drawer-logout-icon.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-011` | Plan: `013` | Commits: `dabdd2eb`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p` + `hyprctl reload` (`ok`, 0 errors), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User validates the `logout` icon and `Super+Q` safety inside an empty hidden drawer.
+
 ## [T-010] 2026-12-08 — Restrict Hidden Drawer Exit Strictly to Keyboard & Taskbar Exit Button (`orion`)
 - **Requested task:** Prevent exiting the hidden drawer by clicking or scrolling on the workspace pill so exiting only happens via `Super+Shift+H` or the circular taskbar exit button.
 - **Solution summary:**

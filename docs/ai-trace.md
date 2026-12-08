@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-011] 2026-12-08 — `logout` Exit Icon & Protect Underlying Windows From `Super+Q` / `Super+H` in Empty Drawer (`orion`) {#t-011}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-011]`) | **Plan:** `docs/plans/013-hidden-drawer-logout-icon.md`
+- **Commits (immutable):** `dabdd2eb` — `style(bar): use logout icon on hidden drawer exit button`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 20s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - When an empty `special:hidden-<ws>` workspace is opened in Hyprland, keyboard focus stays on the last active window in the regular workspace underneath. Checking `drawer and drawer.name ~= "" and (not win.workspace or win.workspace.name ~= drawer.name)` in `hyprland.lua` prevents `Super+Q` from killing (and `Super+H` from silently hiding) windows behind the dimmed glass.
+
 ## [T-010] 2026-12-08 — Restrict Hidden Drawer Exit Strictly to Keyboard & Taskbar Exit Button (`orion`) {#t-010}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-010]`) | **Plan:** `docs/plans/012-disable-workspace-pill-exit-special.md`
 - **Commits (immutable):** `e95159a4` — `fix(bar): prevent exiting hidden drawer via workspace pill`

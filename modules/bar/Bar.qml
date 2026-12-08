@@ -130,10 +130,54 @@ ColumnLayout {
             DelegateChoice {
                 roleValue: "workspaces"
                 delegate: EntryWrapper {
-                    Workspaces {
-                        objectName: "taskbarWorkspaces"
-                        screen: root.screen
-                        fullscreen: root.fullscreen
+                    ColumnLayout {
+                        id: wsCol
+
+                        spacing: exitHiddenBtn.visible ? Tokens.spacing.small : 0
+
+                        readonly property bool onSpecial: (Hypr.monitorFor(root.screen)?.lastIpcObject.specialWorkspace?.name ?? "") !== "" && !root.fullscreen
+
+                        Workspaces {
+                            Layout.alignment: Qt.AlignHCenter
+                            objectName: "taskbarWorkspaces"
+                            screen: root.screen
+                            fullscreen: root.fullscreen
+                        }
+
+                        StyledRect {
+                            id: exitHiddenBtn
+
+                            Layout.alignment: Qt.AlignHCenter
+                            implicitWidth: Tokens.sizes.bar.innerWidth
+                            implicitHeight: wsCol.onSpecial ? Tokens.sizes.bar.innerWidth : 0
+                            radius: Tokens.rounding.full
+                            color: Colours.palette.m3tertiary
+                            opacity: wsCol.onSpecial ? 1 : 0
+                            visible: opacity > 0
+                            clip: true
+
+                            Behavior on implicitHeight {
+                                Anim {}
+                            }
+
+                            Behavior on opacity {
+                                Anim {
+                                    type: Anim.DefaultEffects
+                                }
+                            }
+
+                            StateLayer {
+                                color: Colours.palette.m3onTertiary
+                                onClicked: Hypr.closeSpecial(root.screen)
+                            }
+
+                            MaterialIcon {
+                                anchors.centerIn: parent
+                                text: "close"
+                                color: Colours.palette.m3onTertiary
+                                fontStyle: Tokens.font.icon.medium
+                            }
+                        }
                     }
                 }
             }

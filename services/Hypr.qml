@@ -52,6 +52,12 @@ Singleton {
         dispatch(usingLua ? `hl.dsp.workspace.toggle_special("${name}")` : `togglespecialworkspace ${name}`);
     }
 
+    function closeSpecial(screen: ShellScreen): void {
+        const specialName = monitorFor(screen)?.lastIpcObject.specialWorkspace?.name ?? "";
+        if (specialName)
+            toggleSpecial(trimWsName(specialName));
+    }
+
     function cycleSpecialWorkspace(direction: string): void {
         const openSpecials = workspaces.values.filter(w => w.name.startsWith("special:") && w.lastIpcObject.windows > 0);
 

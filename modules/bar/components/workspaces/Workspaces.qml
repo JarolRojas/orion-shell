@@ -177,8 +177,6 @@ StyledClippingRect {
                     return;
                 if (Hypr.activeWsId !== ws)
                     Hypr.focusWorkspace(ws);
-                else
-                    Hypr.toggleSpecial("special");
             }
         }
 

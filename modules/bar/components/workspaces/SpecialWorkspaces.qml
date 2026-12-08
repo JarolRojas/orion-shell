@@ -227,7 +227,9 @@ Item {
                 if (match)
                     Hypr.toggleSpecial(Hypr.trimWsName(match.name));
             } else {
-                Hypr.toggleSpecial("special");
+                const activeName = root.monitor?.lastIpcObject.specialWorkspace?.name ?? "";
+                if (activeName)
+                    Hypr.toggleSpecial(Hypr.trimWsName(activeName));
             }
         }
     }

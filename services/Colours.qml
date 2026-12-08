@@ -84,7 +84,7 @@ Singleton {
 
     function reloadHyprRules(): void {
         if (Hypr.usingLua) {
-            const alpha = Math.max(0.05, Math.round((transparency.base - 0.05) * 100) / 100);
+            const alpha = Math.max(0, Math.round((transparency.base - 0.03) * 100) / 100);
             Hypr.extras.batchMessage([`eval hl.layer_rule({ name = "caelestia-drawers-blur", match = { namespace = "caelestia-drawers" }, blur = ${transparency.enabled}, ignore_alpha = ${alpha} })`]);
             return;
         }

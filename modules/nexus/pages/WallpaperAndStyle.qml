@@ -196,7 +196,7 @@ PageBase {
             label: Tr.tr("Surface opacity")
             value: GlobalConfig.appearance.transparency.base
             valueLabel: `${Math.round(GlobalConfig.appearance.transparency.base * 100)}%`
-            onMoved: v => GlobalConfig.appearance.transparency.base = Math.round(Math.max(0.2, Math.min(1, v)) * 100) / 100
+            onMoved: v => GlobalConfig.appearance.transparency.base = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100
         }
 
         SliderRow {
@@ -207,7 +207,7 @@ PageBase {
             label: Tr.tr("Card opacity")
             value: GlobalConfig.appearance.transparency.layers
             valueLabel: `${Math.round(GlobalConfig.appearance.transparency.layers * 100)}%`
-            onMoved: v => GlobalConfig.appearance.transparency.layers = Math.round(Math.max(0.1, Math.min(1, v)) * 100) / 100
+            onMoved: v => GlobalConfig.appearance.transparency.layers = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100
         }
 
         ToggleRow {

@@ -216,21 +216,5 @@ Item {
             if (dragging)
                 view.y = CUtils.clamp(startViewY + (event.y - startY), -root.maxViewY, 0);
         }
-
-        onClicked: event => {
-            if (dragging)
-                return;
-
-            const ws = view.itemAt(event.x, event.y - view.y) as Workspace;
-            if (ws) {
-                const match = Hypr.workspaces.values.find(w => w.id === ws.ws);
-                if (match)
-                    Hypr.toggleSpecial(Hypr.trimWsName(match.name));
-            } else {
-                const activeName = root.monitor?.lastIpcObject.specialWorkspace?.name ?? "";
-                if (activeName)
-                    Hypr.toggleSpecial(Hypr.trimWsName(activeName));
-            }
-        }
     }
 }

@@ -1,0 +1,9 @@
+.git/
+build/
+nix/
+assets/
+.agents/
+.vscode/
+docs/DEVLOG.md
+README.md
+flake.lock

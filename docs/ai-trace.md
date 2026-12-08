@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-003] 2026-12-08 — High-Contrast Empty Notifications, Unrestricted 0–100% Opacity Sliders & Vibrant Wallpaper (`orion`) {#t-003}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-003]`) | **Plans:** `docs/plans/002-fix-empty-notif-contrast.md`, `docs/plans/003-allow-zero-min-opacity-sliders.md`
+- **Commits (immutable):**
+  - `0da0edf2` — `fix(sidebar): increase empty notifications contrast for translucent backgrounds`
+  - `520243b3` — `feat(appearance): allow 0-100% range on Nexus opacity sliders`
+- **Execution:** **0 Kimi / 0 Claude tokens used**:
+  - Plan 002: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 20s)`.
+  - Plan 003: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 20s)`.
+- **Technical reasoning & mental model:**
+  - `m3outlineVariant` fades into the background under translucent glass; switching both the empty-state illustration and label to `m3onSurface` keeps crisp white contrast in dark mode and dark contrast in light mode.
+  - Allowing `0..1` (`0%`–`100%`) on both `Surface opacity` and `Card opacity` puts full aesthetic control in the user's hands, with `ignore_alpha` clamped at `>= 0`.
+
 ## [T-002] 2026-12-08 — Configurable Global Translucency Sliders in Nexus & Live Hyprland Blur (`orion`) {#t-002}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-002]`) | **Plan:** `docs/plans/001-nexus-translucency-sliders-and-blur.md`
 - **Commits (immutable):** `15207867` — `feat(appearance): add Nexus translucency sliders and live Hyprland blur`

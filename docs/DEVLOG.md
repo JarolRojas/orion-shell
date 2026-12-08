@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-003] 2026-12-08 — High-Contrast Empty Notifications, Unrestricted 0–100% Opacity Sliders & Vibrant Wallpaper (`orion`)
+- **Requested task:** Make `"All up to date!"` in the empty notifications sidebar clearly legible over translucent surfaces, remove artificial minimum opacity clamps on Nexus sliders, and set a vibrant colorful wallpaper to showcase translucency.
+- **Solution summary:**
+  - Updated `modules/sidebar/NotifDock.qml` so both the empty-state illustration `Colouriser` and `"All up to date!"` label use `Colours.palette.m3onSurface` instead of low-contrast `m3outlineVariant` (`0da0edf2`).
+  - Removed the `0.2` / `0.1` minimum opacity clamps in `modules/nexus/pages/WallpaperAndStyle.qml` (`0%`–`100%` full user control) and aligned `services/Colours.qml::reloadHyprRules()` Lua `ignore_alpha` floor to `0` (`520243b3`).
+  - Generated and applied a vibrant colorful glass-ribbon wallpaper at `~/Pictures/Wallpapers/orion-vibrant.jpg`.
+- **Files touched:** `modules/sidebar/NotifDock.qml`, `modules/nexus/pages/WallpaperAndStyle.qml`, `services/Colours.qml`, `docs/plans/002..003`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-003` | Plans: `002`, `003` | Commits: `0da0edf2`, `520243b3`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User validates contrast on `Super + N`, 0–100% opacity sliders in `Super + I`, and the vibrant wallpaper.
+
 ## [T-002] 2026-12-08 — Configurable Global Translucency Sliders in Nexus & Live Hyprland Blur (`orion`)
 - **Requested task:** Add subtle translucency across the bar, launcher, drawers, and toasts, and make it configurable directly from Nexus.
 - **Solution summary:**

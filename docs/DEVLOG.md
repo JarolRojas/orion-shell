@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-010] 2026-12-08 — Restrict Hidden Drawer Exit Strictly to Keyboard & Taskbar Exit Button (`orion`)
+- **Requested task:** Prevent exiting the hidden drawer by clicking or scrolling on the workspace pill so exiting only happens via `Super+Shift+H` or the circular taskbar exit button.
+- **Solution summary:**
+  - Removed `MouseArea.onClicked` toggle calls in `modules/bar/components/workspaces/SpecialWorkspaces.qml` and replaced the wheel `toggle_special` dispatch in `modules/bar/Bar.qml::handleWheel` with an early `return` when a special workspace is active (`e95159a4`).
+- **Files touched:** `modules/bar/components/workspaces/SpecialWorkspaces.qml`, `modules/bar/Bar.qml`, `docs/plans/012-disable-workspace-pill-exit-special.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-010` | Plan: `012` | Commits: `e95159a4`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User confirms clicking/scrolling the workspace pill no longer exits the hidden drawer, while `Super+Shift+H` and the circular exit button do.
+
 ## [T-009] 2026-12-08 — Per-Workspace Hidden Drawer (`Super+H` / `Super+Shift+H`) & Taskbar Exit Button (`orion`)
 - **Requested task:** Bring Orion's per-workspace hidden drawer to Caelestia using `Super+H` (hide/unhide window) and `Super+Shift+H` (toggle drawer), disable opening special workspaces by clicking the active workspace pill, and show an exit button on the taskbar whenever a hidden drawer is open.
 - **Solution summary:**

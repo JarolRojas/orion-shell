@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-010] 2026-12-08 — Restrict Hidden Drawer Exit Strictly to Keyboard & Taskbar Exit Button (`orion`) {#t-010}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-010]`) | **Plan:** `docs/plans/012-disable-workspace-pill-exit-special.md`
+- **Commits (immutable):** `e95159a4` — `fix(bar): prevent exiting hidden drawer via workspace pill`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 15s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - Removing `onClicked` in `SpecialWorkspaces.qml` and early-returning in `Bar.qml::handleWheel` when `specialWs` is active ensures the workspace pill neither enters nor exits hidden drawers; only `Super+Shift+H` and `exitHiddenBtn` control drawer exit.
+
 ## [T-009] 2026-12-08 — Per-Workspace Hidden Drawer (`Super+H` / `Super+Shift+H`) & Taskbar Exit Button (`orion`) {#t-009}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-009]`) | **Plan:** `docs/plans/011-hidden-drawer-taskbar-exit.md`
 - **Commits (immutable):** `157b2fe1` — `feat(bar): disable workspace-click special toggle and add hidden drawer exit button`

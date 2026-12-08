@@ -308,8 +308,7 @@ StyledWindow {
 
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.left: OrionConfig.barOnRight ? undefined : parent.left
-            anchors.right: OrionConfig.barOnRight ? parent.right : undefined
+            x: OrionConfig.barOnRight ? parent.width - width : 0
 
             screen: root.screen
             screenState: root.screenState

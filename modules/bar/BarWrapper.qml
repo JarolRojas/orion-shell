@@ -77,8 +77,7 @@ Item {
 
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.left: OrionConfig.barOnRight ? parent.left : undefined
-        anchors.right: OrionConfig.barOnRight ? undefined : parent.right
+        x: OrionConfig.barOnRight ? 0 : parent.width - width
 
         active: root.shouldBeVisible
 

@@ -16,8 +16,7 @@ Item {
     property real offsetScale: shouldBeActive ? 0 : 1
 
     visible: offsetScale < 1
-    anchors.leftMargin: OrionConfig.barOnRight ? (-implicitWidth - 5) * offsetScale : 0
-    anchors.rightMargin: OrionConfig.barOnRight ? 0 : (-implicitWidth - 5) * offsetScale
+    x: OrionConfig.barOnRight ? (-implicitWidth - 5) * offsetScale : parent.width - width + (implicitWidth + 5) * offsetScale
     implicitWidth: Tokens.sizes.sidebar.width
     opacity: 1 - offsetScale
 
@@ -33,12 +32,9 @@ Item {
 
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.left: OrionConfig.barOnRight ? undefined : parent.left
-        anchors.right: OrionConfig.barOnRight ? parent.right : undefined
         anchors.topMargin: edgeMargin
         anchors.bottomMargin: 0
-        anchors.leftMargin: OrionConfig.barOnRight ? edgeMargin : innerMargin
-        anchors.rightMargin: OrionConfig.barOnRight ? innerMargin : edgeMargin
+        x: OrionConfig.barOnRight ? edgeMargin : innerMargin
 
         active: root.shouldBeActive || root.visible
 

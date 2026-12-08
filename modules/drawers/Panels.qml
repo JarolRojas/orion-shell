@@ -43,11 +43,10 @@ Item {
     Item {
         id: osdWrapper
 
+        readonly property real edgeOffset: sessionWrapper.edgeOffset + session.width * (1 - session.offsetScale)
+
         anchors.verticalCenter: parent.verticalCenter
-        anchors.left: OrionConfig.barOnRight ? parent.left : undefined
-        anchors.right: OrionConfig.barOnRight ? undefined : parent.right
-        anchors.leftMargin: OrionConfig.barOnRight ? sessionWrapper.anchors.leftMargin + session.width * (1 - session.offsetScale) : 0
-        anchors.rightMargin: OrionConfig.barOnRight ? 0 : sessionWrapper.anchors.rightMargin + session.width * (1 - session.offsetScale)
+        x: OrionConfig.barOnRight ? edgeOffset : parent.width - width - edgeOffset
         clip: sidebar.visible || session.visible
 
         implicitWidth: osd.implicitWidth * (1 - osd.offsetScale)
@@ -61,8 +60,6 @@ Item {
             sidebarOrSessionVisible: sidebar.visible || session.visible
 
             anchors.verticalCenter: parent.verticalCenter
-            anchors.left: OrionConfig.barOnRight ? parent.left : undefined
-            anchors.right: OrionConfig.barOnRight ? undefined : parent.right
         }
     }
 
@@ -76,18 +73,16 @@ Item {
         utilitiesPanel: utilities
 
         anchors.top: parent.top
-        anchors.left: OrionConfig.barOnRight ? parent.left : undefined
-        anchors.right: OrionConfig.barOnRight ? undefined : parent.right
+        x: OrionConfig.barOnRight ? 0 : parent.width - width
     }
 
     Item {
         id: sessionWrapper
 
+        readonly property real edgeOffset: sidebar.width * (1 - sidebar.offsetScale)
+
         anchors.verticalCenter: parent.verticalCenter
-        anchors.left: OrionConfig.barOnRight ? parent.left : undefined
-        anchors.right: OrionConfig.barOnRight ? undefined : parent.right
-        anchors.leftMargin: OrionConfig.barOnRight ? sidebar.width * (1 - sidebar.offsetScale) : 0
-        anchors.rightMargin: OrionConfig.barOnRight ? 0 : sidebar.width * (1 - sidebar.offsetScale)
+        x: OrionConfig.barOnRight ? edgeOffset : parent.width - width - edgeOffset
         clip: sidebar.visible
 
         implicitWidth: session.implicitWidth * (1 - session.offsetScale)
@@ -100,8 +95,6 @@ Item {
             sidebarVisible: sidebar.visible
 
             anchors.verticalCenter: parent.verticalCenter
-            anchors.left: OrionConfig.barOnRight ? parent.left : undefined
-            anchors.right: OrionConfig.barOnRight ? undefined : parent.right
         }
     }
 
@@ -140,17 +133,15 @@ Item {
         popouts: popoutsWrapper.content
 
         anchors.bottom: parent.bottom
-        anchors.left: OrionConfig.barOnRight ? parent.left : undefined
-        anchors.right: OrionConfig.barOnRight ? undefined : parent.right
+        x: OrionConfig.barOnRight ? 0 : parent.width - width
     }
 
     Toasts.Toasts {
         id: toasts
 
         anchors.bottom: sidebar.visible ? parent.bottom : utilities.top
-        anchors.left: OrionConfig.barOnRight ? sidebar.right : undefined
-        anchors.right: OrionConfig.barOnRight ? undefined : sidebar.left
-        anchors.margins: Tokens.padding.medium
+        anchors.bottomMargin: Tokens.padding.medium
+        x: OrionConfig.barOnRight ? Math.max(0, sidebar.x + sidebar.width) + Tokens.padding.medium : Math.min(parent.width, sidebar.x) - width - Tokens.padding.medium
     }
 
     Sidebar.Wrapper {
@@ -160,8 +151,6 @@ Item {
 
         anchors.top: notifications.bottom
         anchors.bottom: utilities.top
-        anchors.left: OrionConfig.barOnRight ? parent.left : undefined
-        anchors.right: OrionConfig.barOnRight ? undefined : parent.right
         anchors.topMargin: -notifications.anchors.topMargin
     }
 }

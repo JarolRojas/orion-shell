@@ -12,7 +12,7 @@ Item {
 
     visible: height > 0
     anchors.topMargin: -5
-    implicitWidth: Math.max(sidebarPanel.width, content.implicitWidth)
+    implicitWidth: sidebarPanel.visible ? Math.max(sidebarPanel.width, content.implicitWidth) : content.implicitWidth
     implicitHeight: content.implicitHeight
 
     Content {

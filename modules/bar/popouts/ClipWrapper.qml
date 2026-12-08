@@ -60,9 +60,6 @@ Item {
         offsetScale: root.offsetScale
 
         anchors.verticalCenter: parent.verticalCenter
-        anchors.left: OrionConfig.barOnRight ? undefined : parent.left
-        anchors.right: OrionConfig.barOnRight ? parent.right : undefined
-        anchors.leftMargin: OrionConfig.barOnRight ? 0 : (-implicitWidth - 5) * root.offsetScale
-        anchors.rightMargin: OrionConfig.barOnRight ? (-implicitWidth - 5) * root.offsetScale : 0
+        x: OrionConfig.barOnRight ? (parent.width - width) + (implicitWidth + 5) * root.offsetScale : (-implicitWidth - 5) * root.offsetScale
     }
 }

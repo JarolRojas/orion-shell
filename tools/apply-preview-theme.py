@@ -5,8 +5,7 @@ import json
 import subprocess
 import sys
 
-from caelestia.utils.file import atomic_write
-from caelestia.utils.paths import config_dir, templates_dir
+from caelestia.utils.paths import atomic_write, config_dir, templates_dir
 from caelestia.utils.scheme import get_scheme
 from caelestia.utils.theme import apply_terms, gen_replace, gen_sequences
 from caelestia.utils.wallpaper import get_colours_for_wall
@@ -16,7 +15,7 @@ def apply_live_apps(colours: dict, mode: str) -> None:
     apply_terms(gen_sequences(colours))
 
     for version in ("gtk-3.0", "gtk-4.0"):
-        path = config_dir.parent / version / "gtk.css"
+        path = config_dir / version / "gtk.css"
         atomic_write(path, gen_replace(colours, templates_dir / "gtk.css", hash=True))
 
     subprocess.run(

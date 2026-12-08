@@ -192,8 +192,9 @@ Singleton {
     }
 
     function syncHyprBorders(): void {
-        const active = hexRgb(palette.m3primary);
-        const inactive = hexRgb(palette.m3outlineVariant);
+        const src = root.showPreview ? root.preview : root.current;
+        const active = hexRgb(src.m3primary);
+        const inactive = hexRgb(src.m3outlineVariant);
 
         if (Hypr.usingLua) {
             Hypr.extras.batchMessage([`eval hl.config({ general = { col = { active_border = "rgba(${active}cc)", inactive_border = "rgba(${inactive}55)" } } })`]);

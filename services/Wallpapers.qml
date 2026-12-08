@@ -24,6 +24,7 @@ Searcher {
     property string previewColourPath
     property bool previewColourQueued
     property bool previewSystemThemeDirty: false
+    property bool restoreAfterExit: false
 
     function getCategoryFor(w: FileSystemEntry): string {
         let category = w.parentDir.slice(Paths.wallsdir.length + 1);
@@ -39,6 +40,7 @@ Searcher {
     function setWallpaper(path: string): void {
         actualCurrent = path;
         previewSystemThemeDirty = false;
+        restoreAfterExit = false;
         Quickshell.execDetached(["caelestia", "wallpaper", "-f", path, ...smartArg]);
     }
 
@@ -46,6 +48,7 @@ Searcher {
         if (!path)
             return;
 
+        restoreAfterExit = false;
         previewPath = path;
         showPreview = true;
         previewDebounce.restart();
@@ -60,9 +63,14 @@ Searcher {
         else
             Colours.showPreview = false;
 
-        if (!previewColourLock && previewSystemThemeDirty) {
-            previewSystemThemeDirty = false;
-            Quickshell.execDetached(["python3", Quickshell.shellPath("tools/apply-preview-theme.py"), "--restore"]);
+        if (!previewColourLock) {
+            if (getPreviewColoursProc.running) {
+                restoreAfterExit = true;
+                previewSystemThemeDirty = false;
+            } else if (previewSystemThemeDirty) {
+                previewSystemThemeDirty = false;
+                Quickshell.execDetached(["python3", Quickshell.shellPath("tools/apply-preview-theme.py"), "--restore"]);
+            }
         }
     }
 
@@ -160,6 +168,12 @@ Searcher {
             }
         }
         onExited: {
+            if (root.restoreAfterExit) {
+                root.restoreAfterExit = false;
+                Quickshell.execDetached(["python3", Quickshell.shellPath("tools/apply-preview-theme.py"), "--restore"]);
+                return;
+            }
+
             if (!root.previewColourQueued)
                 return;
 

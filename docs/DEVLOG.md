@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-012] 2026-12-08 — Per-App System Tray Visibility Filter & Nexus Tray App Toggles (`orion`)
+- **Requested task:** Let users choose individually which system tray apps are shown or hidden on the taskbar (including `Status.Passive` apps like Spotify) instead of globally showing all passive icons.
+- **Solution summary:**
+  - Added persisted `trayVisibleIds` (default `["spotify-client"]`), `trayHiddenIds`, `trayFilterRev`, `isTrayItemVisible()`, `setTrayItemVisible()`, `resetTrayFilters()`, and `orion` IPC handlers in `services/OrionConfig.qml`, and wired them into `modules/bar/components/Tray.qml` and `modules/bar/popouts/Content.qml` (`9d89b01c`).
+  - Added an `Applications` section in `modules/nexus/pages/panels/taskbar/BarTray.qml` listing all running tray apps (Active and Passive) as per-app `ToggleRow` controls, an empty state card, and a `Reset app visibility` button (`a6d63311`).
+- **Files touched:** `services/OrionConfig.qml`, `modules/bar/components/Tray.qml`, `modules/bar/popouts/Content.qml`, `modules/nexus/pages/panels/taskbar/BarTray.qml`, `docs/plans/014-tray-per-app-visibility-backend.md`, `docs/plans/015-nexus-tray-apps-toggles.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-012` | Plans: `014`, `015` | Commits: `9d89b01c`, `a6d63311`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors), `caelestia shell orion getTrayFilters` (`{"visible":["spotify-client"],"hidden":[]}`).
+- **Next step:** User validates Spotify icon + hover menu on the taskbar and per-app toggles in `Super + I` -> `Panels` -> `Taskbar` -> `Tray`.
+
 ## [T-011] 2026-12-08 — `logout` Exit Icon & Protect Underlying Windows From `Super+Q` / `Super+H` in Empty Drawer (`orion`)
 - **Requested task:** Change the taskbar hidden-drawer exit button icon to an open-door exit arrow (`logout`), and prevent `Super+Q` from closing windows behind an empty hidden drawer.
 - **Solution summary:**

@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-012] 2026-12-08 — Per-App System Tray Visibility Filter & Nexus Tray App Toggles (`orion`) {#t-012}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-012]`) | **Plans:** `docs/plans/014-tray-per-app-visibility-backend.md`, `docs/plans/015-nexus-tray-apps-toggles.md`
+- **Commits (immutable):**
+  - `9d89b01c` — `feat(tray): add persisted per-app visibility filter for tray icons`
+  - `a6d63311` — `feat(nexus): add per-app system tray visibility toggles`
+- **Execution:** **0 Kimi / 0 Claude tokens used**:
+  - Plan 014: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 29s)`.
+  - Plan 015: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 68s)` — attempt 1 applied the edit and hit `max_turns (12)`; attempt 2 validated `./tools/check-gates.sh` and committed `a6d63311`.
+- **Technical reasoning & mental model:**
+  - Spotify on Linux registers its SNI tray item (`spotify-client`) with `Status.Passive`, which Caelestia's `Tray.qml` and `popouts/Content.qml` previously filtered out unconditionally.
+  - Centralizing `isTrayItemVisible(item)` in `OrionConfig` with an integer `trayFilterRev` dependency keeps the taskbar icons, `trayItemsToIndices`, popout menus, and Nexus toggles strictly synchronized in real time.
+
 ## [T-011] 2026-12-08 — `logout` Exit Icon & Protect Underlying Windows From `Super+Q` / `Super+H` in Empty Drawer (`orion`) {#t-011}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-011]`) | **Plan:** `docs/plans/013-hidden-drawer-logout-icon.md`
 - **Commits (immutable):** `dabdd2eb` — `style(bar): use logout icon on hidden drawer exit button`

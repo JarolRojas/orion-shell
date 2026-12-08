@@ -14,8 +14,11 @@ Singleton {
     readonly property bool barOnRight: barPosition === "right"
     property bool loaded: false
 
-    property int gapsIn: 4
-    property int gapsOut: 8
+    readonly property int defaultGapsIn: 4
+    readonly property int defaultGapsOut: 8
+    property int gapsIn: defaultGapsIn
+    property int gapsOut: defaultGapsOut
+    readonly property bool hasCustomGaps: gapsIn !== defaultGapsIn || gapsOut !== defaultGapsOut
 
     property string customPrimary: ""
     property string customSecondary: ""
@@ -43,6 +46,10 @@ Singleton {
             Hypr.extras.batchMessage([`eval hl.config({ general = { gaps_in = ${root.gapsIn}, gaps_out = ${root.gapsOut} } })`]);
         else
             Hypr.extras.batchMessage([`keyword general:gaps_in ${root.gapsIn}`, `keyword general:gaps_out ${root.gapsOut}`]);
+    }
+
+    function resetGaps(): void {
+        setGaps(defaultGapsIn, defaultGapsOut);
     }
 
     function setGaps(inner: int, outer: int): void {
@@ -191,6 +198,10 @@ Singleton {
 
         function setGaps(inner: int, outer: int): void {
             root.setGaps(inner, outer);
+        }
+
+        function resetGaps(): void {
+            root.resetGaps();
         }
 
         function getCustomColours(): string {

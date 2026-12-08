@@ -239,7 +239,6 @@ PageBase {
         StepperRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
-            last: true
             label: Tr.tr("Screen edge gap")
             subtext: Tr.tr("Margin between tiled windows and screen edges")
             from: 0
@@ -247,6 +246,17 @@ PageBase {
             stepSize: 1
             value: OrionConfig.gapsOut
             onMoved: v => OrionConfig.setGaps(OrionConfig.gapsIn, Math.round(v))
+        }
+
+        RowButton {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+
+            last: true
+            icon: "restart_alt"
+            text: Tr.tr("Reset window gaps")
+            subtext: Tr.tr("Restore default spacing (%1 px / %2 px)").arg(OrionConfig.defaultGapsIn).arg(OrionConfig.defaultGapsOut)
+            disabled: !OrionConfig.hasCustomGaps
+            onClicked: OrionConfig.resetGaps()
         }
     }
 }

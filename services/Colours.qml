@@ -27,6 +27,7 @@ Singleton {
 
     property bool cooldownPending
     property real lastBaseTransparency
+    property var lastSchemeColours: null
 
     function getLuminance(c: color): real {
         if (c.r == 0 && c.g == 0 && c.b == 0)
@@ -59,6 +60,97 @@ Singleton {
         return Qt.hsla(c.hslHue, c.hslSaturation, 0.1, 1);
     }
 
+    function clamp01(v: real): real {
+        return Math.max(0, Math.min(1, v));
+    }
+
+    function tone(c: color, l: real, satScale: real): color {
+        const h = c.hslHue < 0 ? 0 : c.hslHue;
+        const s = c.hslHue < 0 ? 0 : clamp01(c.hslSaturation * satScale);
+        return Qt.hsla(h, s, clamp01(l), 1);
+    }
+
+    function applyCustomOverrides(): void {
+        if (lastSchemeColours) {
+            for (const [name, colour] of Object.entries(lastSchemeColours)) {
+                const propName = name.startsWith("term") ? name : `m3${name}`;
+                if (current.hasOwnProperty(propName))
+                    current[propName] = `#${colour}`;
+            }
+        }
+
+        const isLight = currentLight;
+
+        if (OrionConfig.customPrimary !== "") {
+            current.m3primary = OrionConfig.customPrimary;
+            const c = current.m3primary;
+            current.m3surfaceTint = c;
+            current.m3primaryFixedDim = c;
+            current.m3primary_paletteKeyColor = c;
+            current.m3onPrimary = on(c);
+            const cont = tone(c, isLight ? 0.88 : 0.28, 0.85);
+            current.m3primaryContainer = cont;
+            current.m3onPrimaryContainer = on(cont);
+            current.m3primaryFixed = tone(c, 0.88, 0.9);
+            current.m3onPrimaryFixed = tone(c, 0.14, 0.9);
+            current.m3onPrimaryFixedVariant = tone(c, 0.30, 0.85);
+            current.m3inversePrimary = tone(c, isLight ? 0.80 : 0.42, 0.9);
+        }
+
+        if (OrionConfig.customSecondary !== "") {
+            current.m3secondary = OrionConfig.customSecondary;
+            const c = current.m3secondary;
+            current.m3secondaryFixedDim = c;
+            current.m3secondary_paletteKeyColor = c;
+            current.m3onSecondary = on(c);
+            const cont = tone(c, isLight ? 0.88 : 0.28, 0.8);
+            current.m3secondaryContainer = cont;
+            current.m3onSecondaryContainer = on(cont);
+            current.m3secondaryFixed = tone(c, 0.88, 0.9);
+            current.m3onSecondaryFixed = tone(c, 0.14, 0.9);
+            current.m3onSecondaryFixedVariant = tone(c, 0.30, 0.8);
+        }
+
+        if (OrionConfig.customTertiary !== "") {
+            current.m3tertiary = OrionConfig.customTertiary;
+            const c = current.m3tertiary;
+            current.m3tertiaryFixedDim = c;
+            current.m3tertiary_paletteKeyColor = c;
+            current.m3onTertiary = on(c);
+            const cont = tone(c, isLight ? 0.88 : 0.28, 0.85);
+            current.m3tertiaryContainer = cont;
+            current.m3onTertiaryContainer = on(cont);
+            current.m3tertiaryFixed = tone(c, 0.88, 0.9);
+            current.m3onTertiaryFixed = tone(c, 0.14, 0.9);
+            current.m3onTertiaryFixedVariant = tone(c, 0.30, 0.85);
+        }
+
+        if (OrionConfig.customSurface !== "") {
+            current.m3surface = OrionConfig.customSurface;
+            const c = current.m3surface;
+            current.m3background = c;
+            const baseL = c.hslLightness;
+            const dir = baseL < 0.5 ? 1 : -1;
+            current.m3surfaceDim = tone(c, baseL - dir * 0.02, 1);
+            current.m3surfaceContainerLowest = tone(c, baseL - dir * 0.03, 1);
+            current.m3surfaceContainerLow = tone(c, baseL + dir * 0.03, 1);
+            current.m3surfaceContainer = tone(c, baseL + dir * 0.06, 1);
+            current.m3surfaceContainerHigh = tone(c, baseL + dir * 0.10, 1);
+            current.m3surfaceContainerHighest = tone(c, baseL + dir * 0.14, 1);
+            current.m3surfaceBright = tone(c, baseL + dir * 0.18, 1);
+            current.m3surfaceVariant = tone(c, baseL + dir * 0.16, 0.85);
+            current.m3outlineVariant = tone(c, baseL + dir * 0.20, 0.7);
+            current.m3outline = tone(c, baseL + dir * 0.38, 0.5);
+        }
+
+        if (OrionConfig.customOnSurface !== "") {
+            current.m3onSurface = OrionConfig.customOnSurface;
+            const c = current.m3onSurface;
+            current.m3onBackground = c;
+            current.m3onSurfaceVariant = tone(c, c.hslLightness > 0.5 ? c.hslLightness - 0.14 : c.hslLightness + 0.16, 0.75);
+        }
+    }
+
     function load(data: string, isPreview: bool): void {
         const colours = isPreview ? preview : current;
         const scheme = JSON.parse(data);
@@ -76,6 +168,15 @@ Singleton {
             if (colours.hasOwnProperty(propName))
                 colours[propName] = `#${colour}`;
         }
+
+        if (!isPreview) {
+            lastSchemeColours = scheme.colours;
+            applyCustomOverrides();
+        }
+    }
+
+    function setScheme(name: string): void {
+        Quickshell.execDetached(["caelestia", "scheme", "set", "--notify", "-n", name]);
     }
 
     function setMode(mode: string): void {
@@ -111,6 +212,14 @@ Singleton {
         }
 
         target: Hypr
+    }
+
+    Connections {
+        function onCustomColoursChanged(): void {
+            root.applyCustomOverrides();
+        }
+
+        target: OrionConfig
     }
 
     FileView {

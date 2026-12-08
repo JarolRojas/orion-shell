@@ -96,7 +96,7 @@ StyledRect {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Tokens.padding.small
+            anchors.margins: Tokens.padding.medium
 
             implicitHeight: root.nonAnimHeight
 

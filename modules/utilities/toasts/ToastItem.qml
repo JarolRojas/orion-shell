@@ -14,9 +14,9 @@ StyledRect {
 
     anchors.left: parent.left
     anchors.right: parent.right
-    implicitHeight: layout.implicitHeight + Tokens.padding.small
+    implicitHeight: layout.implicitHeight + Tokens.padding.medium
 
-    radius: Tokens.rounding.normal
+    radius: Tokens.rounding.large
     color: {
         if (root.modelData.type === Toast.Success)
             return Colours.palette.m3successContainer;
@@ -51,13 +51,13 @@ StyledRect {
         id: layout
 
         anchors.fill: parent
-        anchors.margins: Tokens.padding.extraSmall
-        anchors.leftMargin: Tokens.padding.small
-        anchors.rightMargin: Tokens.padding.small
-        spacing: Tokens.spacing.small
+        anchors.margins: Tokens.padding.small
+        anchors.leftMargin: Tokens.padding.medium
+        anchors.rightMargin: Tokens.padding.medium
+        spacing: Tokens.spacing.medium
 
         StyledRect {
-            radius: Tokens.rounding.normal
+            radius: Tokens.rounding.large
             color: {
                 if (root.modelData.type === Toast.Success)
                     return Colours.palette.m3success;
@@ -69,7 +69,7 @@ StyledRect {
             }
 
             implicitWidth: implicitHeight
-            implicitHeight: icon.implicitHeight + Tokens.padding.small
+            implicitHeight: icon.implicitHeight + Tokens.padding.medium
 
             MaterialIcon {
                 id: icon
@@ -85,7 +85,7 @@ StyledRect {
                         return Colours.palette.m3onError;
                     return Colours.palette.m3onSurfaceVariant;
                 }
-                fontStyle: Tokens.font.icon.builders.normal.build()
+                fontStyle: Tokens.font.icon.builders.large.scale(0.95).build()
             }
         }
 
@@ -107,7 +107,7 @@ StyledRect {
                         return Colours.palette.m3onErrorContainer;
                     return Colours.palette.m3onSurface;
                 }
-                font: Tokens.font.label.large
+                font: Tokens.font.title.small
                 elide: Text.ElideRight
             }
 
@@ -115,7 +115,6 @@ StyledRect {
                 Layout.fillWidth: true
                 textFormat: Text.StyledText
                 text: Tr.trMarked(root.modelData.message)
-                font: Tokens.font.body.small
                 color: {
                     if (root.modelData.type === Toast.Success)
                         return Colours.palette.m3onSuccessContainer;

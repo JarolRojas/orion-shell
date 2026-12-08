@@ -173,7 +173,7 @@ ColumnLayout {
 
                             MaterialIcon {
                                 anchors.centerIn: parent
-                                text: "close"
+                                text: "logout"
                                 color: Colours.palette.m3onTertiary
                                 fontStyle: Tokens.font.icon.medium
                             }

@@ -2,6 +2,14 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-009] 2026-12-08 — Per-Workspace Hidden Drawer (`Super+H` / `Super+Shift+H`) & Taskbar Exit Button (`orion`) {#t-009}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-009]`) | **Plan:** `docs/plans/011-hidden-drawer-taskbar-exit.md`
+- **Commits (immutable):** `157b2fe1` — `feat(bar): disable workspace-click special toggle and add hidden drawer exit button`
+- **Execution:** `Kimi (kimi-k3.1-pro, --coder deepseek-auto fallback, attempt 1/3 after 4 DeepSeek max-turn failures, 234s total, 0 Claude tokens)` — DeepSeek applied all 4 file edits and hit `max_turns (12)`; Kimi validated `./tools/check-gates.sh` and committed `157b2fe1`.
+- **Technical reasoning & mental model:**
+  - `Workspaces.qml` previously toggled `special:special` when clicking the already-active workspace dot; removing that branch guarantees the hidden drawer can only be entered via `Super+Shift+H`.
+  - Wrapping `Workspaces` and `exitHiddenBtn` inside a `ColumnLayout` in `Bar.qml`'s `workspaces` `DelegateChoice` keeps the exit button anchored directly beneath the workspace pill regardless of bar entry order, while collapsing to `0px` height (`spacing: 0`) when no special workspace is active.
+
 ## [T-008] 2026-12-08 — One-Click Reset Buttons for Window Gaps and Opacity in Nexus (`orion`) {#t-008}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-008]`) | **Plans:** `docs/plans/009-reset-window-gaps.md`, `docs/plans/010-reset-transparency-defaults.md`
 - **Commits (immutable):**

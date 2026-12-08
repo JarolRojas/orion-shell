@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-009] 2026-12-08 — Per-Workspace Hidden Drawer (`Super+H` / `Super+Shift+H`) & Taskbar Exit Button (`orion`)
+- **Requested task:** Bring Orion's per-workspace hidden drawer to Caelestia using `Super+H` (hide/unhide window) and `Super+Shift+H` (toggle drawer), disable opening special workspaces by clicking the active workspace pill, and show an exit button on the taskbar whenever a hidden drawer is open.
+- **Solution summary:**
+  - Added per-workspace hidden drawer bindings (`special:hidden-<ws_id>`) for `Super+H` (hide/unhide), `Super+Shift+H` (toggle), `hl.on("workspace.active", ...)` auto-close, and `dim_special = 0.35` in `~/.config/hypr/hyprland.lua`.
+  - Added `Hypr.closeSpecial(screen)` in `services/Hypr.qml`, removed the workspace-click `Hypr.toggleSpecial("special")` trigger in `modules/bar/components/workspaces/Workspaces.qml`, fixed empty-click close in `modules/bar/components/workspaces/SpecialWorkspaces.qml` to close the actual active special workspace, and added a smoothly animated circular `close` exit button right under the workspaces pill in `modules/bar/Bar.qml` whenever a special workspace is active (`157b2fe1`).
+- **Files touched:** `services/Hypr.qml`, `modules/bar/components/workspaces/Workspaces.qml`, `modules/bar/components/workspaces/SpecialWorkspaces.qml`, `modules/bar/Bar.qml`, `docs/plans/011-hidden-drawer-taskbar-exit.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-009` | Plan: `011` | Commits: `157b2fe1`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p` + `hyprctl reload` (`ok`, 0 errors), `caelestia shell -r -d` (`Configuration Loaded`, 0 warnings/errors).
+- **Next step:** User validates `Super+H`, `Super+Shift+H`, workspace-bar click immunity, and the taskbar exit button live.
+
 ## [T-008] 2026-12-08 — One-Click Reset Buttons for Window Gaps and Opacity in Nexus (`orion`)
 - **Requested task:** Add reset-to-default buttons for both tiling window gaps (`4 px / 8 px`) and shell translucency (`70% surface / 40% cards`) inside Nexus `Wallpaper & style`.
 - **Solution summary:**

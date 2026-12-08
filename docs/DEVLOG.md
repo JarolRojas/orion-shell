@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-007] 2026-12-08 — Tighter Default Tiling Gaps & Live Nexus Window Layout Controls (`orion`)
+- **Requested task:** Reduce default tiling gaps slightly and expose window spacing settings inside Nexus so they can be adjusted live.
+- **Solution summary:**
+  - Lowered default Hyprland gaps in `~/.config/hypr/hyprland.lua` and `services/OrionConfig.qml` from `6 / 12` to `4 / 8` (`gapsIn: 4`, `gapsOut: 8`).
+  - Added persisted `gapsIn` (`0..32`) and `gapsOut` (`0..48`), live `applyHyprGaps()` (Lua + keyword fallback, re-applied on `Hypr.configReloaded`), and `orion` IPC `getGaps` / `setGaps` to `services/OrionConfig.qml` (`74408115`).
+  - Added a `Window layout` section with `Window gap` and `Screen edge gap` `StepperRow` controls in `modules/nexus/pages/WallpaperAndStyle.qml` (`74408115`).
+- **Files touched:** `services/OrionConfig.qml`, `modules/nexus/pages/WallpaperAndStyle.qml`, `docs/plans/008-configurable-window-gaps.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-007` | Plan: `008` | Commits: `74408115`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors), `caelestia shell orion getGaps` (`{"gapsIn":4,"gapsOut":8}`), `hyprctl getoption general:gaps_in` / `gaps_out` (`4` / `8`).
+- **Next step:** User tests `Super + I` -> `Wallpaper & style` -> `Window layout` (`Window gap` / `Screen edge gap`) live.
+
 ## [T-006] 2026-12-08 — Disable Caps/Num Lock Toasts by Default & Expand Wallpaper Gallery (`orion`)
 - **Requested task:** Disable popup toast notifications for Caps Lock and Num Lock (keeping taskbar indicators only) and add more wallpapers to the Wallpapers gallery.
 - **Solution summary:**

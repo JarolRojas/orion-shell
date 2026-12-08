@@ -2,6 +2,14 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-007] 2026-12-08 — Tighter Default Tiling Gaps & Live Nexus Window Layout Controls (`orion`) {#t-007}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-007]`) | **Plan:** `docs/plans/008-configurable-window-gaps.md`
+- **Commits (immutable):** `74408115` — `feat(layout): add configurable tiling window gaps in Nexus`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 57s, 0 Kimi / 0 Claude tokens)` — attempt 1 applied both file edits and hit `max_turns (12)`; attempt 2 validated `./tools/check-gates.sh` and committed `74408115`.
+- **Technical reasoning & mental model:**
+  - Hyprland 0.57.2 Lua supports live gap updates via `eval hl.config({ general = { gaps_in = N, gaps_out = M } })` through `Hypr.extras.batchMessage`. Listening to `Hypr.onConfigReloaded` ensures saved Orion gaps survive manual `hyprctl reload`.
+  - Placing `Window gap` (`gapsIn`) and `Screen edge gap` (`gapsOut`) as `StepperRow` items under `Window layout` in `WallpaperAndStyle.qml` matches the native Nexus appearance flow.
+
 ## [T-006] 2026-12-08 — Disable Caps/Num Lock Toasts by Default & Expand Wallpaper Gallery (`orion`) {#t-006}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-006]`) | **Plan:** `docs/plans/007-disable-lock-key-toasts-default.md`
 - **Commits (immutable):** `c0d2cff1` — `feat(config): disable caps and num lock toasts by default`

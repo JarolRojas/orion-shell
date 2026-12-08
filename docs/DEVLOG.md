@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-005] 2026-12-08 — Fix Collapsed Menu Blocking Clicks on Controls Underneath (`orion`)
+- **Requested task:** Fix the `Dark theme` switch in `Colours` not responding to direct clicks (only clicking the left side of the row worked).
+- **Solution summary:**
+  - Updated `components/controls/Menu.qml` to hide the collapsed menu overlay once faded (`visible: expanded || opacity > 0`) and bind its inner `MouseArea` `enabled`/`hoverEnabled` to `root.expanded` (`3759b1e5`).
+- **Files touched:** `components/controls/Menu.qml`, `docs/plans/006-fix-collapsed-menu-mousearea.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Eliminates an upstream hit-testing bug across every `SelectRow` / `SplitButton` dropdown in Nexus where collapsed long menus silently swallowed clicks on the right side of the row underneath.
+- **Traceability:** `docs/ai-trace.md#t-005` | Plan: `006` | Commits: `3759b1e5`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User verifies direct clicking on the `Dark theme` switch inside `Super + I` -> `Wallpaper & style` -> `Colours`.
+
 ## [T-004] 2026-12-08 — Default 70%/40% Opacity & Full Nexus Colours Page with Custom System Colour Overrides (`orion`)
 - **Requested task:** Set default shell opacity to 70% surface / 40% cards and implement the placeholder `Wallpaper & style -> Colours` page in Nexus so the user can change base schemes and customize the recurring core system colours (primary accent, secondary, tertiary, surface/background, and text/icons) live.
 - **Solution summary:**

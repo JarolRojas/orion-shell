@@ -2,6 +2,14 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-005] 2026-12-08 — Fix Collapsed Menu Blocking Clicks on Controls Underneath (`orion`) {#t-005}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-005]`) | **Plan:** `docs/plans/006-fix-collapsed-menu-mousearea.md`
+- **Commits (immutable):** `3759b1e5` — `fix(controls): disable hit testing on collapsed menu overlay`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 13s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - `components/controls/Menu.qml` kept its inner `Elevation` `MouseArea` `enabled: true` even when collapsed (`opacity: 0`, `yScale: 0.1`). For an 11-item dropdown like `Colour scheme`, the invisible ~`200x45px` rectangle sat directly over the right-aligned `Dark theme` switch immediately below it.
+  - Adding `visible: expanded || opacity > 0` on root and `enabled: root.expanded` + `hoverEnabled: root.expanded` on the inner `MouseArea` preserves the fade-out animation while immediately releasing hit-testing on close.
+
 ## [T-004] 2026-12-08 — Default 70%/40% Opacity & Full Nexus Colours Page with Custom System Colour Overrides (`orion`) {#t-004}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-004]`) | **Plans:** `docs/plans/004-orion-custom-colours-backend.md`, `docs/plans/005-nexus-colours-page.md`
 - **Commits (immutable):**

@@ -103,7 +103,7 @@ Item {
 
                     layer.enabled: true
                     layer.effect: Colouriser {
-                        colorizationColor: Colours.palette.m3outlineVariant
+                        colorizationColor: Colours.palette.m3onSurface
                         brightness: 1
                     }
                 }
@@ -111,7 +111,7 @@ Item {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     text: Tr.tr("All up to date!")
-                    color: Colours.palette.m3outlineVariant
+                    color: Colours.palette.m3onSurface
                     font: Tokens.font.headline.builders.small.width(90).build()
                 }
             }

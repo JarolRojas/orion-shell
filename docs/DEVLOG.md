@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-008] 2026-12-08 — One-Click Reset Buttons for Window Gaps and Opacity in Nexus (`orion`)
+- **Requested task:** Add reset-to-default buttons for both tiling window gaps (`4 px / 8 px`) and shell translucency (`70% surface / 40% cards`) inside Nexus `Wallpaper & style`.
+- **Solution summary:**
+  - Added `defaultGapsIn` (`4`), `defaultGapsOut` (`8`), `hasCustomGaps`, and `resetGaps()` (+ `orion` IPC `resetGaps`) in `services/OrionConfig.qml`, plus a connected `Reset window gaps` `RowButton` in `modules/nexus/pages/WallpaperAndStyle.qml` (`72ca3605`).
+  - Added a connected `Reset opacity` `RowButton` directly below the opacity sliders in `modules/nexus/pages/WallpaperAndStyle.qml` restoring `base = 0.7` / `layers = 0.4` (`0a0405be`).
+- **Files touched:** `services/OrionConfig.qml`, `modules/nexus/pages/WallpaperAndStyle.qml`, `docs/plans/009-reset-window-gaps.md`, `docs/plans/010-reset-transparency-defaults.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-008` | Plans: `009`, `010` | Commits: `72ca3605`, `0a0405be`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User validates both reset buttons in `Super + I` -> `Wallpaper & style`.
+
 ## [T-007] 2026-12-08 — Tighter Default Tiling Gaps & Live Nexus Window Layout Controls (`orion`)
 - **Requested task:** Reduce default tiling gaps slightly and expose window spacing settings inside Nexus so they can be adjusted live.
 - **Solution summary:**

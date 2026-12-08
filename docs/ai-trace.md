@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-008] 2026-12-08 — One-Click Reset Buttons for Window Gaps and Opacity in Nexus (`orion`) {#t-008}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-008]`) | **Plans:** `docs/plans/009-reset-window-gaps.md`, `docs/plans/010-reset-transparency-defaults.md`
+- **Commits (immutable):**
+  - `72ca3605` — `feat(layout): add reset button for window gaps in Nexus`
+  - `0a0405be` — `feat(appearance): add reset opacity button in Nexus`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 009: DeepSeek committed `72ca3605` on attempt 1, then hit `max_turns` because `docs/plans/010-reset-transparency-defaults.md` was created untracked before the run finished; Kimi fallback attempt 1/3 confirmed gates pass and exited 0.
+  - Plan 010: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 24s)`.
+- **Technical reasoning & mental model:**
+  - Rounding `transparency.{base,layers} * 100` avoids IEEE-754 float drift when computing `disabled` state on `Reset opacity`.
+  - Operational note for `agy`: never write a subsequent `docs/plans/NNN.md` while `./tools/run-coder.sh` is running, since `git status --porcelain` sees the untracked plan file and triggers retries.
+
 ## [T-007] 2026-12-08 — Tighter Default Tiling Gaps & Live Nexus Window Layout Controls (`orion`) {#t-007}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-007]`) | **Plan:** `docs/plans/008-configurable-window-gaps.md`
 - **Commits (immutable):** `74408115` — `feat(layout): add configurable tiling window gaps in Nexus`

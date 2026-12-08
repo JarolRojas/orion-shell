@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-014] 2026-12-09 — Full System Theme Live Preview During Launcher `>wallpaper` Navigation (`orion`) {#t-014}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-014]`) | **Plans:** `docs/plans/017-live-system-theme-wallpaper-preview.md`, `docs/plans/018-fix-apply-preview-theme-import-path.md`
+- **Commits (immutable):**
+  - `b5b667e2` — `feat(launcher): preview full system theme while browsing wallpapers`
+  - `5c695be6` — `fix(tools): fix atomic_write import and gtk config path in preview helper`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 017: `Kimi (kimi-k3.1-pro, --coder deepseek-auto fallback, attempt 2/3 after 4 DeepSeek max-turn failures, 411s)` — implemented `Colours.qml`, `Wallpapers.qml`, and `tools/apply-preview-theme.py` (`b5b667e2`).
+  - Plan 018: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 18s)` — fixed `atomic_write` import (`caelestia.utils.paths`) and GTK path (`config_dir / version / "gtk.css"`) caught during `agy` live audit (`5c695be6`).
+- **Technical reasoning & mental model:**
+  - `caelestia wallpaper -p` only prints JSON for Quickshell's internal preview palette. `tools/apply-preview-theme.py` reuses `caelestia.utils.{wallpaper,theme,paths,scheme}` to print the exact same JSON first (`flush()`) and then immediately push OSC terminal sequences (`apply_terms`), GTK 3/4 CSS (`gtk.css`), and `dconf color-scheme` without mutating `scheme.json` or invoking `sudo papirus-folders`.
+  - `Colours.syncHyprBorders()` updates Hyprland `general.col.{active,inactive}_border` live on every palette/preview/custom-colour change, so Hyprland borders stay in sync both during `>wallpaper` preview and Nexus `Colours` customization.
+
 ## [T-013] 2026-12-08 — Launcher `>wallpaper` Left/Right Navigation & Reliable Live Theme Preview (`orion`) {#t-013}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-013]`) | **Plan:** `docs/plans/016-launcher-wallpaper-arrows-and-live-theme.md`
 - **Commits (immutable):** `aebb4349` — `feat(launcher): support left/right wallpaper navigation and live theme preview`

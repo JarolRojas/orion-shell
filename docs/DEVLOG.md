@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-014] 2026-12-09 — Full System Theme Live Preview During Launcher `>wallpaper` Navigation (`orion`)
+- **Requested task:** Update not only the shell bar/launcher but also Hyprland window borders, open terminals (Ghostty), and GTK / color-scheme apps in real time as the user moves through wallpapers in `>wallpaper`, reverting cleanly on cancel (`Escape`).
+- **Solution summary:**
+  - Updated `~/.config/hypr/hyprland.lua` to initialize active/inactive borders from `~/.config/hypr/scheme/current.lua` (`pcall(require, "scheme.current")`).
+  - Added live `syncHyprBorders()` in `services/Colours.qml` (synced on load, preview, custom overrides, and Hyprland reload), created `tools/apply-preview-theme.py` to emit the preview palette JSON and apply live OSC terminal sequences + GTK 3/4 CSS + `dconf` color-scheme without `sudo`/`papirus-folders`, and wired `services/Wallpapers.qml` to run it during preview and `--restore` on cancel (`b5b667e2`, `5c695be6`).
+- **Files touched:** `tools/apply-preview-theme.py`, `services/Colours.qml`, `services/Wallpapers.qml`, `docs/plans/017-live-system-theme-wallpaper-preview.md`, `docs/plans/018-fix-apply-preview-theme-import-path.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-014` | Plans: `017`, `018` | Commits: `b5b667e2`, `5c695be6`
+- **Verification:** `python3 -m py_compile`, live `--wallpaper` / `--restore` smoke test, `./tools/check-gates.sh` (pass), `hyprctl reload` (`ok`), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User validates live terminal, GTK, Hyprland border, and shell theme updates while moving through `>wallpaper` with arrows (and clean restore on `Escape`).
+
 ## [T-013] 2026-12-08 — Launcher `>wallpaper` Left/Right Navigation & Reliable Live Theme Preview (`orion`)
 - **Requested task:** Allow navigating the launcher `>wallpaper` carousel with Up/Left (previous) and Down/Right (next), and ensure the shell theme previews live as the user moves between wallpapers.
 - **Solution summary:**

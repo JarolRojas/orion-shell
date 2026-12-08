@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Caelestia.Config
+import qs.services
 import qs.utils
 
 Singleton {
@@ -12,6 +13,9 @@ Singleton {
     property string barPosition: "right"
     readonly property bool barOnRight: barPosition === "right"
     property bool loaded: false
+
+    property int gapsIn: 4
+    property int gapsOut: 8
 
     property string customPrimary: ""
     property string customSecondary: ""
@@ -32,6 +36,20 @@ Singleton {
 
     function toggleBarPosition(): void {
         setBarPosition(barOnRight ? "left" : "right");
+    }
+
+    function applyHyprGaps(): void {
+        if (Hypr.usingLua)
+            Hypr.extras.batchMessage([`eval hl.config({ general = { gaps_in = ${root.gapsIn}, gaps_out = ${root.gapsOut} } })`]);
+        else
+            Hypr.extras.batchMessage([`keyword general:gaps_in ${root.gapsIn}`, `keyword general:gaps_out ${root.gapsOut}`]);
+    }
+
+    function setGaps(inner: int, outer: int): void {
+        root.gapsIn = Math.max(0, Math.min(32, inner));
+        root.gapsOut = Math.max(0, Math.min(48, outer));
+        root.save();
+        root.applyHyprGaps();
     }
 
     function normalizeHex(hex: string): var {
@@ -83,6 +101,8 @@ Singleton {
     function save(): void {
         const payload = JSON.stringify({
             barPosition: root.barPosition,
+            gapsIn: root.gapsIn,
+            gapsOut: root.gapsOut,
             customColours: {
                 primary: root.customPrimary,
                 secondary: root.customSecondary,
@@ -106,6 +126,10 @@ Singleton {
                 const data = JSON.parse(text());
                 if (data && (data.barPosition === "left" || data.barPosition === "right"))
                     root.barPosition = data.barPosition;
+                if (data && typeof data.gapsIn === "number")
+                    root.gapsIn = Math.max(0, Math.min(32, data.gapsIn));
+                if (data && typeof data.gapsOut === "number")
+                    root.gapsOut = Math.max(0, Math.min(48, data.gapsOut));
                 const custom = data && data.customColours;
                 if (custom && typeof custom === "object") {
                     root.customPrimary = typeof custom.primary === "string" ? custom.primary : "";
@@ -118,6 +142,7 @@ Singleton {
             }
             root.loaded = true;
             root.customColoursChanged();
+            root.applyHyprGaps();
         }
         onLoadFailed: err => {
             if (err === FileViewError.FileNotFound) {
@@ -129,6 +154,16 @@ Singleton {
                 root.loaded = true;
                 Qt.callLater(() => root.save());
             }
+        }
+    }
+
+    Component.onCompleted: root.applyHyprGaps()
+
+    Connections {
+        target: Hypr
+
+        function onConfigReloaded(): void {
+            root.applyHyprGaps();
         }
     }
 
@@ -145,6 +180,17 @@ Singleton {
 
         function toggleBarPosition(): void {
             root.toggleBarPosition();
+        }
+
+        function getGaps(): string {
+            return JSON.stringify({
+                gapsIn: root.gapsIn,
+                gapsOut: root.gapsOut
+            });
+        }
+
+        function setGaps(inner: int, outer: int): void {
+            root.setGaps(inner, outer);
         }
 
         function getCustomColours(): string {

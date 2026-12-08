@@ -218,5 +218,35 @@ PageBase {
             checked: !Colours.light
             onToggled: Colours.setMode(checked ? "dark" : "light")
         }
+
+        SectionHeader {
+            text: Tr.tr("Window layout")
+        }
+
+        StepperRow {
+            Layout.topMargin: -parent.spacing
+
+            first: true
+            label: Tr.tr("Window gap")
+            subtext: Tr.tr("Spacing between tiled windows in pixels")
+            from: 0
+            to: 32
+            stepSize: 1
+            value: OrionConfig.gapsIn
+            onMoved: v => OrionConfig.setGaps(Math.round(v), OrionConfig.gapsOut)
+        }
+
+        StepperRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+
+            last: true
+            label: Tr.tr("Screen edge gap")
+            subtext: Tr.tr("Margin between tiled windows and screen edges")
+            from: 0
+            to: 48
+            stepSize: 1
+            value: OrionConfig.gapsOut
+            onMoved: v => OrionConfig.setGaps(OrionConfig.gapsIn, Math.round(v))
+        }
     }
 }

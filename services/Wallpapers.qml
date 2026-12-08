@@ -23,6 +23,7 @@ Searcher {
     property bool pendingPreviewClear
     property string previewColourPath
     property bool previewColourQueued
+    property bool previewSystemThemeDirty: false
 
     function getCategoryFor(w: FileSystemEntry): string {
         let category = w.parentDir.slice(Paths.wallsdir.length + 1);
@@ -37,6 +38,7 @@ Searcher {
 
     function setWallpaper(path: string): void {
         actualCurrent = path;
+        previewSystemThemeDirty = false;
         Quickshell.execDetached(["caelestia", "wallpaper", "-f", path, ...smartArg]);
     }
 
@@ -57,6 +59,11 @@ Searcher {
             pendingPreviewClear = true;
         else
             Colours.showPreview = false;
+
+        if (!previewColourLock && previewSystemThemeDirty) {
+            previewSystemThemeDirty = false;
+            Quickshell.execDetached(["python3", Quickshell.shellPath("tools/apply-preview-theme.py"), "--restore"]);
+        }
     }
 
     onPreviewColourLockChanged: {
@@ -139,7 +146,7 @@ Searcher {
     Process {
         id: getPreviewColoursProc
 
-        command: ["caelestia", "wallpaper", "-p", root.previewColourPath, ...root.smartArg]
+        command: ["python3", Quickshell.shellPath("tools/apply-preview-theme.py"), "--wallpaper", root.previewColourPath, ...root.smartArg]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (!root.showPreview || !text.trim())
@@ -148,6 +155,7 @@ Searcher {
                 try {
                     Colours.load(text, true);
                     Colours.showPreview = true;
+                    root.previewSystemThemeDirty = true;
                 } catch (_) {}
             }
         }

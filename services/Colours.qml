@@ -149,6 +149,8 @@ Singleton {
             current.m3onBackground = c;
             current.m3onSurfaceVariant = tone(c, c.hslLightness > 0.5 ? c.hslLightness - 0.14 : c.hslLightness + 0.16, 0.75);
         }
+
+        syncHyprBorders();
     }
 
     function load(data: string, isPreview: bool): void {
@@ -173,6 +175,8 @@ Singleton {
             lastSchemeColours = scheme.colours;
             applyCustomOverrides();
         }
+
+        syncHyprBorders();
     }
 
     function setScheme(name: string): void {
@@ -181,6 +185,21 @@ Singleton {
 
     function setMode(mode: string): void {
         Quickshell.execDetached(["caelestia", "scheme", "set", "--notify", "-m", mode]);
+    }
+
+    function hexRgb(c: color): string {
+        return Math.round(c.r * 255).toString(16).padStart(2, "0") + Math.round(c.g * 255).toString(16).padStart(2, "0") + Math.round(c.b * 255).toString(16).padStart(2, "0");
+    }
+
+    function syncHyprBorders(): void {
+        const active = hexRgb(palette.m3primary);
+        const inactive = hexRgb(palette.m3outlineVariant);
+
+        if (Hypr.usingLua) {
+            Hypr.extras.batchMessage([`eval hl.config({ general = { col = { active_border = "rgba(${active}cc)", inactive_border = "rgba(${inactive}55)" } } })`]);
+        } else {
+            Hypr.extras.batchMessage([`keyword general:col.active_border rgba(${active}cc)`, `keyword general:col.inactive_border rgba(${inactive}55)`]);
+        }
     }
 
     function reloadHyprRules(): void {
@@ -204,11 +223,17 @@ Singleton {
         }
     }
 
-    Component.onCompleted: root.requestReloadHyprRules()
+    onShowPreviewChanged: root.syncHyprBorders()
+
+    Component.onCompleted: {
+        root.requestReloadHyprRules();
+        root.syncHyprBorders();
+    }
 
     Connections {
         function onConfigReloaded(): void {
             root.reloadHyprRules();
+            root.syncHyprBorders();
         }
 
         target: Hypr

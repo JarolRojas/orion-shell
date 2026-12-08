@@ -124,6 +124,8 @@ Singleton {
                 GlobalConfig.appearance.transparency.enabled = true;
                 GlobalConfig.appearance.transparency.base = 0.7;
                 GlobalConfig.appearance.transparency.layers = 0.4;
+                GlobalConfig.utilities.toasts.capsLockChanged = false;
+                GlobalConfig.utilities.toasts.numLockChanged = false;
                 root.loaded = true;
                 Qt.callLater(() => root.save());
             }

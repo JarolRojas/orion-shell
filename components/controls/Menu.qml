@@ -46,6 +46,7 @@ MouseArea {
     onClicked: expanded = false
 
     opacity: expanded ? 1 : 0
+    visible: expanded || opacity > 0
     layer.enabled: opacity < 1
 
     Behavior on opacity {
@@ -98,7 +99,8 @@ MouseArea {
 
         MouseArea {
             anchors.fill: parent
-            hoverEnabled: true
+            enabled: root.expanded
+            hoverEnabled: root.expanded
             onWheel: e => e.accepted = true
         }
 

@@ -71,7 +71,7 @@ StyledRect {
             id: items
 
             model: ScriptModel {
-                values: SystemTray.items.values.filter(i => i.status !== Status.Passive && !GlobalConfig.bar.tray.hiddenIcons.includes(i.id))
+                values: OrionConfig.trayFilterRev >= 0 ? SystemTray.items.values.filter(i => OrionConfig.isTrayItemVisible(i)) : []
             }
 
             TrayItem {}

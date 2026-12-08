@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.SystemTray
 import Caelestia.Config
 import qs.services
 import qs.utils
@@ -26,6 +27,11 @@ Singleton {
     property string customSurface: ""
     property string customOnSurface: ""
     readonly property bool hasCustomColours: customPrimary !== "" || customSecondary !== "" || customTertiary !== "" || customSurface !== "" || customOnSurface !== ""
+
+    property var trayVisibleIds: ["spotify-client"]
+    property var trayHiddenIds: []
+    property int trayFilterRev: 0
+    readonly property bool hasCustomTrayFilters: trayVisibleIds.length > 0 || trayHiddenIds.length > 0
 
     signal customColoursChanged()
 
@@ -105,6 +111,37 @@ Singleton {
         root.customColoursChanged();
     }
 
+    function isTrayItemVisible(item: SystemTrayItem): bool {
+        if (!item)
+            return false;
+        if (root.trayHiddenIds.includes(item.id) || GlobalConfig.bar.tray.hiddenIcons.includes(item.id))
+            return false;
+        if (root.trayVisibleIds.includes(item.id))
+            return true;
+        return item.status !== Status.Passive;
+    }
+
+    function setTrayItemVisible(id: string, visible: bool): void {
+        const clean = id.trim();
+        if (!clean)
+            return;
+        root.trayVisibleIds = root.trayVisibleIds.filter(i => i !== clean);
+        root.trayHiddenIds = root.trayHiddenIds.filter(i => i !== clean);
+        if (visible)
+            root.trayVisibleIds = [...root.trayVisibleIds, clean];
+        else
+            root.trayHiddenIds = [...root.trayHiddenIds, clean];
+        root.trayFilterRev++;
+        root.save();
+    }
+
+    function resetTrayFilters(): void {
+        root.trayVisibleIds = [];
+        root.trayHiddenIds = [];
+        root.trayFilterRev++;
+        root.save();
+    }
+
     function save(): void {
         const payload = JSON.stringify({
             barPosition: root.barPosition,
@@ -116,7 +153,9 @@ Singleton {
                 tertiary: root.customTertiary,
                 surface: root.customSurface,
                 onSurface: root.customOnSurface
-            }
+            },
+            trayVisibleIds: root.trayVisibleIds,
+            trayHiddenIds: root.trayHiddenIds
         }, null, 2) + "\n";
         storage.setText(payload);
     }
@@ -145,6 +184,11 @@ Singleton {
                     root.customSurface = typeof custom.surface === "string" ? custom.surface : "";
                     root.customOnSurface = typeof custom.onSurface === "string" ? custom.onSurface : "";
                 }
+                if (data && Array.isArray(data.trayVisibleIds))
+                    root.trayVisibleIds = data.trayVisibleIds.filter(i => typeof i === "string");
+                if (data && Array.isArray(data.trayHiddenIds))
+                    root.trayHiddenIds = data.trayHiddenIds.filter(i => typeof i === "string");
+                root.trayFilterRev++;
             } catch (_) {
             }
             root.loaded = true;
@@ -220,6 +264,21 @@ Singleton {
 
         function resetCustomColours(): void {
             root.resetCustomColours();
+        }
+
+        function getTrayFilters(): string {
+            return JSON.stringify({
+                visible: root.trayVisibleIds,
+                hidden: root.trayHiddenIds
+            });
+        }
+
+        function setTrayItemVisible(id: string, visible: bool): void {
+            root.setTrayItemVisible(id, visible);
+        }
+
+        function resetTrayFilters(): void {
+            root.resetTrayFilters();
         }
     }
 }

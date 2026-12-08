@@ -210,6 +210,20 @@ PageBase {
             onMoved: v => GlobalConfig.appearance.transparency.layers = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100
         }
 
+        RowButton {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+
+            visible: Colours.transparency.enabled
+            icon: "restart_alt"
+            text: Tr.tr("Reset opacity")
+            subtext: Tr.tr("Restore default opacity (70% surface / 40% cards)")
+            disabled: Math.round(GlobalConfig.appearance.transparency.base * 100) === 70 && Math.round(GlobalConfig.appearance.transparency.layers * 100) === 40
+            onClicked: {
+                GlobalConfig.appearance.transparency.base = 0.7;
+                GlobalConfig.appearance.transparency.layers = 0.4;
+            }
+        }
+
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 

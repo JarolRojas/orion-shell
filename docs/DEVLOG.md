@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-006] 2026-12-08 — Disable Caps/Num Lock Toasts by Default & Expand Wallpaper Gallery (`orion`)
+- **Requested task:** Disable popup toast notifications for Caps Lock and Num Lock (keeping taskbar indicators only) and add more wallpapers to the Wallpapers gallery.
+- **Solution summary:**
+  - Disabled `utilities.toasts.capsLockChanged` and `utilities.toasts.numLockChanged` in `~/.config/caelestia/shell.json` and seeded both to `false` on first-run initialization in `services/OrionConfig.qml` (`c0d2cff1`).
+  - Generated and installed a curated collection of 16:9 glassmorphism-friendly wallpapers into `~/Pictures/Wallpapers/` (`orion-aurora.jpg`, `orion-obsidian.jpg`, `orion-sunset.jpg`, `orion-cyber.jpg`, `orion-nebula.jpg`, `orion-light-silk.jpg`, alongside `orion-vibrant.jpg`).
+- **Files touched:** `services/OrionConfig.qml`, `docs/plans/007-disable-lock-key-toasts-default.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-006` | Plan: `007` | Commits: `c0d2cff1`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors), `caelestia shell wallpapers list` confirmed all wallpapers indexed.
+- **Next step:** User explores the new wallpapers in `Super + I` -> `Wallpaper & style` -> `Wallpapers` and confirms Caps/Num Lock no longer show toast popups.
+
 ## [T-005] 2026-12-08 — Fix Collapsed Menu Blocking Clicks on Controls Underneath (`orion`)
 - **Requested task:** Fix the `Dark theme` switch in `Colours` not responding to direct clicks (only clicking the left side of the row worked).
 - **Solution summary:**

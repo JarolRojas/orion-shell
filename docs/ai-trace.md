@@ -2,6 +2,14 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-006] 2026-12-08 — Disable Caps/Num Lock Toasts by Default & Expand Wallpaper Gallery (`orion`) {#t-006}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-006]`) | **Plan:** `docs/plans/007-disable-lock-key-toasts-default.md`
+- **Commits (immutable):** `c0d2cff1` — `feat(config): disable caps and num lock toasts by default`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 13s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - Caelestia natively exposes `GlobalConfig.utilities.toasts.{capsLockChanged,numLockChanged}` (backed by `~/.config/caelestia/shell.json` and editable in Nexus -> `Services` -> `Notifications`). Setting both to `false` silences the popup toasts without affecting the taskbar `LockStatus.qml` icons.
+  - Seeding both inside `OrionConfig.qml`'s `FileViewError.FileNotFound` branch preserves user overrides while giving fresh installs the cleaner default.
+
 ## [T-005] 2026-12-08 — Fix Collapsed Menu Blocking Clicks on Controls Underneath (`orion`) {#t-005}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-005]`) | **Plan:** `docs/plans/006-fix-collapsed-menu-mousearea.md`
 - **Commits (immutable):** `3759b1e5` — `fix(controls): disable hit testing on collapsed menu overlay`

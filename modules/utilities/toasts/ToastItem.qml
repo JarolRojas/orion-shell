@@ -19,12 +19,12 @@ StyledRect {
     radius: Tokens.rounding.large
     color: {
         if (root.modelData.type === Toast.Success)
-            return Colours.palette.m3successContainer;
+            return Colours.tPalette.m3successContainer;
         if (root.modelData.type === Toast.Warning)
-            return Colours.palette.m3secondary;
+            return Colours.tPalette.m3secondary;
         if (root.modelData.type === Toast.Error)
-            return Colours.palette.m3errorContainer;
-        return Colours.palette.m3surface;
+            return Colours.tPalette.m3errorContainer;
+        return Colours.tPalette.m3surface;
     }
 
     border.width: 1

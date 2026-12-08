@@ -3,10 +3,23 @@ pragma ComponentBehavior: Bound
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import qs.components.controls
+import qs.services
 import qs.modules.nexus.common
 
 PageBase {
     id: root
+
+    readonly property list<MenuItem> positionItems: [
+        MenuItem {
+            icon: "dock_to_right"
+            text: Tr.tr("Left")
+        },
+        MenuItem {
+            icon: "dock_to_left"
+            text: Tr.tr("Right")
+        }
+    ]
 
     title: Tr.tr("Taskbar")
     isSubPage: true
@@ -23,8 +36,16 @@ PageBase {
             text: Tr.tr("Behaviour")
         }
 
-        ToggleRow {
+        SelectRow {
             first: true
+            label: Tr.tr("Position")
+            subtext: Tr.tr("Screen edge where the bar is anchored")
+            menuItems: root.positionItems
+            active: OrionConfig.barOnRight ? root.positionItems[1] : root.positionItems[0]
+            onSelected: item => OrionConfig.setBarPosition(item === root.positionItems[1] ? "right" : "left")
+        }
+
+        ToggleRow {
             text: Tr.tr("Persistent")
             subtext: Tr.tr("Keep the bar visible at all times")
             checked: Config.bar.persistent

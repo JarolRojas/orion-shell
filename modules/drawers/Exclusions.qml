@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import qs.components.containers
+import qs.services
 import qs.modules.bar as Bar
 
 Scope {
@@ -14,7 +15,7 @@ Scope {
 
     ExclusionZone {
         anchors.left: true
-        exclusiveZone: root.bar.exclusiveZone
+        exclusiveZone: OrionConfig.barOnRight ? contentItem.Config.border.thickness : root.bar.exclusiveZone
     }
 
     ExclusionZone {
@@ -23,6 +24,7 @@ Scope {
 
     ExclusionZone {
         anchors.right: true
+        exclusiveZone: OrionConfig.barOnRight ? root.bar.exclusiveZone : contentItem.Config.border.thickness
     }
 
     ExclusionZone {

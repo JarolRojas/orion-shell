@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import qs.components
+import qs.services
 import qs.utils
 import qs.modules.bar.popouts as BarPopouts
 
@@ -76,7 +77,8 @@ Item {
 
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.right: parent.right
+        anchors.left: OrionConfig.barOnRight ? parent.left : undefined
+        anchors.right: OrionConfig.barOnRight ? undefined : parent.right
 
         active: root.shouldBeVisible
 

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Caelestia.Config
+import qs.services
 import qs.modules.bar as Bar
 
 Region {
@@ -14,8 +15,9 @@ Region {
 
     readonly property real borderThickness: win.contentItem.Config.border.thickness
     readonly property real clampedThickness: win.contentItem.Config.border.clampedThickness
+    readonly property real panelOriginX: OrionConfig.barOnRight ? root.borderThickness : root.bar.implicitWidth
 
-    x: bar.clampedWidth + win.dragMaskPadding
+    x: (OrionConfig.barOnRight ? clampedThickness : bar.clampedWidth) + win.dragMaskPadding
     y: clampedThickness + win.dragMaskPadding
     width: win.width - bar.clampedWidth - clampedThickness - win.dragMaskPadding * 2
     height: win.height - clampedThickness * 2 - win.dragMaskPadding * 2
@@ -37,7 +39,7 @@ Region {
         id: sessionRegion
 
         panel: root.panels.sessionWrapper
-        x: root.win.width - width
+        x: OrionConfig.barOnRight ? 0 : root.win.width - width
         width: panel.width * (1 - root.panels.session.offsetScale) + root.borderThickness + sidebarRegion.width
     }
 
@@ -45,13 +47,13 @@ Region {
         id: sidebarRegion
 
         panel: root.panels.sidebar
-        x: root.win.width - width
+        x: OrionConfig.barOnRight ? 0 : root.win.width - width
         width: panel.width * (1 - root.panels.sidebar.offsetScale) + root.borderThickness
     }
 
     R {
         panel: root.panels.osdWrapper
-        x: root.win.width - width
+        x: OrionConfig.barOnRight ? 0 : root.win.width - width
         width: panel.width * (1 - root.panels.osd.offsetScale) + root.borderThickness + sessionRegion.width
     }
 
@@ -69,13 +71,14 @@ Region {
 
     R {
         panel: root.panels.popoutsWrapper
+        x: root.panels.popouts.isDetached ? panel.x + root.panelOriginX : (OrionConfig.barOnRight ? root.win.width - root.bar.implicitWidth - width : root.panelOriginX)
         width: panel.width * (1 - root.panels.popoutsWrapper.offsetScale)
     }
 
     component R: Region {
         required property Item panel
 
-        x: panel.x + root.bar.implicitWidth
+        x: panel.x + root.panelOriginX
         y: panel.y + root.borderThickness
         width: panel.width
         height: panel.height

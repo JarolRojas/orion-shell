@@ -23,9 +23,10 @@ Item {
 
     anchors.top: parent.top
     anchors.bottom: parent.bottom
-    anchors.right: parent.right
+    anchors.left: OrionConfig.barOnRight ? parent.left : undefined
+    anchors.right: OrionConfig.barOnRight ? undefined : parent.right
 
-    implicitWidth: Tokens.sizes.notifs.width
+    implicitWidth: Math.round(Tokens.sizes.notifs.width * 0.84)
     implicitHeight: {
         const count = list.count;
         if (count === 0)
@@ -60,7 +61,8 @@ Item {
         anchors.fill: parent
         anchors.margins: root.padding
         anchors.topMargin: root.clampedPadding
-        anchors.rightMargin: root.clampedPadding
+        anchors.leftMargin: OrionConfig.barOnRight ? root.clampedPadding : root.padding
+        anchors.rightMargin: OrionConfig.barOnRight ? root.padding : root.clampedPadding
 
         color: "transparent"
         radius: Tokens.rounding.large
@@ -184,7 +186,7 @@ Item {
             Anim {
                 target: notif
                 property: "x"
-                to: (notif.x >= 0 ? root.implicitWidth : -root.implicitWidth) * 2
+                to: ((OrionConfig.barOnRight ? notif.x > 0 : notif.x >= 0) ? root.implicitWidth : -root.implicitWidth) * 2
                 duration: Tokens.anim.durations.normal
                 easing: Tokens.anim.emphasized
             }

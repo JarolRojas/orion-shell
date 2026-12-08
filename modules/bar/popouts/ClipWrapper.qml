@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.components
+import qs.services
 import qs.modules.bar.popouts // Need to import this module so the Wrapper type is the same as others
 
 Item {
@@ -12,7 +13,7 @@ Item {
     required property real borderThickness
 
     readonly property alias content: content
-    property real offsetScale: x > 0 || content.hasCurrent ? 0 : 1
+    property real offsetScale: content.isDetached || content.hasCurrent ? 0 : 1
 
     visible: width > 0 && height > 0
     clip: true
@@ -20,7 +21,7 @@ Item {
     implicitWidth: content.implicitWidth * (1 - offsetScale)
     implicitHeight: content.implicitHeight
 
-    x: content.isDetached ? (parent.width - content.nonAnimWidth) / 2 : 0
+    x: content.isDetached ? (parent.width - content.nonAnimWidth) / 2 : (OrionConfig.barOnRight ? parent.width - implicitWidth : 0)
     y: {
         if (content.isDetached)
             return (parent.height - content.nonAnimHeight) / 2;
@@ -59,7 +60,9 @@ Item {
         offsetScale: root.offsetScale
 
         anchors.verticalCenter: parent.verticalCenter
-        anchors.left: parent.left
-        anchors.leftMargin: (-implicitWidth - 5) * root.offsetScale
+        anchors.left: OrionConfig.barOnRight ? undefined : parent.left
+        anchors.right: OrionConfig.barOnRight ? parent.right : undefined
+        anchors.leftMargin: OrionConfig.barOnRight ? 0 : (-implicitWidth - 5) * root.offsetScale
+        anchors.rightMargin: OrionConfig.barOnRight ? (-implicitWidth - 5) * root.offsetScale : 0
     }
 }

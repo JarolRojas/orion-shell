@@ -18,6 +18,7 @@ StyledRect {
     required property NotifData modelData
     readonly property bool hasImage: modelData.image.length > 0
     readonly property bool hasAppIcon: modelData.appIcon.length > 0
+    readonly property int imageSize: Math.round(TokenConfig.sizes.notifs.image * 0.85)
     readonly property int bodyTextFormat: /[<*_`#\[\]]/.test(modelData.body) ? Text.MarkdownText : Text.PlainText
     readonly property int nonAnimHeight: summary.implicitHeight + (root.expanded ? Tokens.spacing.extraSmall * 2 + appName.height + body.height + actions.height + actions.anchors.topMargin : bodyPreview.height) + inner.anchors.margins * 2
     property bool expanded: Config.notifs.openExpanded
@@ -27,7 +28,7 @@ StyledRect {
 
     implicitHeight: inner.implicitHeight
 
-    x: implicitWidth
+    x: OrionConfig.barOnRight ? -implicitWidth : implicitWidth
     Component.onCompleted: {
         x = 0;
         modelData.lock(this);
@@ -95,7 +96,7 @@ StyledRect {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Tokens.padding.medium
+            anchors.margins: Tokens.padding.small
 
             implicitHeight: root.nonAnimHeight
 
@@ -111,22 +112,22 @@ StyledRect {
 
                 anchors.left: parent.left
                 anchors.top: parent.top
-                width: TokenConfig.sizes.notifs.image
-                height: TokenConfig.sizes.notifs.image
+                width: root.imageSize
+                height: root.imageSize
                 visible: root.hasImage || root.hasAppIcon
 
                 sourceComponent: StyledClippingRect {
                     radius: Tokens.rounding.full
                     color: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3error : root.modelData.urgency === NotificationUrgency.Low ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 2) : Colours.palette.m3secondaryContainer
-                    implicitWidth: TokenConfig.sizes.notifs.image
-                    implicitHeight: TokenConfig.sizes.notifs.image
+                    implicitWidth: root.imageSize
+                    implicitHeight: root.imageSize
 
                     Image {
                         anchors.fill: parent
                         source: Qt.resolvedUrl(root.modelData.image)
                         fillMode: Image.PreserveAspectCrop
                         sourceSize: {
-                            const size = TokenConfig.sizes.notifs.image * ((QsWindow.window as QsWindow)?.devicePixelRatio ?? 1);
+                            const size = root.imageSize * ((QsWindow.window as QsWindow)?.devicePixelRatio ?? 1);
                             return Qt.size(size, size);
                         }
                         cache: false
@@ -149,8 +150,8 @@ StyledRect {
                 sourceComponent: StyledRect {
                     radius: Tokens.rounding.full
                     color: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3error : root.modelData.urgency === NotificationUrgency.Low ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 2) : Colours.palette.m3secondaryContainer
-                    implicitWidth: root.hasImage ? Tokens.sizes.notifs.badge : TokenConfig.sizes.notifs.image
-                    implicitHeight: root.hasImage ? Tokens.sizes.notifs.badge : TokenConfig.sizes.notifs.image
+                    implicitWidth: root.hasImage ? Tokens.sizes.notifs.badge : root.imageSize
+                    implicitHeight: root.hasImage ? Tokens.sizes.notifs.badge : root.imageSize
 
                     Loader {
                         id: icon

@@ -39,7 +39,8 @@ Item {
     }
 
     visible: offsetScale < 1
-    anchors.rightMargin: (-implicitWidth - 5 - sidebarOffset) * offsetScale
+    anchors.leftMargin: OrionConfig.barOnRight ? (-implicitWidth - 5 - sidebarOffset) * offsetScale : 0
+    anchors.rightMargin: OrionConfig.barOnRight ? 0 : (-implicitWidth - 5 - sidebarOffset) * offsetScale
     implicitWidth: content.implicitWidth
     implicitHeight: content.implicitHeight
     opacity: 1 - offsetScale
@@ -95,7 +96,8 @@ Item {
         id: content
 
         anchors.verticalCenter: parent.verticalCenter
-        anchors.left: parent.left
+        anchors.left: OrionConfig.barOnRight ? undefined : parent.left
+        anchors.right: OrionConfig.barOnRight ? parent.right : undefined
 
         asynchronous: true
         active: root.shouldBeActive || root.visible

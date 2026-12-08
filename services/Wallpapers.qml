@@ -21,6 +21,8 @@ Searcher {
     property string actualCurrent
     property bool previewColourLock
     property bool pendingPreviewClear
+    property string previewColourPath
+    property bool previewColourQueued
 
     function getCategoryFor(w: FileSystemEntry): string {
         let category = w.parentDir.slice(Paths.wallsdir.length + 1);
@@ -39,14 +41,17 @@ Searcher {
     }
 
     function preview(path: string): void {
+        if (!path)
+            return;
+
         previewPath = path;
         showPreview = true;
-
-        if (Colours.scheme === "dynamic")
-            getPreviewColoursProc.running = true;
+        previewDebounce.restart();
     }
 
     function stopPreview(): void {
+        previewDebounce.stop();
+        previewColourQueued = false;
         showPreview = false;
         if (previewColourLock)
             pendingPreviewClear = true;
@@ -55,8 +60,10 @@ Searcher {
     }
 
     onPreviewColourLockChanged: {
-        if (!previewColourLock && pendingPreviewClear)
+        if (!previewColourLock && pendingPreviewClear) {
+            pendingPreviewClear = false;
             Colours.showPreview = false;
+        }
     }
 
     list: wallpapers.entries
@@ -111,14 +118,47 @@ Searcher {
         filter: FileSystemModel.Images
     }
 
+    Timer {
+        id: previewDebounce
+
+        interval: 60
+        onTriggered: {
+            if (!root.showPreview || !root.previewPath)
+                return;
+
+            if (getPreviewColoursProc.running) {
+                root.previewColourQueued = true;
+                return;
+            }
+
+            root.previewColourPath = root.previewPath;
+            getPreviewColoursProc.running = true;
+        }
+    }
+
     Process {
         id: getPreviewColoursProc
 
-        command: ["caelestia", "wallpaper", "-p", root.previewPath, ...root.smartArg]
+        command: ["caelestia", "wallpaper", "-p", root.previewColourPath, ...root.smartArg]
         stdout: StdioCollector {
             onStreamFinished: {
-                Colours.load(text, true);
-                Colours.showPreview = true;
+                if (!root.showPreview || !text.trim())
+                    return;
+
+                try {
+                    Colours.load(text, true);
+                    Colours.showPreview = true;
+                } catch (_) {}
+            }
+        }
+        onExited: {
+            if (!root.previewColourQueued)
+                return;
+
+            root.previewColourQueued = false;
+            if (root.showPreview && root.previewPath && root.previewPath !== root.previewColourPath) {
+                root.previewColourPath = root.previewPath;
+                getPreviewColoursProc.running = true;
             }
         }
     }

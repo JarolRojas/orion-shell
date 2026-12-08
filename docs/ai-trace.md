@@ -2,6 +2,22 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-004] 2026-12-08 — Default 70%/40% Opacity & Full Nexus Colours Page with Custom System Colour Overrides (`orion`) {#t-004}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-004]`) | **Plans:** `docs/plans/004-orion-custom-colours-backend.md`, `docs/plans/005-nexus-colours-page.md`
+- **Commits (immutable):**
+  - `4297895a` — `feat(colours): add persisted custom system colour overrides`
+  - `3ed404d9` — `feat(nexus): implement Colours page with schemes and custom colour overrides`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 004: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 99s)` — attempt 1 finished `OrionConfig.qml` and hit `max_turns (12)`; attempt 2 completed `Colours.qml`, passed `./tools/check-gates.sh`, and committed `4297895a`.
+  - Plan 005: `Kimi (kimi-k3.1-pro, --coder deepseek-auto fallback, attempt 1/3 after 4 DeepSeek max-turn failures, 267s total)` — DeepSeek hit `max_turns (12)` across 4 attempts while editing/validating `ColourSelect.qml`; Kimi finished validation cleanly and committed `3ed404d9`.
+- **Technical reasoning & mental model:**
+  - `Colours.current` is the single source of truth feeding both `Colours.palette` and translucent `Colours.tPalette`. Snapshotting `lastSchemeColours` on `load(..., false)` lets `applyCustomOverrides()` cleanly restore base tokens whenever any single role is cleared or reset, without reloading `scheme.json`.
+  - String-to-color coercion in `Colours.qml` assigns hex strings onto typed `color` properties (`current.m3primary = hex; const c = current.m3primary`) instead of non-standard `Qt.color()`, and `tone()` guards achromatic colors (`hslHue < 0`) so pure white/gray/black never produce NaN or hue artifacts.
+  - `ColourSelect.qml` uses `StyledTextField.Filled` (avoiding an upstream `root.Tokens` bug in `StyledTextField.Outlined` placeholder state) and `SelectRow` with `list<MenuItem>.find(...)` matching `LanguageAndRegion.qml`.
+- **Handoff notes for next AI:**
+  - `OrionConfig` IPC target `orion` now exposes `getCustomColours()`, `setCustomColour(role, hex)`, and `resetCustomColours()` for quick scripted verification.
+  - If users ask for an interactive full-spectrum color wheel/HSV picker later, it can slot directly into `ColourRoleRow` inside `modules/nexus/pages/wallandstyle/ColourSelect.qml` without touching the backend.
+
 ## [T-003] 2026-12-08 — High-Contrast Empty Notifications, Unrestricted 0–100% Opacity Sliders & Vibrant Wallpaper (`orion`) {#t-003}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-003]`) | **Plans:** `docs/plans/002-fix-empty-notif-contrast.md`, `docs/plans/003-allow-zero-min-opacity-sliders.md`
 - **Commits (immutable):**

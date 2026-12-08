@@ -2,6 +2,18 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-004] 2026-12-08 — Default 70%/40% Opacity & Full Nexus Colours Page with Custom System Colour Overrides (`orion`)
+- **Requested task:** Set default shell opacity to 70% surface / 40% cards and implement the placeholder `Wallpaper & style -> Colours` page in Nexus so the user can change base schemes and customize the recurring core system colours (primary accent, secondary, tertiary, surface/background, and text/icons) live.
+- **Solution summary:**
+  - Updated default translucency to `base: 0.7` (`70%`) and `layers: 0.4` (`40%`) in `~/.config/caelestia/shell.json` and seeded those defaults on first-run `orion.json` creation in `services/OrionConfig.qml` (`4297895a`).
+  - Added persisted custom overrides (`customPrimary`, `customSecondary`, `customTertiary`, `customSurface`, `customOnSurface`), hex validation, reset, and `orion` IPC commands to `services/OrionConfig.qml`, plus live Material 3 harmonious token derivation (`applyCustomOverrides()`) and `setScheme(name)` in `services/Colours.qml` (`4297895a`).
+  - Replaced the placeholder in `modules/nexus/pages/wallandstyle/ColourSelect.qml` with a full Nexus `Colours` page: built-in scheme selector (`Dynamic`, `Catppuccin`, `Dracula`, `Nord`, `Tokyo Night`, `Rose Pine`, `Gruvbox`, `Everforest`, `One Dark`, `Caelestia`, `Solarized`), Dark/Light toggle, live 5-pill palette preview, curated swatches + `#RRGGBB` hex inputs + per-role reset for all 5 system colour roles, and a global reset button (`3ed404d9`).
+- **Files touched:** `services/OrionConfig.qml`, `services/Colours.qml`, `modules/nexus/pages/wallandstyle/ColourSelect.qml`, `docs/plans/004-orion-custom-colours-backend.md`, `docs/plans/005-nexus-colours-page.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Applying overrides directly onto `Colours.current` (restoring from `lastSchemeColours` before re-deriving) recolors every surface in the shell live via `Colours.palette` and `Colours.tPalette` without C++ rebuilds, and stays composable with any `caelestia scheme set` base palette.
+- **Traceability:** `docs/ai-trace.md#t-004` | Plans: `004`, `005` | Commits: `4297895a`, `3ed404d9`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 warnings/errors), live IPC round-trip (`setCustomColour`/`resetCustomColours`) verified; Arch UI check pending user validation.
+- **Next step:** User validates `Super + I` -> `Wallpaper & style` -> `Colours` live in Hyprland.
+
 ## [T-003] 2026-12-08 — High-Contrast Empty Notifications, Unrestricted 0–100% Opacity Sliders & Vibrant Wallpaper (`orion`)
 - **Requested task:** Make `"All up to date!"` in the empty notifications sidebar clearly legible over translucent surfaces, remove artificial minimum opacity clamps on Nexus sliders, and set a vibrant colorful wallpaper to showcase translucency.
 - **Solution summary:**

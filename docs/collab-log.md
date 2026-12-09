@@ -63,6 +63,23 @@ Entry template:
 - **Assumptions:** anything you decided without asking.
 ```
 
+### [C-005] 2026-12-10 — Handoff to Kimi: styled tooltips and power key
+
+- **Model:** DeepSeek deepseek-flash
+- **Request:** The user asked to hand this task to Kimi (`orion-cc kimi`): restyle the session-panel tooltips so they match the shell's general design, and fix the laptop power key so a short press opens the session panel.
+- **Changes:** No new code in this entry; this is the handoff record. The working tree contains uncommitted follow-up changes from C-002/C-004:
+  - `modules/Shortcuts.qml`: idempotent `open(drawer)` IPC added next to `toggle` (verified: `isOpen session` 0 → open → 1 → toggle → 0).
+  - `hypr/hyprland.lua`: the power key calls `drawers open session` instead of `toggle`, and a second `code:124` bind was added as a keysym-mapping fallback. Both appear in `hyprctl binds`.
+- **Commits:** none for the code above; this entry is committed as docs.
+- **Verification:** `./tools/check-gates.sh` passes with the current working tree. IPC verified manually as described. The physical power key does NOT open the panel (`drawers isOpen session` stays 0 after pressing) and no longer powers off, which is the expected logind behaviour.
+- **Open items / next step (Kimi):**
+  1. Tooltips: `modules/session/Content.qml` currently uses stock `QtQuick.Controls.ToolTip` attached properties (`visible`, `text`, `delay`). Restyle them to the shell's design using `StyledRect`, `StyledText`, `Colours`, `Tokens` and `Anim`, following existing patterns such as `components/controls/Menu.qml`, `modules/bar/popouts/TrayMenu.qml` and `ActionTooltip` in `modules/notifications/Notification.qml`. Keep hover and keyboard-focus behaviour and hide the tooltip when the panel closes. Keep the `Tr.tr` strings from C-002.
+  2. Power key state (from C-004): logind drop-in installed and active (`busctl ... HandlePowerKey` = "ignore"), Hyprland reloaded, both binds registered, Hyprland has `/dev/input/event2` (Power Button) open, and the IPC/exec path works (tested via `hyprctl dispatch 'hl.dsp.exec_cmd(...)'`). Hypotheses: (a) firmware emits no short-press key event; (b) several devices report the key (Power Button + Intel HID/MSI WMI), already mitigated by the idempotent `open`; (c) keysym mismatch, mitigated by `code:124`; (d) another process grabs the device.
+  3. Diagnostic ready at `/tmp/read_power_events.py`: run as root (`sudo python3 -I /tmp/read_power_events.py`) and press the key within 30 s; it reports EVIOCGRAB status and KEY_POWER/SLEEP/WAKEUP events per device. Needs the user's password; never run silent sudo.
+  4. If the kernel emits no short-press event, document the hardware limitation and propose alternatives to the user instead of faking a fix.
+  5. Keep the uncommitted changes above; do not discard them. Commit with gates, explicit staging and English Conventional Commits; reply to the user in Spanish.
+- **Assumptions:** the power button is expected to emit `KEY_POWER` (evdev 116); the user wants a short press to open the panel, not toggle it; long-press power-off is firmware-level and untouched.
+
 ### [C-004] 2026-12-10 — Installer configures the power key (logind drop-in)
 
 - **Model:** DeepSeek deepseek-flash

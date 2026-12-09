@@ -63,6 +63,16 @@ Entry template:
 - **Assumptions:** anything you decided without asking.
 ```
 
+### [C-003] 2026-12-10 — Correction to C-002: tooltip rendering verified live
+
+- **Model:** DeepSeek deepseek-flash
+- **Request:** Follow-up to C-002: verify the new session-panel tooltips in the running shell.
+- **Changes:** None (verification only).
+- **Commits:** none (verification-only entry; C-002 code commit is aafd4e8a).
+- **Verification:** Opened the panel with `qs -c caelestia ipc call drawers toggle session` and captured the screen with `grim`. The "Log out" tooltip rendered next to the first button, which confirms that Quickshell live-reloaded the edited `modules/session/Content.qml` and that `QtQuick.Controls` tooltips render on the layer-shell surface. The panel was closed at the time of the final screenshot (it was not left open). Still **NOT verified:** the physical power key end-to-end, because logind still handles `XF86PowerOff` as `poweroff`; pressing it before changing logind would power the machine off.
+- **Open items / next step:** Same as C-002: create the logind drop-in with `HandlePowerKey=ignore` and reload logind, then test the power key. The correction to C-002 is that tooltip rendering is verified, not pending.
+- **Assumptions:** The tooltip seen was attached to the hovered logout button (position and text match); the other three buttons use the same code path.
+
 ### [C-002] 2026-12-10 — Session panel tooltips and laptop power key
 
 - **Model:** DeepSeek deepseek-flash

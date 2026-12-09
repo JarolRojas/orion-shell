@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-030] 2026-12-09 — Fix ClipboardPopout Real Width (Item Root) & Compact Height (`orion`)
+- **Requested task:** Make the Clipboard popout genuinely wider and less tall.
+- **Solution summary:**
+  - Switched `modules/bar/popouts/ClipboardPopout.qml` root from `ColumnLayout` (which overrode `implicitWidth` with its children's ~220px natural width) to `Item` with `implicitWidth: 460` and `implicitHeight: layout.implicitHeight` wrapping an inner `ColumnLayout`, lowered max list height to `300px` (`110px` empty), set thumbnails to `96x60`, and text preview to `2` lines (`e9b59efa`).
+- **Files touched:** `modules/bar/popouts/ClipboardPopout.qml`, `docs/plans/046-fix-clipboard-popout-real-width-and-height.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-030` | Plan: `046` | Commits: `e9b59efa`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`), live `clipboard toggle` smoke test (0 log warnings/errors).
+- **Next step:** User validates the real `460px` wide × compact height Clipboard popout on Arch + Hyprland.
+
 ## [T-029] 2026-12-09 — Fix Super+Shift+V Popout Outside Taskbar & Widen Clipboard Popout (`orion`)
 - **Requested task:** Fix `Super + Shift + V` only opening the Clipboard popout when the cursor was hovering over the taskbar, and widen the Clipboard popout further.
 - **Solution summary:**

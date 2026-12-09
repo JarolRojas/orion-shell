@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-030] 2026-12-09 — Fix ClipboardPopout Real Width (Item Root) & Compact Height (`orion`) {#t-030}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-030]`) | **Plan:** `docs/plans/046-fix-clipboard-popout-real-width-and-height.md`
+- **Commits (immutable):** `e9b59efa` — `fix(clipboard): use Item root so popout width applies and reduce height`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 39s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - In Qt Quick Layouts, setting `implicitWidth` directly on a `ColumnLayout` is overridden by the layout's computed child width (~220px), which caused earlier width bumps (`420`, `540`) to have zero visual effect while list height grew. Using an `Item` root (`implicitWidth: 460`, `implicitHeight: layout.implicitHeight`) matches `AudioPopout.qml` and `ClockCalendar.qml` and enforces the true width.
+
 ## [T-029] 2026-12-09 — Fix Super+Shift+V Popout Outside Taskbar & Widen Clipboard Popout (`orion`) {#t-029}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-029]`) | **Plan:** `docs/plans/045-fix-clipboard-shortcut-and-widen-popout.md`
 - **Commits (immutable):** `4c56f050` — `fix(clipboard): keep shortcut popout open outside taskbar and widen layout`

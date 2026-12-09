@@ -4,17 +4,12 @@ import Quickshell
 import Quickshell.Services.Mpris
 import Caelestia.Config
 import Caelestia.I18n
-import Caelestia.Services
 import qs.components
 import qs.components.controls
 import qs.services
 import qs.utils
 
 Item {
-    ServiceRef {
-        service: Audio.beatTracker
-    }
-
     ColumnLayout {
         id: layout
 
@@ -76,7 +71,6 @@ Item {
                 opacity: OrionConfig.showMediaLyrics ? 0 : 1
                 visible: opacity > 0
                 playing: (Players.active?.isPlaying ?? false) && !OrionConfig.showMediaLyrics
-                speed: Audio.beatTracker.bpm / Config.general.mediaGifSpeedAdjustment // qmllint disable unresolved-type
                 source: Paths.absolutePath(Config.paths.mediaGif)
                 asynchronous: true
                 fillMode: AnimatedImage.PreserveAspectFit

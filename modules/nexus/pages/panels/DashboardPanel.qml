@@ -240,7 +240,7 @@ PageBase {
             last: true
             icon: "restart_alt"
             text: Tr.tr("Reset mascot")
-            subtext: Tr.tr("Restore default Bongo Cat animation")
+            subtext: Tr.tr("Restore default Duck animation")
             disabled: Config.paths.mediaGif === OrionConfig.defaultMediaGif
             onClicked: OrionConfig.resetMediaGif()
         }

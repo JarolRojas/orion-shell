@@ -15,11 +15,11 @@ Singleton {
     readonly property bool barOnRight: barPosition === "right"
     property bool loaded: false
 
-    readonly property string defaultMediaGif: "root:/assets/bongocat.gif"
+    readonly property string defaultMediaGif: "root:/assets/mascots/duck.gif"
     readonly property var builtinMediaGifs: [
+        { name: "Duck", path: "root:/assets/mascots/duck.gif" },
         { name: "Bongo Cat", path: "root:/assets/bongocat.gif" },
         { name: "Kuru Kuru", path: "root:/assets/kurukuru.gif" },
-        { name: "Duck", path: "root:/assets/mascots/duck.gif" },
         { name: "Cat 1", path: "root:/assets/mascots/cat_1.gif" },
         { name: "Cat 2", path: "root:/assets/mascots/cat_2.gif" },
         { name: "Lisa", path: "root:/assets/mascots/lisa.gif" }
@@ -266,6 +266,7 @@ Singleton {
                 GlobalConfig.appearance.transparency.layers = 0.4;
                 GlobalConfig.utilities.toasts.capsLockChanged = false;
                 GlobalConfig.utilities.toasts.numLockChanged = false;
+                GlobalConfig.paths.mediaGif = root.defaultMediaGif;
                 root.loaded = true;
                 Qt.callLater(() => root.save());
             }

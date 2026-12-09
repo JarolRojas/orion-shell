@@ -95,8 +95,7 @@ CustomMouseArea {
             horizontalAlignment: Text.AlignHCenter
             text: Time.format("dddd, d MMMM")
             color: Colours.palette.m3onSurfaceVariant
-            font: Tokens.font.label.medium
-            font.capitalization: Font.Capitalize
+            font: Tokens.font.label.builders.medium.capitalisation(Font.Capitalize).build()
         }
 
         RowLayout {

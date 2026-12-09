@@ -78,11 +78,14 @@ MouseArea {
             checkClientRects(mouseX, mouseY);
         } else {
             onClient = false;
-            if (!hasSelection) {
-                sw = 0;
-                sh = 0;
-            }
+            hasSelection = false;
+            rsx = 0;
+            rsy = 0;
+            sw = 0;
+            sh = 0;
         }
+
+        updateCursor(mouseX, mouseY);
     }
 
     function checkClientRects(x: real, y: real): void {

@@ -2,9 +2,15 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
+import qs.components
+import qs.components.controls
+import qs.components.filedialog
 import qs.modules.nexus.common
+import qs.services
+import qs.utils
 
 PageBase {
     id: root
@@ -44,6 +50,199 @@ PageBase {
             subtext: Tr.tr("Display seconds for the clock in the main panel")
             checked: Config.dashboard.showClockSeconds
             onToggled: GlobalConfig.dashboard.showClockSeconds = checked
+        }
+
+        // Dashboard mascot
+        SectionHeader {
+            text: Tr.tr("Dashboard mascot")
+        }
+
+        ConnectedRect {
+            first: true
+            Layout.fillWidth: true
+            implicitHeight: mascotContent.implicitHeight + Tokens.padding.large * 2
+
+            ColumnLayout {
+                id: mascotContent
+
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.large
+                spacing: Tokens.spacing.medium
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.medium
+
+                    StyledRect {
+                        implicitWidth: 56
+                        implicitHeight: 56
+                        radius: Tokens.rounding.large
+                        color: Colours.palette.m3surfaceContainerHigh
+
+                        AnimatedImage {
+                            anchors.fill: parent
+                            anchors.margins: Tokens.padding.extraSmall
+                            source: Paths.absolutePath(Config.paths.mediaGif)
+                            playing: true
+                            asynchronous: true
+                            fillMode: AnimatedImage.PreserveAspectFit
+                        }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Tokens.spacing.extraSmall
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: Tr.tr("Active character")
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: Config.paths.mediaGif.split("/").pop()
+                            color: Colours.palette.m3onSurfaceVariant
+                            font: Tokens.font.body.small
+                            elide: Text.ElideMiddle
+                        }
+                    }
+                }
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.small
+
+                    Repeater {
+                        model: OrionConfig.builtinMediaGifs
+
+                        StyledRect {
+                            id: builtinCard
+
+                            required property var modelData
+                            readonly property bool isActive: Config.paths.mediaGif === modelData.path
+
+                            implicitWidth: 88
+                            implicitHeight: 92
+                            radius: Tokens.rounding.large
+                            color: Colours.palette.m3surfaceContainerHigh
+                            border.width: isActive ? 2 : 1
+                            border.color: isActive ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+
+                            StateLayer {
+                                anchors.fill: parent
+                                radius: builtinCard.radius
+                                onClicked: OrionConfig.setMediaGif(builtinCard.modelData.path)
+                            }
+
+                            AnimatedImage {
+                                anchors.top: parent.top
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.topMargin: Tokens.padding.small
+                                width: 48
+                                height: 48
+                                source: Paths.absolutePath(builtinCard.modelData.path)
+                                playing: true
+                                asynchronous: true
+                                fillMode: AnimatedImage.PreserveAspectFit
+                            }
+
+                            StyledText {
+                                anchors.bottom: parent.bottom
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.margins: Tokens.padding.small
+                                text: builtinCard.modelData.name
+                                horizontalAlignment: Text.AlignHCenter
+                                font: Tokens.font.body.small
+                                elide: Text.ElideRight
+                            }
+                        }
+                    }
+
+                    Repeater {
+                        model: OrionConfig.mediaGifRev >= 0 ? OrionConfig.customMediaGifs : []
+
+                        StyledRect {
+                            id: card
+
+                            required property string modelData
+                            readonly property bool isActive: Config.paths.mediaGif === modelData
+
+                            implicitWidth: 88
+                            implicitHeight: 92
+                            radius: Tokens.rounding.large
+                            color: Colours.palette.m3surfaceContainerHigh
+                            border.width: isActive ? 2 : 1
+                            border.color: isActive ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+
+                            StateLayer {
+                                anchors.fill: parent
+                                radius: card.radius
+                                onClicked: OrionConfig.setMediaGif(card.modelData)
+                            }
+
+                            AnimatedImage {
+                                anchors.top: parent.top
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.topMargin: Tokens.padding.small
+                                width: 48
+                                height: 48
+                                source: Paths.absolutePath(card.modelData)
+                                playing: true
+                                asynchronous: true
+                                fillMode: AnimatedImage.PreserveAspectFit
+                            }
+
+                            StyledText {
+                                anchors.bottom: parent.bottom
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.margins: Tokens.padding.small
+                                text: card.modelData.split("/").pop()
+                                horizontalAlignment: Text.AlignHCenter
+                                font: Tokens.font.body.small
+                                elide: Text.ElideRight
+                            }
+
+                            IconButton {
+                                anchors.top: parent.top
+                                anchors.right: parent.right
+                                anchors.margins: Tokens.padding.extraSmall
+                                icon: "close"
+                                type: IconButton.Text
+                                scale: 0.65
+                                transformOrigin: Item.TopRight
+                                onClicked: OrionConfig.removeCustomMediaGif(card.modelData)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        RowButton {
+            icon: "add_photo_alternate"
+            text: Tr.tr("Add custom GIF")
+            subtext: Tr.tr("Pick a GIF, WebP or PNG from your files")
+            onClicked: mascotDialog.open()
+        }
+
+        FileDialog {
+            id: mascotDialog
+
+            title: Tr.tr("Select a mascot GIF")
+            filterLabel: Tr.tr("Animated images")
+            filters: ["gif", "webp", "apng", "png"]
+            onAccepted: path => OrionConfig.addCustomMediaGif(path)
+        }
+
+        RowButton {
+            last: true
+            icon: "restart_alt"
+            text: Tr.tr("Reset mascot")
+            subtext: Tr.tr("Restore default Bongo Cat animation")
+            disabled: Config.paths.mediaGif === OrionConfig.defaultMediaGif
+            onClicked: OrionConfig.resetMediaGif()
         }
 
         // Tabs

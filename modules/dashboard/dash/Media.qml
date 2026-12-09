@@ -177,5 +177,19 @@ Item {
         source: Paths.absolutePath(Config.paths.mediaGif)
         asynchronous: true
         fillMode: AnimatedImage.PreserveAspectFit
+        scale: mascotArea.containsMouse ? 1.06 : 1.0
+
+        Behavior on scale {
+            Anim {}
+        }
+
+        MouseArea {
+            id: mascotArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: OrionConfig.cycleMediaGif()
+        }
     }
 }

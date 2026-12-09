@@ -15,6 +15,18 @@ Singleton {
     readonly property bool barOnRight: barPosition === "right"
     property bool loaded: false
 
+    readonly property string defaultMediaGif: "root:/assets/bongocat.gif"
+    readonly property var builtinMediaGifs: [
+        { name: "Bongo Cat", path: "root:/assets/bongocat.gif" },
+        { name: "Kuru Kuru", path: "root:/assets/kurukuru.gif" },
+        { name: "Orion Bot", path: "root:/assets/mascots/orion-bot.gif" },
+        { name: "Neon Ghost", path: "root:/assets/mascots/orion-ghost.gif" },
+        { name: "Bouncy Slime", path: "root:/assets/mascots/orion-slime.gif" },
+        { name: "Vinyl Spin", path: "root:/assets/mascots/orion-vinyl.gif" }
+    ]
+    property var customMediaGifs: []
+    property int mediaGifRev: 0
+
     readonly property int defaultGapsIn: 4
     readonly property int defaultGapsOut: 8
     property int gapsIn: defaultGapsIn
@@ -142,6 +154,41 @@ Singleton {
         root.save();
     }
 
+    function setMediaGif(path: string): void {
+        GlobalConfig.paths.mediaGif = path || root.defaultMediaGif;
+    }
+
+    function addCustomMediaGif(path: string): void {
+        const clean = path.trim();
+        if (!clean)
+            return;
+        const isBuiltin = root.builtinMediaGifs.some(gif => gif.path === clean);
+        if (!isBuiltin && !root.customMediaGifs.includes(clean)) {
+            root.customMediaGifs = [...root.customMediaGifs, clean];
+            root.mediaGifRev++;
+            root.save();
+        }
+        GlobalConfig.paths.mediaGif = clean;
+    }
+
+    function removeCustomMediaGif(path: string): void {
+        root.customMediaGifs = root.customMediaGifs.filter(gif => gif !== path);
+        root.mediaGifRev++;
+        root.save();
+        if (GlobalConfig.paths.mediaGif === path)
+            GlobalConfig.paths.mediaGif = root.defaultMediaGif;
+    }
+
+    function resetMediaGif(): void {
+        GlobalConfig.paths.mediaGif = root.defaultMediaGif;
+    }
+
+    function cycleMediaGif(): void {
+        const all = [...root.builtinMediaGifs.map(gif => gif.path), ...root.customMediaGifs];
+        const idx = all.indexOf(GlobalConfig.paths.mediaGif);
+        GlobalConfig.paths.mediaGif = all[(idx + 1) % all.length];
+    }
+
     function save(): void {
         const payload = JSON.stringify({
             barPosition: root.barPosition,
@@ -155,7 +202,8 @@ Singleton {
                 onSurface: root.customOnSurface
             },
             trayVisibleIds: root.trayVisibleIds,
-            trayHiddenIds: root.trayHiddenIds
+            trayHiddenIds: root.trayHiddenIds,
+            customMediaGifs: root.customMediaGifs
         }, null, 2) + "\n";
         storage.setText(payload);
     }
@@ -189,6 +237,9 @@ Singleton {
                 if (data && Array.isArray(data.trayHiddenIds))
                     root.trayHiddenIds = data.trayHiddenIds.filter(i => typeof i === "string");
                 root.trayFilterRev++;
+                if (data && Array.isArray(data.customMediaGifs))
+                    root.customMediaGifs = data.customMediaGifs.filter(i => typeof i === "string");
+                root.mediaGifRev++;
             } catch (_) {
             }
             root.loaded = true;
@@ -283,6 +334,22 @@ Singleton {
 
         function resetTrayFilters(): void {
             root.resetTrayFilters();
+        }
+
+        function getMediaGif(): string {
+            return GlobalConfig.paths.mediaGif;
+        }
+
+        function setMediaGif(path: string): void {
+            root.setMediaGif(path);
+        }
+
+        function cycleMediaGif(): void {
+            root.cycleMediaGif();
+        }
+
+        function resetMediaGif(): void {
+            root.resetMediaGif();
         }
     }
 }

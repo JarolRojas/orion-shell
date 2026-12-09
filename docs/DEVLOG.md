@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-025] 2026-12-09 — Fix Screenshot Unfreeze Blur, Clean Re-Freeze & High-Contrast Toolbar Selection (`orion`)
+- **Requested task:** Fix full-screen blur when toggling Freeze off during `Super + Shift + S` screenshot capture and make the selected toolbar option visibly stand out.
+- **Solution summary:**
+  - Added `caelestia-area-picker-noblur` (`blur = false`) in `~/.config/hypr/hyprland.lua` so Hyprland's generic `^caelestia-.*$` Kawase blur no longer blurs the desktop behind the live `area-picker` tint when Freeze is off.
+  - Added `hidingForCapture`, `refreezing`, `refreezeTimer` (`60ms`), and `toggleFreeze()` in `modules/areapicker/Picker.qml` so toggling Freeze back on hides overlay/toolbar before `ScreencopyView` grabs the frame (`b391c3c0`).
+  - Upgraded `ToolbarButton` contrast: selected (`checked`) options use solid `m3primary` / `m3onPrimary`, primary `Capture` CTA uses `m3tertiary` / `m3onTertiary`, unselected buttons use `m3onSurfaceVariant` with hover highlight and `CAnim`, and the toolbar/badge pills use `Qt.alpha(m3surfaceContainer, 0.92)` (`b391c3c0`).
+- **Files touched:** `~/.config/hypr/hyprland.lua`, `modules/areapicker/Picker.qml`, `docs/plans/035-picker-refreeze-and-toolbar-contrast.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-025` | Plan: `035` | Commits: `b391c3c0`
+- **Verification:** `luac -p` + `hyprctl reload` (`ok`, 0 configerrors), `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log warnings/errors).
+- **Next step:** User validates crisp unfreeze/re-freeze and clear active button highlight on Arch + Hyprland; then proceed to Clipboard History (`cliphist` + `wl-paste`).
+
 ## [T-024] 2026-12-09 — macOS-Style Screenshot Suite, Fine-Tune Overlay, Auto Save+Clipboard & Utilities Card (`orion`)
 - **Requested task:** Bind `Print` (`Impr Pant`) to screenshots, add a macOS-style floating toolbar to choose Region / Window / Fullscreen and toggle Freeze live, allow fine-tuning selection before capture, auto-save + copy to clipboard + show preview notification with actions instead of forcing `swappy` every time, and expose quick screenshot actions in `Super + U` (Utilities).
 - **Solution summary:**

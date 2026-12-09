@@ -2,6 +2,17 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-025] 2026-12-09 — Fix Screenshot Unfreeze Blur, Clean Re-Freeze & High-Contrast Toolbar Selection (`orion`) {#t-025}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-025]`) | **Plan:** `docs/plans/035-picker-refreeze-and-toolbar-contrast.md`
+- **Commits (immutable):** `b391c3c0` — `fix(picker): prevent overlay capture on refreeze and boost toolbar contrast`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 55s, 0 Kimi / 0 Claude tokens)`.
+- **Attempt log:**
+  - Attempt 1/4: Hit `max_turns=12` while reading and verifying tokens before committing.
+  - Attempt 2/4: Completed all edits, passed `./tools/check-gates.sh`, committed `b391c3c0`.
+- **Technical reasoning & mental model:**
+  - Root cause of full-screen blur when turning Freeze off: `StyledWindow { name: "area-picker" }` uses Wayland namespace `caelestia-area-picker`, which matched Hyprland's generic `caelestia-blur` rule (`^caelestia-.*$`, `ignore_alpha = 0.15`). While frozen, `ScreencopyView` covered the window opaquely; once unfrozen, the `0.3` opacity tint triggered full-screen Kawase blur. Adding `caelestia-area-picker-noblur` (`blur = false`) keeps live screen mode razor-sharp.
+  - `m3secondaryContainer` (`#2f3d4b`) was visually almost identical to `m3surfaceContainer` (`#161a1f`) in dark mode; switching `checked` buttons to `m3primary`/`m3onPrimary` and `Capture` to `m3tertiary`/`m3onTertiary` makes active selections unmistakable in both dark and light themes.
+
 ## [T-024] 2026-12-09 — macOS-Style Screenshot Suite, Fine-Tune Overlay, Auto Save+Clipboard & Utilities Card (`orion`) {#t-024}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-024]`) | **Plans:** `docs/plans/031-screenshot-finish-helper.md`, `docs/plans/032-macos-screenshot-toolbar-and-finetune.md`, `docs/plans/033-fix-picker-toolbar-button-props.md`, `docs/plans/034-utilities-screenshot-card.md`
 - **Commits (immutable):**

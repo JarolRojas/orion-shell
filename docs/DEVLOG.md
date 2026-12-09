@@ -2,6 +2,18 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-024] 2026-12-09 — macOS-Style Screenshot Suite, Fine-Tune Overlay, Auto Save+Clipboard & Utilities Card (`orion`)
+- **Requested task:** Bind `Print` (`Impr Pant`) to screenshots, add a macOS-style floating toolbar to choose Region / Window / Fullscreen and toggle Freeze live, allow fine-tuning selection before capture, auto-save + copy to clipboard + show preview notification with actions instead of forcing `swappy` every time, and expose quick screenshot actions in `Super + U` (Utilities).
+- **Solution summary:**
+  - Added `hl.bind("Print", hl.dsp.exec_cmd("caelestia shell picker openFreeze"))` in `~/.config/hypr/hyprland.lua` and reloaded Hyprland (`ok`, 0 errors).
+  - Created executable `tools/screenshot-finish.sh` supporting `save-copy`, `edit`, and `copy` modes: saves PNGs to `~/Pictures/Screenshots/screenshot-YYYYMMDD-HHMMSS.png`, copies to Wayland clipboard via `wl-copy`, and fires a `notify-send` preview notification with interactive `Edit` (`swappy`), `Open` (`xdg-open`), and `Folder` actions (`2563547b`).
+  - Upgraded `modules/areapicker/AreaPicker.qml` (`openWindow`, `openFullscreen` IPCs + `initialMode`) and `modules/areapicker/Picker.qml` with a macOS-style bottom pill toolbar (Region / Window / Screen, live Freeze toggle, Edit, Capture, Cancel), interactive selection fine-tuning (8 resize handles, drag-to-move, live `WxH` badge, `Enter` / double-click / `E` / `F` shortcuts), and `tools/screenshot-finish.sh` integration (`7a784688`, `c675082e`).
+  - Added `modules/utilities/cards/Screenshot.qml` and wired it into `modules/utilities/Content.qml` (`z: 2`, `enabledCards`, `nonAnimHeight`) with a 4-mode `SplitButton` that closes Utilities cleanly before launching the picker (`10b6ba5e`).
+- **Files touched:** `~/.config/hypr/hyprland.lua`, `tools/screenshot-finish.sh`, `modules/areapicker/AreaPicker.qml`, `modules/areapicker/Picker.qml`, `modules/utilities/cards/Screenshot.qml`, `modules/utilities/Content.qml`, `docs/plans/031..034-*.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-024` | Plans: `031`, `032`, `033`, `034` | Commits: `2563547b`, `7a784688`, `c675082e`, `10b6ba5e`
+- **Verification:** `./tools/check-gates.sh` (pass: 43 QML files, 3 bash scripts), `caelestia shell -r -d` (`Configuration Loaded`), `qs -c caelestia ipc show` (all 6 `picker` targets active), Utilities open/close smoke test (0 log warnings/errors).
+- **Next step:** User tests `Print` / `Super + Shift + S` and `Super + U` -> Screenshot on Arch + Hyprland; next queued feature is Clipboard History (`cliphist` + `wl-paste`).
+
 ## [T-023] 2026-12-09 — Click Active Media App Button to Focus & Raise Window (`orion`)
 - **Requested task:** Clicking the active app half of the Media player `SplitButton` should jump to that app's window and bring it above other windows when floating.
 - **Solution summary:**

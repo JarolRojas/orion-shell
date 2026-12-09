@@ -2,6 +2,26 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-024] 2026-12-09 — macOS-Style Screenshot Suite, Fine-Tune Overlay, Auto Save+Clipboard & Utilities Card (`orion`) {#t-024}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-024]`) | **Plans:** `docs/plans/031-screenshot-finish-helper.md`, `docs/plans/032-macos-screenshot-toolbar-and-finetune.md`, `docs/plans/033-fix-picker-toolbar-button-props.md`, `docs/plans/034-utilities-screenshot-card.md`
+- **Commits (immutable):**
+  - `2563547b` — `feat(screenshot): add save, clipboard, and action notification helper`
+  - `7a784688` — `feat(picker): add macOS-style toolbar and fine-tune selection`
+  - `c675082e` — `fix(picker): add missing text prop and token fonts in toolbar`
+  - `10b6ba5e` — `feat(utilities): add quick screenshot card`
+- **Execution:**
+  - Plan 031: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 25s)`
+  - Plan 032: `Kimi (kimi-k3.1-pro, --coder auto, attempt 1/5)`
+  - Plan 033: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 24s)`
+  - Plan 034: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 37s)` (0 Claude tokens used across all 4 plans)
+- **Technical reasoning & mental model:**
+  - `agy`'s full-diff audit of `7a784688` caught a missing `property string text` declaration inside `component ToolbarButton: StyledRect` (which would have broken lazy QML loading at runtime) plus raw `font.pixelSize: 18` on `MaterialIcon`; resolved cleanly in `c675082e` before reloading.
+  - Because `modules/utilities/Wrapper.qml` unloads `Content.qml` once the drawer slide-out finishes (`offsetScale === 1`), `Screenshot.qml` launches the picker via `Quickshell.execDetached(["sh", "-c", "sleep 0.28 && exec caelestia shell picker \"$1\"", "_", cmd])` instead of an in-tree QML `Timer`, guaranteeing the drawer finishes closing before `openFreeze` snapshots the screen without risking timer destruction.
+  - Placing `Loader { id: screenshot }` at `z: 2` (above `record` at `z: 1`) prevents the `SplitButton` dropdown from rendering behind the Screen Recorder card.
+- **Handoff notes for next AI:**
+  - `swappy` is no longer forced on every capture; it is triggered on demand via the overlay toolbar `Edit` button (`E` key) or the notification's `Edit` action.
+  - User requested Clipboard History (`cliphist` + `wl-paste` are already installed on Arch) as the next feature after verifying screenshots.
+
 ## [T-023] 2026-12-09 — Click Active Media App Button to Focus & Raise Window (`orion`) {#t-023}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-023]`) | **Plan:** `docs/plans/030-focus-active-media-player-window.md`
 - **Commits (immutable):** `a3d25da0` — `feat(media): focus and raise active player window on SplitButton click`

@@ -44,9 +44,9 @@ PageBase {
                 FileDialog {
                     id: browseDialog
 
-                    title: Tr.tr("Select an image or video")
-                    filterLabel: Tr.tr("Image and video files")
-                    filters: [...Images.validImageExtensions, ...Wallpapers.videoExtensions]
+                    title: Tr.tr("Select an image")
+                    filterLabel: Tr.tr("Image files")
+                    filters: Images.validImageExtensions
                     onAccepted: path => {
                         Wallpapers.setWallpaper(path);
                         root.nState.closeSubPage();
@@ -68,9 +68,9 @@ PageBase {
                 FileDialog {
                     id: uploadDialog
 
-                    title: Tr.tr("Select an image or video to upload")
-                    filterLabel: Tr.tr("Image and video files")
-                    filters: [...Images.validImageExtensions, ...Wallpapers.videoExtensions]
+                    title: Tr.tr("Select an image to upload")
+                    filterLabel: Tr.tr("Image files")
+                    filters: Images.validImageExtensions
                     onAccepted: path => {
                         Wallpapers.importWallpaper(path);
                         root.nState.closeSubPage();
@@ -124,7 +124,7 @@ PageBase {
                 id: localWalls
 
                 model: {
-                    const walls = [...Wallpapers.list, ...Wallpapers.videos];
+                    const walls = Wallpapers.list;
                     const baseDir = Paths.wallsdir;
                     const categories = {};
                     const list = [];

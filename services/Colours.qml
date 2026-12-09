@@ -263,7 +263,7 @@ Singleton {
     ImageAnalyser {
         id: analyser
 
-        source: Wallpapers.currentImage
+        source: Wallpapers.current
     }
 
     Timer {

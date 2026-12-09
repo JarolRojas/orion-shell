@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-019] 2026-12-09 — Configurable Dashboard Mascot GIFs & Media Lyrics/Mascot Toggle (`orion`) {#t-019}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-019]`) | **Plans:** `docs/plans/025-configurable-dashboard-mascot-gifs.md`, `docs/plans/026-mascot-presets-and-media-lyrics-toggle.md`
+- **Commits (immutable):**
+  - `d4fc7260` — `feat(assets): add predefined animated dashboard mascot GIFs`
+  - `ad248979` — `feat(dashboard): make mascot GIF configurable with presets and custom files`
+  - `4c8781aa` — `feat(assets): replace placeholder mascots with iconic music-dancing GIFs`
+  - `33790bc8` — `feat(media): update mascot presets and add lyrics/mascot toggle`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 025: `Kimi (kimi-k3.1-pro, --coder auto, attempt 2/5, 290s)` — attempt 1 hit `max_turns (12)`; attempt 2 fixed `builtinCard` ID reference, passed gates, and committed `ad248979`.
+  - Plan 026: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 3/4, 82s)` — attempts 1–2 hit `max_turns (12)`; attempt 3 passed gates and committed `33790bc8`.
+- **Technical reasoning & mental model:**
+  - Active mascot path writes directly to native `GlobalConfig.paths.mediaGif` (persisted in `~/.config/caelestia/shell.json`), while `OrionConfig` stores the user's `customMediaGifs` library and `showMediaLyrics` preference in `~/.config/caelestia/orion.json`.
+  - In `LyricsAndSelector.qml`, stacking `LyricList` and `AnimatedImage` (`visible: opacity > 0`) with `Behavior on opacity` gives a clean cross-fade without destroying `LyricList` state when toggling back and forth.
+
 ## [T-018] 2026-12-09 — Fix Lyrics Play/Pause Loading Deadlock & App Icons in Media Selector (`orion`) {#t-018}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-018]`) | **Plans:** `docs/plans/023-fix-lyrics-play-pause-stuck-loading.md`, `docs/plans/024-media-selector-app-icons.md`
 - **Commits (immutable):**

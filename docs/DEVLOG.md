@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-019] 2026-12-09 — Configurable Dashboard Mascot GIFs & Media Lyrics/Mascot Toggle (`orion`)
+- **Requested task:** Make the Dashboard mascot GIF configurable with iconic music-dancing presets (e.g., Shuba Duck) plus custom user GIF uploads, and add a toggle in the Media tab to hide lyrics and display the beat-synced mascot GIF in their place.
+- **Solution summary:**
+  - Bundled 4 iconic transparent music-dancing GIFs in `assets/mascots/` (`shuba-duck.gif`, `kirby-jam.gif`, `toothless.gif`, `party-parrot.gif`) alongside `bongocat.gif` and `kurukuru.gif` (`d4fc7260`, `4c8781aa`).
+  - Added `builtinMediaGifs`, persisted `customMediaGifs`, `showMediaLyrics`, quick cycling (`cycleMediaGif()`), and IPC handlers (`getMediaGif`, `setMediaGif`, `cycleMediaGif`, `resetMediaGif`, `getShowMediaLyrics`, `toggleMediaLyrics`) in `services/OrionConfig.qml` (`ad248979`, `33790bc8`).
+  - Built the `Dashboard mascot` animated preset + custom `FileDialog` gallery and reset row in `modules/nexus/pages/panels/DashboardPanel.qml`, added click-to-cycle on the Dashboard mascot in `modules/dashboard/dash/Media.qml`, and added the header visibility toggle cross-fading between `LyricList` and the beat-synced mascot GIF in `modules/dashboard/media/LyricsAndSelector.qml` (`ad248979`, `33790bc8`).
+- **Files touched:** `assets/mascots/*`, `services/OrionConfig.qml`, `modules/dashboard/dash/Media.qml`, `modules/dashboard/media/LyricsAndSelector.qml`, `modules/nexus/pages/panels/DashboardPanel.qml`, `docs/plans/025-configurable-dashboard-mascot-gifs.md`, `docs/plans/026-mascot-presets-and-media-lyrics-toggle.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-019` | Plans: `025`, `026` | Commits: `d4fc7260`, `ad248979`, `4c8781aa`, `33790bc8`
+- **Verification:** `./tools/check-gates.sh` (pass, 38 QML files), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors), live IPC `getMediaGif` + `getShowMediaLyrics` verified.
+- **Next step:** User tests the 6 presets + custom GIF upload in `Super + I` -> `Panels` -> `Dashboard` and the Lyrics <-> Mascot toggle in `Super + C` -> `Media`.
+
 ## [T-018] 2026-12-09 — Fix Lyrics Play/Pause Loading Deadlock & App Icons in Media Selector (`orion`)
 - **Requested task:** Fix dashboard lyrics getting stuck on "Loading lyrics..." after pausing/playing more than twice on the same song, and display each media player's real application icon in the player selector below lyrics.
 - **Solution summary:**

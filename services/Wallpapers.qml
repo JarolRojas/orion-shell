@@ -44,6 +44,16 @@ Searcher {
         Quickshell.execDetached(["caelestia", "wallpaper", "-f", path, ...smartArg]);
     }
 
+    // Copies an external image into the wallpapers library, then applies the copy
+    function importWallpaper(path: string): void {
+        if (!path || importProc.running)
+            return;
+
+        importProc.command = ["sh", "-c", 'mkdir -p -- "$1" && f="$1/$(basename -- "$2")" && '
+            + '{ [ -e "$f" ] && f="$1/$(date +%s)-$(basename -- "$2")"; true; } && cp -- "$2" "$f" && printf %s "$f"', "sh", Paths.wallsdir, path];
+        importProc.running = true;
+    }
+
     function preview(path: string): void {
         if (!path)
             return;
@@ -148,6 +158,18 @@ Searcher {
 
             root.previewColourPath = root.previewPath;
             getPreviewColoursProc.running = true;
+        }
+    }
+
+    Process {
+        id: importProc
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const dest = text.trim();
+                if (dest)
+                    root.setWallpaper(dest);
+            }
         }
     }
 

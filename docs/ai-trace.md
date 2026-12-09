@@ -2,6 +2,11 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-031] 2026-12-09 — Align Shortcut Clipboard Popout With Taskbar Button Position (`orion`) {#t-031}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-031]`) | **Plan:** `docs/plans/047-align-clipboard-shortcut-position.md`
+- **Commits (immutable):** `82e27b9d` — `fix(clipboard): align shortcut popout position with taskbar button`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 32s, 0 Kimi / 0 Claude tokens)`.
+
 ## [T-030] 2026-12-09 — Fix ClipboardPopout Real Width (Item Root) & Compact Height (`orion`) {#t-030}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-030]`) | **Plan:** `docs/plans/046-fix-clipboard-popout-real-width-and-height.md`
 - **Commits (immutable):** `e9b59efa` — `fix(clipboard): use Item root so popout width applies and reduce height`

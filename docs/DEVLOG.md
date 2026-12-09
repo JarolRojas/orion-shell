@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-031] 2026-12-09 — Align Shortcut Clipboard Popout With Taskbar Button Position (`orion`)
+- **Requested task:** Open the shortcut-triggered (`Super + Shift + V`) Clipboard popout at the exact same bottom-right position next to the taskbar as hovering the taskbar button.
+- **Solution summary:**
+  - Added `clipboardCenter` property in `modules/bar/popouts/Wrapper.qml` (falling back to `root.screen.height` so `ClipWrapper` clamps to the bottom edge next to the taskbar) and bound it live from `clipboardBtn` in `modules/bar/Bar.qml` (`82e27b9d`).
+- **Files touched:** `modules/bar/Bar.qml`, `modules/bar/popouts/Wrapper.qml`, `docs/plans/047-align-clipboard-shortcut-position.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-031` | Plan: `047` | Commits: `82e27b9d`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`), live `clipboard toggle` smoke test (0 log warnings/errors).
+- **Next step:** User validates `Super + Shift + V` alignment on Arch + Hyprland.
+
 ## [T-030] 2026-12-09 — Fix ClipboardPopout Real Width (Item Root) & Compact Height (`orion`)
 - **Requested task:** Make the Clipboard popout genuinely wider and less tall.
 - **Solution summary:**

@@ -51,7 +51,7 @@ ColumnLayout {
             Qt.callLater(() => searchField.forceActiveFocus());
     }
 
-    implicitWidth: 340
+    implicitWidth: 420
     spacing: Tokens.spacing.small
 
     Connections {
@@ -157,7 +157,7 @@ ColumnLayout {
         id: listView
 
         Layout.fillWidth: true
-        Layout.preferredHeight: root.filteredItems.length === 0 ? 110 : Math.min(340, Math.max(64, contentHeight))
+        Layout.preferredHeight: root.filteredItems.length === 0 ? 140 : Math.min(460, Math.max(120, contentHeight))
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         spacing: Tokens.spacing.extraSmall
@@ -192,11 +192,11 @@ ColumnLayout {
 
                     active: Boolean(delegate.modelData.isImage) && OrionConfig.clipboardShowImagePreviews && Boolean(delegate.modelData.thumb)
                     visible: active
-                    Layout.preferredWidth: 64
-                    Layout.preferredHeight: 42
+                    Layout.preferredWidth: 84
+                    Layout.preferredHeight: 56
                     sourceComponent: StyledClippingRect {
-                        implicitWidth: 64
-                        implicitHeight: 42
+                        implicitWidth: 84
+                        implicitHeight: 56
                         radius: Tokens.rounding.small
 
                         Image {
@@ -211,8 +211,8 @@ ColumnLayout {
 
                 StyledRect {
                     visible: Boolean(delegate.modelData.isImage) && !imagePreview.active
-                    implicitWidth: 64
-                    implicitHeight: 42
+                    implicitWidth: 84
+                    implicitHeight: 56
                     radius: Tokens.rounding.small
                     color: Colours.palette.m3secondaryContainer
 
@@ -250,7 +250,7 @@ ColumnLayout {
                         wrapMode: Text.WrapAnywhere
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
-                        maximumLineCount: 2
+                        maximumLineCount: 3
                         Layout.fillWidth: true
                     }
                 }

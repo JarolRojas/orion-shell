@@ -27,11 +27,6 @@ Options:
 EOF
 }
 
-if (( EUID == 0 )); then
-    error "Do not run this installer as root. Run it as your normal user; sudo is used only where needed."
-    exit 1
-fi
-
 MODE="install"
 SKIP_DEPS=0
 SKIP_BUILD=0
@@ -53,6 +48,11 @@ for arg in "$@"; do
             ;;
     esac
 done
+
+if (( EUID == 0 )); then
+    error "Do not run this installer as root. Run it as your normal user; sudo is used only where needed."
+    exit 1
+fi
 
 run_as_root() {
     if ! command -v sudo >/dev/null 2>&1; then

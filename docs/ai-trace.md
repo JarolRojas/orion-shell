@@ -2,6 +2,30 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-034] 2026-12-09 — Wallpaper Upload & Video Experiments (Reverted), Super+T Terminal Fix (`orion`) {#t-034}
+- **Linked DEVLOG:** not added in this entry (see handoff notes) | **Plans:** `docs/plans/051-nexus-upload-wallpaper.md` (reverted), `docs/plans/052-video-wallpapers.md` (reverted), `docs/plans/053-hypr-terminal-detection-fix.md` (kept)
+- **Commits (immutable):**
+  - `ad2649db` — `feat(nexus): upload custom wallpapers into the library` (reverted by `ac56b892`)
+  - `f1115e30` — `feat(wallpaper): support looping video wallpapers` (reverted by `56a0b3d1`)
+  - `56a0b3d1` — `revert(wallpaper): undo video wallpaper support` (reverted by `64431456`)
+  - `64431456` — `feat(wallpaper): re-enable looping video wallpapers` (reverted by `ac56b892`)
+  - `ac56b892` — `revert(wallpaper): remove custom upload and video wallpaper support`
+  - `1e525ab6` — `fix(hypr): detect terminal without os.execute` (kept)
+- **Execution:** all by Claude (Haiku 5.5) directly in this session, with no agent delegation. No Kimi/DeepSeek tokens involved.
+- **Net result:** wallpaper code is identical to `442d0b2f` (`git diff 442d0b2f HEAD -- . ':!hypr'` is empty). The only code change that remains is the Hyprland terminal fix.
+- **Technical reasoning & mental model:**
+  - `os.execute` does not work inside the Hyprland 0.57 Lua runtime (`nil, "No child processes", 10`). `pick_terminal()` therefore always fell back to `xterm`, which is not installed, so `SUPER + T` and `SUPER + Return` did nothing. The keybinds themselves were registered correctly. Use `io.open` on `PATH` entries instead.
+  - Caelestia's `caelestia wallpaper -f` accepts only images (`is_valid_image` in the system CLI at `/usr/lib/python3.14/site-packages/caelestia/utils/wallpaper.py`). Video wallpapers therefore bypass the CLI and write `path.txt` directly, using an `ffmpeg` first frame for colours.
+  - Importing `QtMultimedia` without `qt6-multimedia-ffmpeg` installed crashes quickshell while it loads QML (`QQmlThread` core dump). Install the package before touching any file that imports it.
+  - `FileSystemModel.Filter` only has `NoFilter`, `Images`, `Files`, `Dirs`, so video discovery needs a second model with `Files` filtered in JS.
+  - Video playback stutter is CPU-bound software decoding: AV1 3840x2160 60 fps uses ~400% CPU in quickshell, versus ~10% with a still image. Hardware decoding needs `intel-media-driver` (VAAPI for the Intel iGPU) and is not installed; the NVIDIA path needs `libcuda.so.1`, which is also missing. Qt honours `QT_FFMPEG_DECODING_HW_DEVICE_TYPES` (confirmed in the installed build).
+- **Handoff notes for next AI:**
+  - The DEVLOG entry for this work was not written (rule: do not read `docs/DEVLOG.md`). Add `[T-034]` there if the project wants parity with earlier tasks.
+  - Only `docs/` changes are uncommitted (plans 051-053 and this entry). CLAUDE.md forbids staging `docs/`, so commit them only when the user asks.
+  - `qt6-multimedia-ffmpeg` (installed by the user with `sudo`) is still on the system. Remove it with `sudo pacman -Rns qt6-multimedia-ffmpeg` if video support is abandoned.
+  - Before re-enabling video, follow the prerequisites in plan 052 and verify quickshell CPU usage with `top -p $(pgrep -x qs)`.
+  - Changes to `hypr/hyprland.lua` take effect with `hyprctl reload`; `hyprctl configerrors` must be empty.
+
 ## [T-032] 2026-12-09 — Self-Contained Repo: Bundled Hyprland Config, Wallpapers & Arch install.sh (`orion`) {#t-032}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-032]`) | **Plan:** `docs/plans/048-standalone-installer.md`
 - **Commits (immutable):**

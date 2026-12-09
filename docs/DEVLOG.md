@@ -2,6 +2,19 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-034] 2026-12-09 — Wallpaper Upload & Video Experiments (Reverted), Super+T Terminal Fix (`orion`)
+- **Requested task:** Let Nexus upload custom wallpapers and support animated video wallpapers; then fix Super+T / Super+Return doing nothing. The user later asked to remove all wallpaper changes and keep only the terminal fix.
+- **Solution summary:**
+  - Upload from Nexus (Wallpaper & style → Wallpapers → Upload) copied the image into `Paths.wallsdir` and applied it. Implemented in `ad2649db`, reverted in `ac56b892`.
+  - Video wallpapers (mp4/webm/mkv/mov) rendered with QtMultimedia; videos bypass the `caelestia` CLI (images only) and use an ffmpeg first frame for colours. Implemented in `f1115e30`, reverted and re-applied several times, finally removed in `ac56b892`.
+  - Playback was choppy: AV1 3840x2160 60 fps is decoded in software (quickshell ~400% CPU vs ~10% with a still image). Hardware decode needs `intel-media-driver`, which is not installed.
+  - Super+T / Super+Return did nothing because `os.execute` does not work in the Hyprland 0.57 Lua runtime, so `pick_terminal()` always fell back to the missing `xterm`. Fixed in `1e525ab6` by searching `PATH` with `io.open`. This is the only code change that remains.
+  - Outside the repo: installed `qt6-multimedia-ffmpeg` (user, with sudo); reset the default wallpaper to `assets/wallpaper.webp`; created `~/.config/foot/foot.ini` with `font=monospace:size=12` so foot opens at a readable size.
+- **Files touched:** `hypr/hyprland.lua`; the wallpaper files were touched and then restored by the revert commits; `docs/plans/051-nexus-upload-wallpaper.md`, `docs/plans/052-video-wallpapers.md`, `docs/plans/053-hypr-terminal-detection-fix.md`, `docs/ai-trace.md`, `docs/DEVLOG.md`.
+- **Traceability:** Plans: `051` (reverted), `052` (reverted), `053` (kept) | Trace: `T-034` in `docs/ai-trace.md` | Commits: `ad2649db`, `f1115e30`, `56a0b3d1`, `64431456`, `ac56b892`, `1e525ab6`
+- **Verification:** `./tools/check-gates.sh` (pass on each code commit); `hyprctl configerrors` (empty after reload); the `foot` picker resolves `foot` when evaluated in Hyprland; `git diff 442d0b2f HEAD -- . ':!hypr'` is empty. Super+T has not been confirmed by a real key press.
+- **Next step:** User presses Super+T to confirm the terminal opens. If video wallpapers are wanted again, install `intel-media-driver` and follow the prerequisites in `docs/plans/052-video-wallpapers.md`.
+
 ## [T-033] 2026-12-09 — Faster Shortcuts (Direct Quickshell IPC) & foot as Default Terminal (`orion`)
 - **Requested task:** Fix sluggish launcher/dashboard/terminal shortcuts without depending on a specific app, and make `foot` the default terminal.
 - **Solution summary:**

@@ -15,13 +15,38 @@ import qs.services
 Item {
     id: root
 
+    property string lastTrackKey: ""
+
     // Funny binding hack to make lyrics update
     readonly property var _: {
         const p = Players.active;
-        if (p)
-            Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length);
-        else
-            Lyrics.clearTrack();
+        if (!p) {
+            if (lastTrackKey !== "") {
+                lastTrackKey = "";
+                Lyrics.clearTrack();
+            }
+            return;
+        }
+
+        const artist = (p.trackArtist ?? "").trim();
+        const title = (p.trackTitle ?? "").trim();
+        const album = (p.trackAlbum ?? "").trim();
+
+        // Ignore transient empty metadata during play/pause transitions
+        if (!artist && !title)
+            return;
+
+        const key = `${artist}\0${title}\0${album}`;
+        if (key === lastTrackKey)
+            return;
+
+        if (Lyrics.trackArtist === artist && Lyrics.trackTitle === title && (Lyrics.hasLyrics || Lyrics.loading)) {
+            lastTrackKey = key;
+            return;
+        }
+
+        lastTrackKey = key;
+        Lyrics.setTrack(artist, title, album, Math.round(p.length || 0));
     }
 
     readonly property real fadeAmount: 0.1
@@ -155,6 +180,10 @@ Item {
 
     Connections {
         function onHasLyricsChanged() {
+            root.flag = !root.flag;
+        }
+
+        function onLoadingChanged() {
             root.flag = !root.flag;
         }
 

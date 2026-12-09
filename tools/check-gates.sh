@@ -46,7 +46,14 @@ else
     printf '[check-gates] OK: no modified QML files to lint\n'
 fi
 
-mapfile -t SHELL_FILES < <(find tools -maxdepth 2 -type f -name '*.sh' 2>/dev/null | sort)
+mapfile -t SHELL_FILES < <(
+    {
+        find tools -maxdepth 2 -type f -name '*.sh' 2>/dev/null || true
+        if [[ -f install.sh ]]; then
+            printf '%s\n' install.sh
+        fi
+    } | sort -u
+)
 for file in "${SHELL_FILES[@]}"; do
     bash -n "$file"
 done

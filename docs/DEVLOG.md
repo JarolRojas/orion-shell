@@ -2,6 +2,18 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-027] 2026-12-09 — Full Clipboard History Suite (Text + Images, Taskbar Icon, Popout, Super+Shift+V & Nexus Settings) (`orion`)
+- **Requested task:** Build a full Clipboard History system supporting both text and images, accessible via a conflict-free shortcut (avoiding `Super + V`), a dedicated taskbar icon with popout UI, and configurable parameters in Nexus settings (history limit, image saving/previews, taskbar visibility, clear/reset).
+- **Solution summary:**
+  - Created executable `tools/clipboard-helper.sh` wrapping `cliphist` + `wl-copy` with `store`, `list` (JSON output + cached thumbnails in `/tmp/orion-clip-thumbs/`), `copy`, `delete`, and `wipe`, and added persisted clipboard settings (`clipboardEnabled`, `clipboardShowInBar`, `clipboardSaveImages`, `clipboardShowImagePreviews`, `clipboardMaxItems`, `clipboardCloseOnCopy`) to `services/OrionConfig.qml` (`40733e55`).
+  - Built `services/Clipboard.qml` singleton managing live `wl-paste --type text` and `--type image` watchers dynamically synchronized with `OrionConfig`, exposing `IpcHandler { target: "clipboard" }` (`toggle`, `open`, `refresh`, `wipe`, `count`), and preloaded it in `modules/ServiceLoader.qml` (`185fd6fd`).
+  - Built `modules/bar/popouts/ClipboardPopout.qml` (search bar, All/Text/Images filter chips, image thumbnails, click-to-copy, item delete, wipe all, empty/paused state), added the taskbar clipboard icon pill in `modules/bar/Bar.qml`, wired `PopoutState.shortcutOpen` + `HyprlandFocusGrab` + `WlrKeyboardFocus.OnDemand` in `Wrapper.qml`, `Content.qml`, and `Interactions.qml` (`b6743730`, `9b304cd0`, `f35d14fc`, `362df19c`).
+  - Added the **Clipboard** configuration section in `modules/nexus/pages/ServicesPage.qml` (5 toggles, `10–500` history limit stepper, clear history, reset defaults) (`9b304cd0`) and bound `Super + Shift + V` to `caelestia shell clipboard toggle` in `~/.config/hypr/hyprland.lua`.
+- **Files touched:** `~/.config/hypr/hyprland.lua`, `tools/clipboard-helper.sh`, `services/OrionConfig.qml`, `services/Clipboard.qml`, `modules/ServiceLoader.qml`, `modules/bar/Bar.qml`, `modules/bar/popouts/ClipboardPopout.qml`, `modules/bar/popouts/Content.qml`, `modules/bar/popouts/PopoutState.qml`, `modules/bar/popouts/Wrapper.qml`, `modules/drawers/Interactions.qml`, `modules/nexus/pages/ServicesPage.qml`, `docs/plans/038..043-*.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-027` | Plans: `038`, `039`, `040`, `041`, `042`, `043` | Commits: `40733e55`, `185fd6fd`, `b6743730`, `9b304cd0`, `f35d14fc`, `362df19c`
+- **Verification:** `luac -p` + `hyprctl reload` (`ok`, 0 configerrors), `./tools/check-gates.sh` (pass: 49 QML files, 4 bash scripts), `caelestia shell -r -d` (`Configuration Loaded`), `pgrep -af wl-paste` (both text & image watchers active), live `caelestia shell clipboard toggle` open/close smoke test (0 warnings/errors in log).
+- **Next step:** User validates Clipboard History (`Super + Shift + V`, taskbar icon hover, copying text & images, Nexus -> Services -> Clipboard settings) on Arch + Hyprland.
+
 ## [T-026] 2026-12-09 — Reset Picker Selection on Region Switch & Icon Notification Actions With Tooltips (`orion`)
 - **Requested task:** Reset any existing selection when switching back to `Region` mode from `Fullscreen` (or `Window`), and replace truncated notification action text with crisp icons plus hover tooltips.
 - **Solution summary:**

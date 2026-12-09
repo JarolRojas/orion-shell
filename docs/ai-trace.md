@@ -2,6 +2,27 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-027] 2026-12-09 — Full Clipboard History Suite (Text + Images, Taskbar Icon, Popout, Super+Shift+V & Nexus Settings) (`orion`) {#t-027}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-027]`) | **Plans:** `docs/plans/038-clipboard-helper-and-config.md`, `docs/plans/039-clipboard-service-and-watchers.md`, `docs/plans/040-clipboard-popout-bar-and-shortcut.md`, `docs/plans/041-clipboard-popout-fix-and-nexus-settings.md`, `docs/plans/042-rename-clipboard-popout.md`, `docs/plans/043-fix-clipboard-scrollbar-flickable.md`
+- **Commits (immutable):**
+  - `40733e55` — `feat(clipboard): add cliphist helper and persisted clipboard settings`
+  - `185fd6fd` — `feat(clipboard): add Clipboard service with live wl-paste watchers`
+  - `b6743730` — `feat(clipboard): add taskbar icon, popout UI, and shortcut focus wiring`
+  - `9b304cd0` — `feat(clipboard): fix popout item schema and add Nexus settings`
+  - `f35d14fc` — `fix(clipboard): rename popout to ClipboardPopout to avoid singleton collision`
+  - `362df19c` — `fix(clipboard): pass required flickable property to StyledScrollBar`
+- **Execution:**
+  - Plan 038: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 43s)`
+  - Plan 039: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 39s)`
+  - Plan 040: `Kimi (kimi-k3.1-pro, --coder auto, attempt 1/5, 264s)`
+  - Plan 041: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 78s)` (attempt 1 hit `max_turns=12` after editing; attempt 2 verified gates and committed)
+  - Plan 042: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 86s)` (attempt 1 hit `max_turns=12` mid-rename; attempt 2 finished clean `git mv` and committed)
+  - Plan 043: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 21s)` (0 Claude tokens used across all 6 plans)
+- **Technical reasoning & mental model:**
+  - Managing `wl-paste --type text/image --watch` as Quickshell `Process` children inside `services/Clipboard.qml` guarantees clean lifecycle on reload and instant live reactivity whenever the user toggles history, image capture, or `maxItems` in Nexus without orphan daemons.
+  - Naming collision caught on live reload: `modules/bar/popouts/Clipboard.qml` collided with `pragma Singleton` `services/Clipboard.qml` (`Composite Singleton Type Clipboard is not creatable`); renaming to `ClipboardPopout.qml` (matching `AudioPopout.qml`) resolved it cleanly.
+  - Full UI audit of `b6743730` caught `item.type` vs `item.isImage`, missing `visible: active` on the image thumbnail `Loader`, and non-existent `Clipboard.paused`; live smoke test caught `StyledScrollBar`'s required `flickable` property — all resolved cleanly before handing to user.
+
 ## [T-026] 2026-12-09 — Reset Picker Selection on Region Switch & Icon Notification Actions With Tooltips (`orion`) {#t-026}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-026]`) | **Plans:** `docs/plans/036-reset-selection-on-mode-switch.md`, `docs/plans/037-notification-icon-actions-and-tooltips.md`
 - **Commits (immutable):**

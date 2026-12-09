@@ -162,7 +162,9 @@ ColumnLayout {
         boundsBehavior: Flickable.StopAtBounds
         spacing: Tokens.spacing.extraSmall
         model: root.filteredItems
-        ScrollBar.vertical: StyledScrollBar {}
+        ScrollBar.vertical: StyledScrollBar {
+            flickable: listView
+        }
 
         delegate: StyledRect {
             id: delegate

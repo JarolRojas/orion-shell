@@ -21,7 +21,10 @@ ColumnLayout {
     readonly property var filteredItems: {
         const normalizedQuery = query.trim().toLowerCase();
         return (Clipboard.revision >= 0 ? Clipboard.items : []).filter(item => {
-            if (filterMode !== "all" && item.type !== filterMode)
+            const isImg = Boolean(item.isImage);
+            if (filterMode === "image" && !isImg)
+                return false;
+            if (filterMode === "text" && isImg)
                 return false;
             if (!normalizedQuery)
                 return true;
@@ -95,6 +98,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: String(Clipboard.items.length)
                 color: Colours.palette.m3onSecondaryContainer
+                font: Tokens.font.label.small
             }
         }
 
@@ -184,7 +188,8 @@ ColumnLayout {
                 Loader {
                     id: imagePreview
 
-                    active: delegate.modelData.type === "image" && OrionConfig.clipboardShowImagePreviews && delegate.modelData.thumb
+                    active: Boolean(delegate.modelData.isImage) && OrionConfig.clipboardShowImagePreviews && Boolean(delegate.modelData.thumb)
+                    visible: active
                     Layout.preferredWidth: 64
                     Layout.preferredHeight: 42
                     sourceComponent: StyledClippingRect {
@@ -203,7 +208,7 @@ ColumnLayout {
                 }
 
                 StyledRect {
-                    visible: delegate.modelData.type === "image" && !imagePreview.active
+                    visible: Boolean(delegate.modelData.isImage) && !imagePreview.active
                     implicitWidth: 64
                     implicitHeight: 42
                     radius: Tokens.rounding.small
@@ -223,23 +228,25 @@ ColumnLayout {
                     spacing: 0
 
                     StyledText {
-                        visible: delegate.modelData.type === "image"
+                        visible: Boolean(delegate.modelData.isImage)
                         text: Tr.tr("Image")
                         Layout.fillWidth: true
                     }
 
                     StyledText {
-                        visible: delegate.modelData.type === "image"
+                        visible: Boolean(delegate.modelData.isImage)
                         text: String(delegate.modelData.meta ?? "")
                         color: Colours.palette.m3onSurfaceVariant
+                        font: Tokens.font.label.small
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
 
                     StyledText {
-                        visible: delegate.modelData.type !== "image"
+                        visible: !delegate.modelData.isImage
                         text: String(delegate.modelData.preview ?? "")
                         wrapMode: Text.WrapAnywhere
+                        font: Tokens.font.body.small
                         elide: Text.ElideRight
                         maximumLineCount: 2
                         Layout.fillWidth: true
@@ -275,7 +282,7 @@ ColumnLayout {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Clipboard.paused ? Tr.tr("Clipboard history is paused") : Clipboard.items.length > 0 ? Tr.tr("No matching items") : Tr.tr("Clipboard history is empty")
+                text: !OrionConfig.clipboardEnabled ? Tr.tr("Clipboard history is paused") : Clipboard.items.length > 0 ? Tr.tr("No matching items") : Tr.tr("Clipboard history is empty")
                 color: Colours.palette.m3onSurfaceVariant
             }
         }
@@ -299,6 +306,7 @@ ColumnLayout {
             anchors.centerIn: parent
             text: chip.label
             color: chip.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.label.small
         }
 
         StateLayer {

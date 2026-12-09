@@ -81,6 +81,73 @@ PageBase {
             onClicked: root.nState.openSubPage(1)
         }
 
+        // Clipboard
+        SectionHeader {
+            text: Tr.tr("Clipboard")
+        }
+
+        ToggleRow {
+            first: true
+            text: Tr.tr("Enable clipboard history")
+            subtext: Tr.tr("Automatically record copied text and images")
+            checked: OrionConfig.clipboardEnabled
+            onToggled: OrionConfig.setClipboardEnabled(checked)
+        }
+
+        ToggleRow {
+            text: Tr.tr("Show icon in taskbar")
+            subtext: Tr.tr("Display quick clipboard button on the taskbar")
+            checked: OrionConfig.clipboardShowInBar
+            onToggled: OrionConfig.setClipboardShowInBar(checked)
+        }
+
+        ToggleRow {
+            text: Tr.tr("Save images")
+            subtext: Tr.tr("Store copied images and screenshots in history")
+            checked: OrionConfig.clipboardSaveImages
+            onToggled: OrionConfig.setClipboardSaveImages(checked)
+        }
+
+        ToggleRow {
+            text: Tr.tr("Show image previews")
+            subtext: Tr.tr("Render thumbnails for copied images")
+            checked: OrionConfig.clipboardShowImagePreviews
+            onToggled: OrionConfig.setClipboardShowImagePreviews(checked)
+        }
+
+        ToggleRow {
+            text: Tr.tr("Close after copying")
+            subtext: Tr.tr("Automatically hide the clipboard popout when an item is selected")
+            checked: OrionConfig.clipboardCloseOnCopy
+            onToggled: OrionConfig.setClipboardCloseOnCopy(checked)
+        }
+
+        StepperRow {
+            label: Tr.tr("History limit")
+            subtext: Tr.tr("Maximum number of items kept in clipboard history")
+            value: OrionConfig.clipboardMaxItems
+            from: 10
+            to: 500
+            stepSize: 10
+            onMoved: v => OrionConfig.setClipboardMaxItems(v)
+        }
+
+        RowButton {
+            icon: "delete_sweep"
+            text: Tr.tr("Clear clipboard history")
+            subtext: Tr.tr("%1 items stored").arg(Clipboard.items.length)
+            disabled: Clipboard.items.length === 0
+            onClicked: Clipboard.wipe()
+        }
+
+        RowButton {
+            last: true
+            icon: "restart_alt"
+            text: Tr.tr("Reset clipboard settings")
+            subtext: Tr.tr("Restore default clipboard options")
+            onClicked: OrionConfig.resetClipboardSettings()
+        }
+
         // Polling
         SectionHeader {
             text: Tr.tr("Polling")

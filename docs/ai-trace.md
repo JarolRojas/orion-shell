@@ -2,6 +2,11 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-021] 2026-12-09 — Native 1.0x Mascot GIF Speed in Dashboard & Media (`orion`) {#t-021}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-021]`) | **Plan:** `docs/plans/028-natural-mascot-gif-speed.md`
+- **Commits (immutable):** `115a1bd5` — `fix(dashboard): play mascot GIFs at native speed matching settings preview`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 21s, 0 Kimi / 0 Claude tokens)`.
+
 ## [T-020] 2026-12-09 — Replace Built-In Mascot GIFs With User-Downloaded Collection (`orion`) {#t-020}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-020]`) | **Plan:** `docs/plans/027-use-user-downloaded-mascot-gifs.md`
 - **Commits (immutable):**

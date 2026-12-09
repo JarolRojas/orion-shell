@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-021] 2026-12-09 — Native 1.0x Mascot GIF Speed in Dashboard & Media (`orion`)
+- **Requested task:** Match the mascot GIF playback speed in the floating Dashboard and Media tabs to the faster, natural speed shown in Nexus settings.
+- **Solution summary:**
+  - Removed the `Audio.beatTracker.bpm / Config.general.mediaGifSpeedAdjustment` (`~0.4x`) slowdown in `modules/dashboard/dash/Media.qml` and `modules/dashboard/media/LyricsAndSelector.qml` so mascot GIFs play at their native `1.0x` speed (`115a1bd5`).
+- **Files touched:** `modules/dashboard/dash/Media.qml`, `modules/dashboard/media/LyricsAndSelector.qml`, `docs/plans/028-natural-mascot-gif-speed.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-021` | Plan: `028` | Commits: `115a1bd5`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User validates smooth `1.0x` mascot speed in `Super + C` -> Dashboard & Media.
+
 ## [T-020] 2026-12-09 — Replace Built-In Mascot GIFs With User-Downloaded Collection (`orion`)
 - **Requested task:** Remove the 4 previously added mascot GIFs, keep only Caelestia's original `Bongo Cat` and `Kuru Kuru`, and bundle the user's 4 GIFs from `~/Descargas` (`duck.gif`, `cat_1.gif`, `cat_2.gif`, `lisa.gif`).
 - **Solution summary:**

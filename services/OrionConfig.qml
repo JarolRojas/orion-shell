@@ -216,6 +216,10 @@ Singleton {
         function onConfigReloaded(): void {
             root.applyHyprGaps();
         }
+
+        function onUsingLuaChanged(): void {
+            root.applyHyprGaps();
+        }
     }
 
     IpcHandler {

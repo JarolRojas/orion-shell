@@ -237,6 +237,11 @@ Singleton {
             root.syncHyprBorders();
         }
 
+        function onUsingLuaChanged(): void {
+            root.reloadHyprRules();
+            root.syncHyprBorders();
+        }
+
         target: Hypr
     }
 

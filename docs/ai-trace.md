@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-023] 2026-12-09 — Click Active Media App Button to Focus & Raise Window (`orion`) {#t-023}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-023]`) | **Plan:** `docs/plans/030-focus-active-media-player-window.md`
+- **Commits (immutable):** `a3d25da0` — `feat(media): focus and raise active player window on SplitButton click`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 28s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - Wiring focus strictly on `SplitButton.stateLayer.onClicked` (rather than `MenuItem.onClicked`) ensures selecting another player from the dropdown only switches the active player without jumping windows or closing the dashboard, whereas clicking the active app button jumps straight to its window and brings it to top if floating.
+
 ## [T-022] 2026-12-09 — Set Duck GIF as Default Dashboard Mascot (`orion`) {#t-022}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-022]`) | **Plan:** `docs/plans/029-default-mascot-duck.md`
 - **Commits (immutable):** `918e8f9a` — `feat(dashboard): set Duck GIF as default mascot`

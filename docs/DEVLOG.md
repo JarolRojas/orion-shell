@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-023] 2026-12-09 — Click Active Media App Button to Focus & Raise Window (`orion`)
+- **Requested task:** Clicking the active app half of the Media player `SplitButton` should jump to that app's window and bring it above other windows when floating.
+- **Solution summary:**
+  - Added `Hypr.focusWindow(address, bringToTop)` and `Hypr.focusPlayer(desktopEntry, identity, displayName)` in `services/Hypr.qml` matching exact/substring `class`/`initialClass` and dispatching `hl.dsp.focus({ window })` + `hl.dsp.window.bring_to_top()` for floating windows (`a3d25da0`).
+  - Passed `screenState` to `LyricsAndSelector` in `modules/dashboard/Media.qml`, enabled `SplitButton`'s `stateLayer`, and wired `stateLayer.onClicked` to focus/raise the active player (falling back to MPRIS `raise()`) and close the dashboard (`a3d25da0`).
+- **Files touched:** `services/Hypr.qml`, `modules/dashboard/Media.qml`, `modules/dashboard/media/LyricsAndSelector.qml`, `docs/plans/030-focus-active-media-player-window.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-023` | Plan: `030` | Commits: `a3d25da0`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User tests clicking the active app name/icon in `Super + C` -> Media (both across workspaces and with floating windows).
+
 ## [T-022] 2026-12-09 — Set Duck GIF as Default Dashboard Mascot (`orion`)
 - **Requested task:** Set the user's `duck.gif` as the default Dashboard/Media mascot.
 - **Solution summary:**

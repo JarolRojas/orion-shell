@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-018] 2026-12-09 — Fix Lyrics Play/Pause Loading Deadlock & App Icons in Media Selector (`orion`)
+- **Requested task:** Fix dashboard lyrics getting stuck on "Loading lyrics..." after pausing/playing more than twice on the same song, and display each media player's real application icon in the player selector below lyrics.
+- **Solution summary:**
+  - Guarded `Lyrics.setTrack(...)` in `modules/dashboard/media/LyricList.qml` with a normalized `artist\0title\0album` deduplication key (ignoring `p.length` jitter, transient empty metadata, and already-loaded C++ singleton tracks when reopening the dashboard) and added `onLoadingChanged` state refresh (`547fab87`).
+  - Added optional `imageIcon` support to `components/controls/MenuItem.qml`, `SplitButton.qml`, and `Menu.qml` (`IconImage` with `MaterialIcon` fallback), and wired `modules/dashboard/media/LyricsAndSelector.qml` to resolve real desktop app icons via `DesktopEntries.heuristicLookup` + `Quickshell.iconPath` with `"check"` trailing icon (`4a8e72fc`).
+- **Files touched:** `modules/dashboard/media/LyricList.qml`, `components/controls/MenuItem.qml`, `components/controls/SplitButton.qml`, `components/controls/Menu.qml`, `modules/dashboard/media/LyricsAndSelector.qml`, `docs/plans/023-fix-lyrics-play-pause-stuck-loading.md`, `docs/plans/024-media-selector-app-icons.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-018` | Plans: `023`, `024` | Commits: `547fab87`, `4a8e72fc`
+- **Verification:** `./tools/check-gates.sh` (pass, 32 QML files), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User validates Play/Pause stability on Spotify lyrics and app icons in `Super + C` -> Media tab.
+
 ## [T-017] 2026-12-09 — Interactive Taskbar Clock Calendar Popout (`orion`)
 - **Requested task:** Show an interactive calendar popout when hovering over the clock/date on the taskbar, matching the exact design and morphing animation of the other taskbar popouts and the dashboard calendar.
 - **Solution summary:**

@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-018] 2026-12-09 — Fix Lyrics Play/Pause Loading Deadlock & App Icons in Media Selector (`orion`) {#t-018}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-018]`) | **Plans:** `docs/plans/023-fix-lyrics-play-pause-stuck-loading.md`, `docs/plans/024-media-selector-app-icons.md`
+- **Commits (immutable):**
+  - `547fab87` — `fix(media): prevent lyrics reload deadlock on play/pause jitter`
+  - `4a8e72fc` — `feat(media): display real application icons in dashboard player selector`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 023: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 21s)`.
+  - Plan 024: `Kimi (kimi-k3.1-pro, --coder auto, attempt 1/5, 70s)`.
+- **Technical reasoning & mental model:**
+  - In Caelestia's C++ `Lyrics::doLoad()`, calling `setTrack()` again for the same song (triggered by Spotify `p.length` jitter on Play/Pause) runs `setLoading(true)` + `clearLines()`, then `setSelectedCandidate(restored)` hits `if (m_selected == value) return;` and leaves `loading = true` forever. Deduplicating by normalized `artist\0title\0album` in `LyricList.qml` eliminates the re-entry completely without requiring a system C++ plugin rebuild.
+  - Adding `imageIcon` onto `MenuItem` keeps all existing Material-icon menus/buttons untouched while allowing `SplitButton` and `Menu` to render crisp desktop app icons via `Quickshell.Widgets.IconImage`.
+
 ## [T-017] 2026-12-09 — Interactive Taskbar Clock Calendar Popout (`orion`) {#t-017}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-017]`) | **Plans:** `docs/plans/021-taskbar-clock-calendar-popout.md`, `docs/plans/022-fix-clock-calendar-font-builder.md`
 - **Commits (immutable):**

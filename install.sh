@@ -109,11 +109,23 @@ install_aur_packages() {
     "$helper" -S --needed --noconfirm "${missing[@]}"
 }
 
+ensure_terminal() {
+    local t
+    for t in ghostty kitty foot alacritty wezterm konsole gnome-terminal xterm; do
+        if command -v "$t" >/dev/null 2>&1; then
+            info "Terminal found: $t"
+            return 0
+        fi
+    done
+    info "No terminal emulator found; installing ghostty."
+    install_official_packages ghostty
+}
+
 install_deps() {
     info "Checking Arch dependencies."
     install_official_packages \
         hyprland xdg-desktop-portal-hyprland git bash python python-pillow dconf \
-        ghostty cmake ninja pkgconf qt6-base qt6-declarative qt6-shadertools \
+        cmake ninja pkgconf qt6-base qt6-declarative qt6-shadertools \
         qt6-imageformats aubio libpipewire libqalculate lm_sensors ddcutil \
         brightnessctl pipewire pipewire-pulse wireplumber networkmanager bluez \
         bluez-utils power-profiles-daemon libnotify grim slurp swappy \
@@ -121,6 +133,7 @@ install_deps() {
     install_aur_packages \
         quickshell-git caelestia-cli libcava qt6-m3shapes-git \
         ttf-material-symbols-variable ttf-rubik-vf gpu-screen-recorder
+    ensure_terminal
 }
 
 build_plugin() {

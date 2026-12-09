@@ -4,11 +4,17 @@ import Quickshell
 import Quickshell.Services.Mpris
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Services
 import qs.components
 import qs.components.controls
 import qs.services
+import qs.utils
 
 Item {
+    ServiceRef {
+        service: Audio.beatTracker
+    }
+
     ColumnLayout {
         id: layout
 
@@ -23,22 +29,78 @@ Item {
 
             MaterialIcon {
                 Layout.topMargin: Math.round(fontInfo.pointSize * 0.12)
-                text: "lyrics"
+                text: OrionConfig.showMediaLyrics ? "lyrics" : "music_note"
                 fontStyle: Tokens.font.icon.medium
             }
 
             StyledText {
                 Layout.fillWidth: true
-                text: Tr.tr("Lyrics")
+                text: OrionConfig.showMediaLyrics ? Tr.tr("Lyrics") : Tr.tr("Mascot")
                 font: Tokens.font.title.medium
             }
 
-            LyricsInfo {}
+            IconButton {
+                isRound: true
+                type: IconButton.Text
+                icon: OrionConfig.showMediaLyrics ? "visibility_off" : "lyrics"
+                font: Tokens.font.icon.medium
+                onClicked: OrionConfig.toggleMediaLyrics()
+            }
+
+            LyricsInfo {
+                visible: OrionConfig.showMediaLyrics
+            }
         }
 
-        LyricList {
+        Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
+
+            LyricList {
+                anchors.fill: parent
+                opacity: OrionConfig.showMediaLyrics ? 1 : 0
+                visible: opacity > 0
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+            }
+
+            AnimatedImage {
+                id: mediaMascot
+
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.large
+                opacity: OrionConfig.showMediaLyrics ? 0 : 1
+                visible: opacity > 0
+                playing: (Players.active?.isPlaying ?? false) && !OrionConfig.showMediaLyrics
+                speed: Audio.beatTracker.bpm / Config.general.mediaGifSpeedAdjustment // qmllint disable unresolved-type
+                source: Paths.absolutePath(Config.paths.mediaGif)
+                asynchronous: true
+                fillMode: AnimatedImage.PreserveAspectFit
+                scale: mediaMascotArea.containsMouse ? 1.06 : 1.0
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+
+                Behavior on scale {
+                    Anim {}
+                }
+
+                MouseArea {
+                    id: mediaMascotArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: OrionConfig.cycleMediaGif()
+                }
+            }
         }
 
         SplitButton {

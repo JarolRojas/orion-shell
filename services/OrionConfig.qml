@@ -18,14 +18,15 @@ Singleton {
     readonly property string defaultMediaGif: "root:/assets/bongocat.gif"
     readonly property var builtinMediaGifs: [
         { name: "Bongo Cat", path: "root:/assets/bongocat.gif" },
-        { name: "Kuru Kuru", path: "root:/assets/kurukuru.gif" },
-        { name: "Orion Bot", path: "root:/assets/mascots/orion-bot.gif" },
-        { name: "Neon Ghost", path: "root:/assets/mascots/orion-ghost.gif" },
-        { name: "Bouncy Slime", path: "root:/assets/mascots/orion-slime.gif" },
-        { name: "Vinyl Spin", path: "root:/assets/mascots/orion-vinyl.gif" }
+        { name: "Shuba Duck", path: "root:/assets/mascots/shuba-duck.gif" },
+        { name: "Kirby Jam", path: "root:/assets/mascots/kirby-jam.gif" },
+        { name: "Toothless", path: "root:/assets/mascots/toothless.gif" },
+        { name: "Party Parrot", path: "root:/assets/mascots/party-parrot.gif" },
+        { name: "Kuru Kuru", path: "root:/assets/kurukuru.gif" }
     ]
     property var customMediaGifs: []
     property int mediaGifRev: 0
+    property bool showMediaLyrics: true
 
     readonly property int defaultGapsIn: 4
     readonly property int defaultGapsOut: 8
@@ -189,6 +190,15 @@ Singleton {
         GlobalConfig.paths.mediaGif = all[(idx + 1) % all.length];
     }
 
+    function setShowMediaLyrics(show: bool): void {
+        root.showMediaLyrics = show;
+        root.save();
+    }
+
+    function toggleMediaLyrics(): void {
+        setShowMediaLyrics(!root.showMediaLyrics);
+    }
+
     function save(): void {
         const payload = JSON.stringify({
             barPosition: root.barPosition,
@@ -203,7 +213,8 @@ Singleton {
             },
             trayVisibleIds: root.trayVisibleIds,
             trayHiddenIds: root.trayHiddenIds,
-            customMediaGifs: root.customMediaGifs
+            customMediaGifs: root.customMediaGifs,
+            showMediaLyrics: root.showMediaLyrics
         }, null, 2) + "\n";
         storage.setText(payload);
     }
@@ -239,6 +250,8 @@ Singleton {
                 root.trayFilterRev++;
                 if (data && Array.isArray(data.customMediaGifs))
                     root.customMediaGifs = data.customMediaGifs.filter(i => typeof i === "string");
+                if (data && typeof data.showMediaLyrics === "boolean")
+                    root.showMediaLyrics = data.showMediaLyrics;
                 root.mediaGifRev++;
             } catch (_) {
             }
@@ -350,6 +363,14 @@ Singleton {
 
         function resetMediaGif(): void {
             root.resetMediaGif();
+        }
+
+        function getShowMediaLyrics(): bool {
+            return root.showMediaLyrics;
+        }
+
+        function toggleMediaLyrics(): void {
+            root.toggleMediaLyrics();
         }
     }
 }

@@ -1,9 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Caelestia
 import Caelestia.Config
+import Caelestia.I18n
 import Caelestia.Services
 import qs.components
 import qs.components.controls
@@ -24,6 +26,7 @@ Column {
 
         icon: Config.session.icons.logout
         command: Config.session.commands.logout
+        tooltipText: Tr.tr("Log out")
 
         KeyNavigation.down: shutdown
 
@@ -44,6 +47,7 @@ Column {
 
         icon: Config.session.icons.shutdown
         command: Config.session.commands.shutdown
+        tooltipText: Tr.tr("Shut down")
 
         KeyNavigation.up: logout
         KeyNavigation.down: hibernate
@@ -66,6 +70,7 @@ Column {
 
         icon: Config.session.icons.hibernate
         command: Config.session.commands.hibernate
+        tooltipText: Tr.tr("Hibernate")
 
         KeyNavigation.up: shutdown
         KeyNavigation.down: reboot
@@ -76,6 +81,7 @@ Column {
 
         icon: Config.session.icons.reboot
         command: Config.session.commands.reboot
+        tooltipText: Tr.tr("Reboot")
 
         KeyNavigation.up: hibernate
     }
@@ -84,6 +90,11 @@ Column {
         id: button
 
         required property list<string> command
+        required property string tooltipText
+
+        ToolTip.visible: (hovered || activeFocus) && root.screenState.session
+        ToolTip.text: tooltipText
+        ToolTip.delay: 400
 
         function exec(): void {
             if (!SessionManager.exec(command))

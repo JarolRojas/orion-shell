@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-022] 2026-12-09 — Set Duck GIF as Default Dashboard Mascot (`orion`)
+- **Requested task:** Set the user's `duck.gif` as the default Dashboard/Media mascot.
+- **Solution summary:**
+  - Updated `OrionConfig.defaultMediaGif` to `root:/assets/mascots/duck.gif`, placed `Duck` first in `builtinMediaGifs`, seeded `GlobalConfig.paths.mediaGif` on first-run `orion.json` creation, updated `Reset mascot` copy in `DashboardPanel.qml`, and activated `Duck` live (`918e8f9a`).
+- **Files touched:** `services/OrionConfig.qml`, `modules/nexus/pages/panels/DashboardPanel.qml`, `docs/plans/029-default-mascot-duck.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-022` | Plan: `029` | Commits: `918e8f9a`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, `active=root:/assets/mascots/duck.gif`).
+- **Next step:** Ready for user's next customization or `git push` to `origin/orion` (30 commits ahead).
+
 ## [T-021] 2026-12-09 — Native 1.0x Mascot GIF Speed in Dashboard & Media (`orion`)
 - **Requested task:** Match the mascot GIF playback speed in the floating Dashboard and Media tabs to the faster, natural speed shown in Nexus settings.
 - **Solution summary:**

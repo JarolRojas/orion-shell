@@ -86,9 +86,21 @@ hl.layer_rule({
     blur = false,
 })
 
+local function pick_terminal()
+    for _, term in ipairs({ "ghostty", "kitty", "foot", "alacritty", "wezterm", "konsole", "gnome-terminal", "xterm" }) do
+        local ok = os.execute("command -v " .. term .. " >/dev/null 2>&1")
+        if ok == true or ok == 0 then
+            return term
+        end
+    end
+    return "xterm"
+end
+
+local terminal = pick_terminal()
+
 local mainMod = "SUPER"
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("ghostty"))
-hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("ghostty"))
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 local function is_hidden_workspace(name)
     return name == "special:hidden" or name:sub(1, 15) == "special:hidden-"
 end
@@ -187,5 +199,4 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("qs -c caelestia ipc call mpris previou
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("caelestia shell -d")
-    hl.exec_cmd("ghostty --initial-window=false")
 end)

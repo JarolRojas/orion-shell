@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-033] 2026-12-09 — Faster Shortcuts (Direct Quickshell IPC) & foot as Default Terminal (`orion`)
+- **Requested task:** Fix sluggish launcher/dashboard/terminal shortcuts without depending on a specific app, and make `foot` the default terminal.
+- **Solution summary:**
+  - Replaced every `caelestia shell ...` bind in `hypr/hyprland.lua` with `qs -c caelestia ipc call ...` (measured about 0.68s -> 0.12s per shortcut, since the Python CLI startup was the cost); native Hyprland binds were already instant.
+  - Terminal binds now use `pick_terminal()` (foot, ghostty, kitty, alacritty, wezterm, konsole, gnome-terminal, xterm; first installed wins, resolved at config load) instead of a hardcoded app (`perf` commit, then `feat(hypr): prefer foot`).
+  - `install.sh` now installs `foot` as a regular dependency (`adf456d0`); an earlier resident-ghostty experiment was reverted because it left a windowless daemon that blocked new windows.
+- **Files touched:** `hypr/hyprland.lua`, `install.sh`, `docs/plans/049-installer-terminal-agnostic.md`, `docs/plans/050-foot-default-terminal.md`, `docs/DEVLOG.md`.
+- **Traceability:** Plans: `049`, `050` | Commits: `290bdf9c`, `adf456d0`, plus the two `hypr` commits on top of `80d74a6b`
+- **Verification:** `./tools/check-gates.sh` (pass), `hyprctl reload` (ok), `foot` window opened via `hl.dsp.exec_cmd`.
+- **Next step:** User validates shortcut speed after relogin and removes ghostty if desired.
+
 ## [T-032] 2026-12-09 — Self-Contained Repo: Bundled Hyprland Config, Wallpapers & Arch install.sh (`orion`)
 - **Requested task:** Make `JarolRojas/orion-shell` a single self-owned repository that can be cloned and installed on any new Arch laptop, without separate config files.
 - **Solution summary:**

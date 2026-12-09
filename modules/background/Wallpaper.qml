@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtMultimedia
 import Caelestia.Config
 import Caelestia.I18n
 import qs.components
@@ -13,24 +14,26 @@ Item {
     id: root
 
     property string source: Wallpapers.current
-    property CachingImage current
+    property Item current
     property bool completed
 
-    onSourceChanged: {
+    function swap(): void {
         if (!source)
             current = null;
         else
-            current = imgComp.createObject(this, {
+            current = Wallpapers.isVideo(source) ? videoComp.createObject(this, {
+                path: source
+            }) : imgComp.createObject(this, {
                 path: source
             });
     }
 
+    onSourceChanged: swap()
+
     Component.onCompleted: {
         if (source)
             Qt.callLater(() => {
-                current = imgComp.createObject(this, {
-                    path: source
-                });
+                swap();
                 completed = true;
             });
     }
@@ -75,8 +78,8 @@ Item {
                             id: dialog
 
                             title: Tr.tr("Select a wallpaper")
-                            filterLabel: Tr.tr("Image files")
-                            filters: Images.validImageExtensions
+                            filterLabel: Tr.tr("Image and video files")
+                            filters: [...Images.validImageExtensions, ...Wallpapers.videoExtensions]
                             onAccepted: path => Wallpapers.setWallpaper(path)
                         }
 
@@ -110,6 +113,7 @@ Item {
             anchors.fill: parent
 
             opacity: 0
+            readonly property bool ready: status === Image.Ready
 
             onStatusChanged: {
                 if (status === Image.Ready)
@@ -126,9 +130,64 @@ Item {
             }
 
             Timer {
-                running: root.current !== img && root.current?.status === Image.Ready
+                running: root.current !== img && root.current?.ready
                 interval: anim.duration
                 onTriggered: img.destroy()
+            }
+        }
+    }
+
+    // Looping, muted video wallpaper. Same fade-in and cleanup contract as imgComp.
+    Component {
+        id: videoComp
+
+        Item {
+            id: vid
+
+            required property string path
+
+            anchors.fill: parent
+
+            opacity: 0
+            readonly property bool ready: player.playbackState === MediaPlayer.PlayingState
+
+            onReadyChanged: {
+                if (ready)
+                    vidAnim.start();
+            }
+
+            MediaPlayer {
+                id: player
+
+                source: `file://${encodeURI(vid.path)}`
+                videoOutput: output
+                audioOutput: AudioOutput {
+                    muted: true
+                }
+                loops: MediaPlayer.Infinite
+                autoPlay: true
+            }
+
+            VideoOutput {
+                id: output
+
+                anchors.fill: parent
+                fillMode: VideoOutput.PreserveAspectCrop
+            }
+
+            Anim on opacity {
+                id: vidAnim
+
+                type: Anim.SlowEffects
+                running: false
+                from: 0
+                to: 1
+            }
+
+            Timer {
+                running: root.current !== vid && root.current?.ready
+                interval: vidAnim.duration
+                onTriggered: vid.destroy()
             }
         }
     }

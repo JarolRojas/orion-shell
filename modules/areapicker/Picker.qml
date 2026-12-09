@@ -279,7 +279,7 @@ MouseArea {
     }
 
     onDoubleClicked: event => {
-        if (captureMode === "region" && hasSelection && event.x >= rsx && event.x <= rsx + sw && event.y >= rsy && event.y <= rsy + sh)
+        if (hasSelection && event.x >= rsx && event.x <= rsx + sw && event.y >= rsy && event.y <= rsy + sh)
             triggerCapture(loader.clipboardOnly ? "copy" : "save-copy");
     }
 
@@ -516,6 +516,7 @@ MouseArea {
             anchors.centerIn: parent
             text: `${Math.round(root.sw)} × ${Math.round(root.sh)}`
             color: Colours.palette.m3onSurface
+            font: Tokens.font.label.small
         }
     }
 
@@ -551,39 +552,39 @@ MouseArea {
 
             ToolbarButton {
                 icon: "crop_free"
-                text: "Region"
+                text: Tr.tr("Region")
                 checked: root.captureMode === "region"
                 onClicked: root.applyMode("region")
             }
             ToolbarButton {
                 icon: "web_asset"
-                text: "Window"
+                text: Tr.tr("Window")
                 checked: root.captureMode === "window"
                 onClicked: root.applyMode("window")
             }
             ToolbarButton {
                 icon: "fullscreen"
-                text: "Screen"
+                text: Tr.tr("Screen")
                 checked: root.captureMode === "fullscreen"
                 onClicked: root.applyMode("fullscreen")
             }
             ToolbarDivider {}
             ToolbarButton {
                 icon: "ac_unit"
-                text: "Freeze"
+                text: Tr.tr("Freeze")
                 checked: root.loader.freeze
                 onClicked: root.loader.freeze = !root.loader.freeze
             }
             ToolbarDivider {}
             ToolbarButton {
                 icon: "edit"
-                text: "Edit"
+                text: Tr.tr("Edit")
                 enabled: root.validSelection
                 onClicked: root.triggerCapture("edit")
             }
             ToolbarButton {
                 icon: "photo_camera"
-                text: "Capture"
+                text: Tr.tr("Capture")
                 primary: true
                 enabled: root.validSelection
                 onClicked: root.triggerCapture(root.loader.clipboardOnly ? "copy" : "save-copy")
@@ -600,6 +601,7 @@ MouseArea {
         id: button
 
         property string icon
+        property string text
         property bool checked
         property bool primary
         property bool showText: true
@@ -629,12 +631,13 @@ MouseArea {
                 anchors.verticalCenter: parent.verticalCenter
                 text: button.icon
                 color: button.primary ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
-                font.pixelSize: 18
+                fontStyle: Tokens.font.icon.medium
             }
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: button.showText
                 text: button.text
+                font: Tokens.font.label.medium
                 color: button.primary ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
             }
         }

@@ -14,6 +14,7 @@ Scope {
         property bool freeze
         property bool closing
         property bool clipboardOnly
+        property string initialMode: "region"
 
         Variants {
             model: Screens.screens
@@ -52,6 +53,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = false;
+            root.initialMode = "region";
             root.activeAsync = true;
         }
 
@@ -59,6 +61,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = false;
+            root.initialMode = "region";
             root.activeAsync = true;
         }
 
@@ -66,6 +69,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = true;
+            root.initialMode = "region";
             root.activeAsync = true;
         }
 
@@ -73,6 +77,23 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = true;
+            root.initialMode = "region";
+            root.activeAsync = true;
+        }
+
+        function openWindow(): void {
+            root.freeze = true;
+            root.closing = false;
+            root.clipboardOnly = false;
+            root.initialMode = "window";
+            root.activeAsync = true;
+        }
+
+        function openFullscreen(): void {
+            root.freeze = true;
+            root.closing = false;
+            root.clipboardOnly = false;
+            root.initialMode = "fullscreen";
             root.activeAsync = true;
         }
 
@@ -88,6 +109,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = false;
+            root.initialMode = "region";
             root.activeAsync = true;
         }
     }
@@ -101,6 +123,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = false;
+            root.initialMode = "region";
             root.activeAsync = true;
         }
     }
@@ -114,6 +137,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = true;
+            root.initialMode = "region";
             root.activeAsync = true;
         }
     }
@@ -127,6 +151,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = true;
+            root.initialMode = "region";
             root.activeAsync = true;
         }
     }

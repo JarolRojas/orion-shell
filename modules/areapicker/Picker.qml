@@ -1,12 +1,15 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Caelestia
+import Caelestia.Config
 import Caelestia.I18n
 import qs.components
+import qs.components.controls
 import qs.components.effects
 import qs.services
 
@@ -17,22 +20,25 @@ MouseArea {
     required property ShellScreen screen
 
     property bool onClient
+    property string captureMode: loader.initialMode
+    property bool hasSelection: false
+    property string dragMode: ""
+    property real startX
+    property real startY
+    property real origRsx
+    property real origRsy
+    property real origSw
+    property real origSh
+    property string pendingAction: "save-copy"
+    readonly property bool validSelection: sw >= 8 && sh >= 8
 
     property real realBorderWidth: onClient ? (Hypr.options["general:border_size"] ?? 1) : 2
     property real realRounding: onClient ? (Hypr.options["decoration:rounding"] ?? 0) : 0
 
-    property real ssx
-    property real ssy
-
-    property real sx: 0
-    property real sy: 0
-    property real ex: screen.width
-    property real ey: screen.height
-
-    property real rsx: Math.min(sx, ex)
-    property real rsy: Math.min(sy, ey)
-    property real sw: Math.abs(sx - ex)
-    property real sh: Math.abs(sy - ey)
+    property real rsx: 0
+    property real rsy: 0
+    property real sw: 0
+    property real sh: 0
 
     property list<var> clients: {
         const mon = Hypr.monitorFor(screen);
@@ -54,7 +60,34 @@ MouseArea {
         });
     }
 
+    function applyMode(newMode: string): void {
+        captureMode = newMode;
+        dragMode = "";
+
+        if (newMode === "fullscreen") {
+            onClient = false;
+            hasSelection = true;
+            rsx = 0;
+            rsy = 0;
+            sw = screen.width;
+            sh = screen.height;
+        } else if (newMode === "window") {
+            hasSelection = false;
+            checkClientRects(mouseX, mouseY);
+        } else {
+            onClient = false;
+            if (!hasSelection) {
+                sw = 0;
+                sh = 0;
+            }
+        }
+    }
+
     function checkClientRects(x: real, y: real): void {
+        if (captureMode !== "window" || hasSelection)
+            return;
+
+        onClient = false;
         for (const client of clients) {
             if (!client)
                 continue;
@@ -70,30 +103,117 @@ MouseArea {
             cx -= screen.x;
             cy -= screen.y;
             if (cx <= x && cy <= y && cx + cw >= x && cy + ch >= y) {
+                const left = Math.max(0, cx);
+                const top = Math.max(0, cy);
+                const right = Math.min(screen.width, cx + cw);
+                const bottom = Math.min(screen.height, cy + ch);
                 onClient = true;
-                sx = cx;
-                sy = cy;
-                ex = cx + cw;
-                ey = cy + ch;
-                break;
+                rsx = left;
+                rsy = top;
+                sw = Math.max(0, right - left);
+                sh = Math.max(0, bottom - top);
+                return;
             }
+        }
+        sw = 0;
+        sh = 0;
+    }
+
+    function hitTest(x: real, y: real): string {
+        const tolerance = 10;
+        const left = Math.abs(x - rsx) <= tolerance;
+        const right = Math.abs(x - (rsx + sw)) <= tolerance;
+        const top = Math.abs(y - rsy) <= tolerance;
+        const bottom = Math.abs(y - (rsy + sh)) <= tolerance;
+        const withinX = x >= rsx - tolerance && x <= rsx + sw + tolerance;
+        const withinY = y >= rsy - tolerance && y <= rsy + sh + tolerance;
+
+        if (left && top)
+            return "nw";
+        if (right && top)
+            return "ne";
+        if (right && bottom)
+            return "se";
+        if (left && bottom)
+            return "sw";
+        if (top && withinX)
+            return "n";
+        if (bottom && withinX)
+            return "s";
+        if (left && withinY)
+            return "w";
+        if (right && withinY)
+            return "e";
+        if (x >= rsx && x <= rsx + sw && y >= rsy && y <= rsy + sh)
+            return "move";
+        return "create";
+    }
+
+    function updateCursor(x: real, y: real): void {
+        if (captureMode === "window" && !hasSelection) {
+            cursorShape = onClient ? Qt.PointingHandCursor : Qt.CrossCursor;
+            return;
+        }
+        if (!hasSelection || captureMode === "fullscreen") {
+            cursorShape = Qt.CrossCursor;
+            return;
+        }
+
+        switch (hitTest(x, y)) {
+        case "nw":
+        case "se":
+            cursorShape = Qt.SizeFDiagCursor;
+            break;
+        case "ne":
+        case "sw":
+            cursorShape = Qt.SizeBDiagCursor;
+            break;
+        case "n":
+        case "s":
+            cursorShape = Qt.SizeVerCursor;
+            break;
+        case "w":
+        case "e":
+            cursorShape = Qt.SizeHorCursor;
+            break;
+        case "move":
+            cursorShape = Qt.SizeAllCursor;
+            break;
+        default:
+            cursorShape = Qt.CrossCursor;
+        }
+    }
+
+    function triggerCapture(actionMode: string): void {
+        if (closeAnim.running || !validSelection)
+            return;
+
+        pendingAction = actionMode;
+        if (loader.freeze) {
+            save();
+        } else {
+            overlay.visible = false;
+            border.visible = false;
+            handles.visible = false;
+            sizeBadge.visible = false;
+            toolbar.visible = false;
+            screencopy.visible = false;
+            screencopy.active = true;
         }
     }
 
     function save(): void {
         const tmpfile = Qt.resolvedUrl(`/tmp/caelestia-picker-${Quickshell.processId}-${Date.now()}.png`);
         CUtils.saveItem(screencopy, tmpfile, Qt.rect(Math.ceil(rsx), Math.ceil(rsy), Math.floor(sw), Math.floor(sh)), path => {
-            if (root.loader.clipboardOnly) {
-                Quickshell.execDetached(["sh", "-c", "wl-copy --type image/png < " + path]);
-                Quickshell.execDetached(["notify-send", "-a", "caelestia-cli", "-i", path, Tr.tr("Screenshot taken"), Tr.tr("Screenshot copied to clipboard")]);
-            } else {
-                Quickshell.execDetached(["swappy", "-f", path]);
-            }
+            Quickshell.execDetached([Quickshell.shellPath("tools/screenshot-finish.sh"), path, root.pendingAction]);
             closeAnim.start();
         });
     }
 
-    onClientsChanged: checkClientRects(mouseX, mouseY)
+    onClientsChanged: {
+        if (captureMode === "window" && !hasSelection)
+            checkClientRects(mouseX, mouseY);
+    }
 
     anchors.fill: parent
     opacity: 0
@@ -108,59 +228,120 @@ MouseArea {
             clients = clients;
 
         opacity = 1;
-
-        const ipc = clients[0]?.lastIpcObject;
-        if (ipc?.at && ipc?.size) {
-            const cx = ipc.at[0] - screen.x;
-            const cy = ipc.at[1] - screen.y;
-            onClient = true;
-            sx = cx;
-            sy = cy;
-            ex = cx + ipc.size[0];
-            ey = cy + ipc.size[1];
-        } else {
-            sx = screen.width / 2 - 100;
-            sy = screen.height / 2 - 100;
-            ex = screen.width / 2 + 100;
-            ey = screen.height / 2 + 100;
-        }
+        applyMode(loader.initialMode);
     }
 
     onPressed: event => {
-        ssx = event.x;
-        ssy = event.y;
+        if (closeAnim.running || captureMode === "fullscreen")
+            return;
+
+        const x = Math.max(0, Math.min(screen.width, event.x));
+        const y = Math.max(0, Math.min(screen.height, event.y));
+        startX = x;
+        startY = y;
+
+        if (captureMode === "window" && !hasSelection) {
+            checkClientRects(x, y);
+            if (onClient && validSelection)
+                hasSelection = true;
+            return;
+        }
+
+        dragMode = hasSelection ? hitTest(x, y) : "create";
+        origRsx = rsx;
+        origRsy = rsy;
+        origSw = sw;
+        origSh = sh;
+
+        if (dragMode === "create") {
+            onClient = false;
+            hasSelection = false;
+            rsx = x;
+            rsy = y;
+            sw = 0;
+            sh = 0;
+        }
     }
 
     onReleased: {
         if (closeAnim.running)
             return;
 
-        if (root.loader.freeze) {
-            save();
-        } else {
-            overlay.visible = border.visible = false;
-            screencopy.visible = false;
-            screencopy.active = true;
+        if (dragMode === "create") {
+            hasSelection = sw >= 16 && sh >= 16;
+            if (!hasSelection) {
+                sw = 0;
+                sh = 0;
+            }
         }
+        dragMode = "";
+        updateCursor(mouseX, mouseY);
+    }
+
+    onDoubleClicked: event => {
+        if (captureMode === "region" && hasSelection && event.x >= rsx && event.x <= rsx + sw && event.y >= rsy && event.y <= rsy + sh)
+            triggerCapture(loader.clipboardOnly ? "copy" : "save-copy");
     }
 
     onPositionChanged: event => {
-        const x = event.x;
-        const y = event.y;
+        if (closeAnim.running)
+            return;
 
-        if (pressed) {
-            onClient = false;
-            sx = ssx;
-            sy = ssy;
-            ex = x;
-            ey = y;
-        } else {
-            checkClientRects(x, y);
+        const x = Math.max(0, Math.min(screen.width, event.x));
+        const y = Math.max(0, Math.min(screen.height, event.y));
+
+        if (pressed && dragMode !== "") {
+            if (dragMode === "create") {
+                rsx = Math.min(startX, x);
+                rsy = Math.min(startY, y);
+                sw = Math.abs(x - startX);
+                sh = Math.abs(y - startY);
+            } else if (dragMode === "move") {
+                rsx = Math.max(0, Math.min(screen.width - origSw, origRsx + x - startX));
+                rsy = Math.max(0, Math.min(screen.height - origSh, origRsy + y - startY));
+            } else {
+                const minSize = 16;
+                let left = origRsx;
+                let top = origRsy;
+                let right = origRsx + origSw;
+                let bottom = origRsy + origSh;
+
+                if (dragMode.includes("w"))
+                    left = Math.max(0, Math.min(right - minSize, x));
+                if (dragMode.includes("e"))
+                    right = Math.max(left + minSize, Math.min(screen.width, x));
+                if (dragMode.includes("n"))
+                    top = Math.max(0, Math.min(bottom - minSize, y));
+                if (dragMode.includes("s"))
+                    bottom = Math.max(top + minSize, Math.min(screen.height, y));
+
+                rsx = left;
+                rsy = top;
+                sw = right - left;
+                sh = bottom - top;
+            }
+        } else if (!pressed) {
+            if (captureMode === "window" && !hasSelection)
+                checkClientRects(x, y);
+            updateCursor(x, y);
         }
     }
 
     focus: true
-    Keys.onEscapePressed: closeAnim.start()
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Escape) {
+            closeAnim.start();
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            triggerCapture(loader.clipboardOnly ? "copy" : "save-copy");
+        } else if (event.key === Qt.Key_E) {
+            triggerCapture("edit");
+        } else if (event.key === Qt.Key_F) {
+            loader.freeze = !loader.freeze;
+        } else {
+            return;
+        }
+        event.accepted = true;
+    }
 
     SequentialAnimation {
         id: closeAnim
@@ -206,7 +387,8 @@ MouseArea {
         stdout: StdioCollector {
             onStreamFinished: {
                 const pos = JSON.parse(text);
-                root.checkClientRects(pos.x - root.screen.x, pos.y - root.screen.y);
+                if (root.captureMode === "window" && !root.hasSelection)
+                    root.checkClientRects(pos.x - root.screen.x, pos.y - root.screen.y);
             }
         }
     }
@@ -266,6 +448,7 @@ MouseArea {
     Rectangle {
         id: border
 
+        visible: root.validSelection && (root.hasSelection || root.dragMode === "create" || (root.captureMode === "window" && root.onClient))
         color: "transparent"
         radius: root.realRounding > 0 ? root.realRounding + root.realBorderWidth : 0
         border.width: root.realBorderWidth
@@ -281,6 +464,189 @@ MouseArea {
         }
     }
 
+    Item {
+        id: handles
+
+        anchors.fill: parent
+        visible: root.hasSelection && root.captureMode !== "fullscreen" && !closeAnim.running
+        z: 10
+
+        Repeater {
+            model: ["nw", "n", "ne", "e", "se", "s", "sw", "w"]
+
+            Rectangle {
+                required property string modelData
+
+                width: 8
+                height: 8
+                radius: 4
+                color: Colours.palette.m3primary
+                border.width: 1
+                border.color: Colours.palette.m3onPrimary
+                antialiasing: true
+                x: {
+                    const handleX = modelData.includes("w") ? root.rsx : modelData.includes("e") ? root.rsx + root.sw : root.rsx + root.sw / 2;
+                    return handleX - width / 2;
+                }
+                y: {
+                    const handleY = modelData.includes("n") ? root.rsy : modelData.includes("s") ? root.rsy + root.sh : root.rsy + root.sh / 2;
+                    return handleY - height / 2;
+                }
+            }
+        }
+    }
+
+    StyledRect {
+        id: sizeBadge
+
+        visible: root.validSelection && (root.hasSelection || root.dragMode === "create" || (root.captureMode === "window" && root.onClient)) && !closeAnim.running
+        width: sizeText.implicitWidth + 16
+        height: 26
+        x: Math.max(0, Math.min(root.width - width, root.rsx))
+        y: root.rsy < 36 ? root.rsy + 6 : root.rsy - height - 6
+        z: 15
+        radius: Tokens.rounding.full
+        color: Colours.tPalette.m3surfaceContainer
+        border.width: 1
+        border.color: Colours.palette.m3outlineVariant
+
+        StyledText {
+            id: sizeText
+
+            anchors.centerIn: parent
+            text: `${Math.round(root.sw)} × ${Math.round(root.sh)}`
+            color: Colours.palette.m3onSurface
+        }
+    }
+
+    StyledRect {
+        id: toolbar
+
+        visible: !closeAnim.running
+        z: 20
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 28
+        width: toolbarRow.implicitWidth + 16
+        height: toolbarRow.implicitHeight + 12
+        radius: Tokens.rounding.full
+        color: Colours.tPalette.m3surfaceContainer
+        border.width: 1
+        border.color: Colours.palette.m3outlineVariant
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: Qt.ArrowCursor
+            onPressed: event => event.accepted = true
+        }
+
+        RowLayout {
+            id: toolbarRow
+
+            anchors.centerIn: parent
+            spacing: 6
+
+            ToolbarButton {
+                icon: "crop_free"
+                text: "Region"
+                checked: root.captureMode === "region"
+                onClicked: root.applyMode("region")
+            }
+            ToolbarButton {
+                icon: "web_asset"
+                text: "Window"
+                checked: root.captureMode === "window"
+                onClicked: root.applyMode("window")
+            }
+            ToolbarButton {
+                icon: "fullscreen"
+                text: "Screen"
+                checked: root.captureMode === "fullscreen"
+                onClicked: root.applyMode("fullscreen")
+            }
+            ToolbarDivider {}
+            ToolbarButton {
+                icon: "ac_unit"
+                text: "Freeze"
+                checked: root.loader.freeze
+                onClicked: root.loader.freeze = !root.loader.freeze
+            }
+            ToolbarDivider {}
+            ToolbarButton {
+                icon: "edit"
+                text: "Edit"
+                enabled: root.validSelection
+                onClicked: root.triggerCapture("edit")
+            }
+            ToolbarButton {
+                icon: "photo_camera"
+                text: "Capture"
+                primary: true
+                enabled: root.validSelection
+                onClicked: root.triggerCapture(root.loader.clipboardOnly ? "copy" : "save-copy")
+            }
+            ToolbarButton {
+                icon: "close"
+                showText: false
+                onClicked: closeAnim.start()
+            }
+        }
+    }
+
+    component ToolbarButton: StyledRect {
+        id: button
+
+        property string icon
+        property bool checked
+        property bool primary
+        property bool showText: true
+        signal clicked
+
+        implicitWidth: buttonContent.implicitWidth + 16
+        implicitHeight: 32
+        radius: Tokens.rounding.full
+        color: primary ? Colours.palette.m3primary : checked ? Colours.palette.m3secondaryContainer : "transparent"
+        opacity: enabled ? 1 : 0.4
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: button.enabled
+            hoverEnabled: true
+            cursorShape: button.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: button.clicked()
+        }
+
+        Row {
+            id: buttonContent
+
+            anchors.centerIn: parent
+            spacing: 6
+
+            MaterialIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: button.icon
+                color: button.primary ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                font.pixelSize: 18
+            }
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: button.showText
+                text: button.text
+                color: button.primary ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+            }
+        }
+    }
+
+    component ToolbarDivider: StyledRect {
+        implicitWidth: 1
+        implicitHeight: 20
+        Layout.alignment: Qt.AlignVCenter
+        color: Colours.palette.m3outlineVariant
+    }
+
     Behavior on opacity {
         Anim {
             type: Anim.StandardLarge
@@ -288,25 +654,25 @@ MouseArea {
     }
 
     Behavior on rsx {
-        enabled: !root.pressed
+        enabled: !root.pressed && root.dragMode === ""
 
         Anim {}
     }
 
     Behavior on rsy {
-        enabled: !root.pressed
+        enabled: !root.pressed && root.dragMode === ""
 
         Anim {}
     }
 
     Behavior on sw {
-        enabled: !root.pressed
+        enabled: !root.pressed && root.dragMode === ""
 
         Anim {}
     }
 
     Behavior on sh {
-        enabled: !root.pressed
+        enabled: !root.pressed && root.dragMode === ""
 
         Anim {}
     }

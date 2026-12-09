@@ -10,7 +10,7 @@ import qs.components.containers
 import qs.components.controls
 import qs.services
 
-ColumnLayout {
+Item {
     id: root
 
     required property PopoutState popouts
@@ -51,8 +51,8 @@ ColumnLayout {
             Qt.callLater(() => searchField.forceActiveFocus());
     }
 
-    implicitWidth: 540
-    spacing: Tokens.spacing.small
+    implicitWidth: 460
+    implicitHeight: layout.implicitHeight
 
     Connections {
         function onShortcutOpenChanged(): void {
@@ -70,222 +70,230 @@ ColumnLayout {
         onTriggered: root.copiedId = ""
     }
 
-    RowLayout {
-        Layout.fillWidth: true
+    ColumnLayout {
+        id: layout
 
-        MaterialIcon {
-            text: "content_paste"
-            color: Colours.palette.m3primary
-            fontStyle: Tokens.font.icon.medium
-            fill: 1
-        }
-
-        StyledText {
-            text: Tr.tr("Clipboard")
-            font: Tokens.font.title.small
-            Layout.fillWidth: true
-        }
-
-        StyledRect {
-            implicitWidth: countText.implicitWidth + Tokens.padding.medium * 2
-            implicitHeight: countText.implicitHeight + Tokens.padding.small * 2
-            radius: Tokens.rounding.full
-            color: Colours.palette.m3secondaryContainer
-
-            StyledText {
-                id: countText
-
-                anchors.centerIn: parent
-                text: String(Clipboard.items.length)
-                color: Colours.palette.m3onSecondaryContainer
-                font: Tokens.font.label.small
-            }
-        }
-
-        IconButton {
-            icon: "delete_sweep"
-            type: IconButton.Text
-            disabled: Clipboard.items.length === 0
-            onClicked: Clipboard.wipe()
-        }
-    }
-
-    StyledTextField {
-        id: searchField
-
-        Layout.fillWidth: true
-        leadingIcon: "search"
-        placeholderText: Tr.tr("Search clipboard...")
-        verticalPadding: Tokens.padding.small
-        horizontalPadding: Tokens.padding.medium
-        radius: Tokens.rounding.full
-        onTextChanged: root.query = text
-
-        Keys.onEscapePressed: event => {
-            root.popouts.hasCurrent = false;
-            root.popouts.shortcutOpen = false;
-            event.accepted = true;
-        }
-        Keys.onReturnPressed: event => {
-            if (root.filteredItems.length > 0)
-                root.copyItem(root.filteredItems[0]);
-            event.accepted = true;
-        }
-    }
-
-    RowLayout {
-        Layout.fillWidth: true
+        anchors.left: parent.left
+        anchors.right: parent.right
         spacing: Tokens.spacing.small
 
-        FilterChip {
-            label: Tr.tr("All")
-            mode: "all"
-        }
+        RowLayout {
+            Layout.fillWidth: true
 
-        FilterChip {
-            label: Tr.tr("Text")
-            mode: "text"
-        }
-
-        FilterChip {
-            label: Tr.tr("Images")
-            mode: "image"
-        }
-    }
-
-    ListView {
-        id: listView
-
-        Layout.fillWidth: true
-        Layout.preferredHeight: root.filteredItems.length === 0 ? 140 : Math.min(460, Math.max(120, contentHeight))
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        spacing: Tokens.spacing.extraSmall
-        model: root.filteredItems
-        ScrollBar.vertical: StyledScrollBar {
-            flickable: listView
-        }
-
-        delegate: StyledRect {
-            id: delegate
-
-            required property var modelData
-
-            width: listView.width
-            implicitHeight: delegateRow.implicitHeight + Tokens.padding.medium * 2
-            radius: Tokens.rounding.medium
-            color: Colours.tPalette.m3surfaceContainerHigh
-
-            StateLayer {
-                onClicked: root.copyItem(delegate.modelData)
+            MaterialIcon {
+                text: "content_paste"
+                color: Colours.palette.m3primary
+                fontStyle: Tokens.font.icon.medium
+                fill: 1
             }
 
-            RowLayout {
-                id: delegateRow
+            StyledText {
+                text: Tr.tr("Clipboard")
+                font: Tokens.font.title.small
+                Layout.fillWidth: true
+            }
 
-                anchors.fill: parent
-                anchors.margins: Tokens.padding.medium
-                spacing: Tokens.spacing.small
+            StyledRect {
+                implicitWidth: countText.implicitWidth + Tokens.padding.medium * 2
+                implicitHeight: countText.implicitHeight + Tokens.padding.small * 2
+                radius: Tokens.rounding.full
+                color: Colours.palette.m3secondaryContainer
 
-                Loader {
-                    id: imagePreview
+                StyledText {
+                    id: countText
 
-                    active: Boolean(delegate.modelData.isImage) && OrionConfig.clipboardShowImagePreviews && Boolean(delegate.modelData.thumb)
-                    visible: active
-                    Layout.preferredWidth: 112
-                    Layout.preferredHeight: 70
-                    sourceComponent: StyledClippingRect {
-                        implicitWidth: 112
-                        implicitHeight: 70
-                        radius: Tokens.rounding.small
+                    anchors.centerIn: parent
+                    text: String(Clipboard.items.length)
+                    color: Colours.palette.m3onSecondaryContainer
+                    font: Tokens.font.label.small
+                }
+            }
 
-                        Image {
-                            anchors.fill: parent
-                            source: "file://" + delegate.modelData.thumb
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            cache: false
+            IconButton {
+                icon: "delete_sweep"
+                type: IconButton.Text
+                disabled: Clipboard.items.length === 0
+                onClicked: Clipboard.wipe()
+            }
+        }
+
+        StyledTextField {
+            id: searchField
+
+            Layout.fillWidth: true
+            leadingIcon: "search"
+            placeholderText: Tr.tr("Search clipboard...")
+            verticalPadding: Tokens.padding.small
+            horizontalPadding: Tokens.padding.medium
+            radius: Tokens.rounding.full
+            onTextChanged: root.query = text
+
+            Keys.onEscapePressed: event => {
+                root.popouts.hasCurrent = false;
+                root.popouts.shortcutOpen = false;
+                event.accepted = true;
+            }
+            Keys.onReturnPressed: event => {
+                if (root.filteredItems.length > 0)
+                    root.copyItem(root.filteredItems[0]);
+                event.accepted = true;
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.small
+
+            FilterChip {
+                label: Tr.tr("All")
+                mode: "all"
+            }
+
+            FilterChip {
+                label: Tr.tr("Text")
+                mode: "text"
+            }
+
+            FilterChip {
+                label: Tr.tr("Images")
+                mode: "image"
+            }
+        }
+
+        ListView {
+            id: listView
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.filteredItems.length === 0 ? 110 : Math.min(300, Math.max(96, contentHeight))
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            spacing: Tokens.spacing.extraSmall
+            model: root.filteredItems
+            ScrollBar.vertical: StyledScrollBar {
+                flickable: listView
+            }
+
+            delegate: StyledRect {
+                id: delegate
+
+                required property var modelData
+
+                width: listView.width
+                implicitHeight: delegateRow.implicitHeight + Tokens.padding.medium * 2
+                radius: Tokens.rounding.medium
+                color: Colours.tPalette.m3surfaceContainerHigh
+
+                StateLayer {
+                    onClicked: root.copyItem(delegate.modelData)
+                }
+
+                RowLayout {
+                    id: delegateRow
+
+                    anchors.fill: parent
+                    anchors.margins: Tokens.padding.medium
+                    spacing: Tokens.spacing.small
+
+                    Loader {
+                        id: imagePreview
+
+                        active: Boolean(delegate.modelData.isImage) && OrionConfig.clipboardShowImagePreviews && Boolean(delegate.modelData.thumb)
+                        visible: active
+                        Layout.preferredWidth: 96
+                        Layout.preferredHeight: 60
+                        sourceComponent: StyledClippingRect {
+                            implicitWidth: 96
+                            implicitHeight: 60
+                            radius: Tokens.rounding.small
+
+                            Image {
+                                anchors.fill: parent
+                                source: "file://" + delegate.modelData.thumb
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                cache: false
+                            }
                         }
                     }
-                }
 
-                StyledRect {
-                    visible: Boolean(delegate.modelData.isImage) && !imagePreview.active
-                    implicitWidth: 112
-                    implicitHeight: 70
-                    radius: Tokens.rounding.small
-                    color: Colours.palette.m3secondaryContainer
+                    StyledRect {
+                        visible: Boolean(delegate.modelData.isImage) && !imagePreview.active
+                        implicitWidth: 96
+                        implicitHeight: 60
+                        radius: Tokens.rounding.small
+                        color: Colours.palette.m3secondaryContainer
+
+                        MaterialIcon {
+                            anchors.centerIn: parent
+                            text: "image"
+                            color: Colours.palette.m3onSecondaryContainer
+                            fontStyle: Tokens.font.icon.medium
+                        }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 0
+
+                        StyledText {
+                            visible: Boolean(delegate.modelData.isImage)
+                            text: Tr.tr("Image")
+                            Layout.fillWidth: true
+                        }
+
+                        StyledText {
+                            visible: Boolean(delegate.modelData.isImage)
+                            text: String(delegate.modelData.meta ?? "")
+                            color: Colours.palette.m3onSurfaceVariant
+                            font: Tokens.font.label.small
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+
+                        StyledText {
+                            visible: !delegate.modelData.isImage
+                            text: String(delegate.modelData.preview ?? "")
+                            wrapMode: Text.WrapAnywhere
+                            font: Tokens.font.body.small
+                            elide: Text.ElideRight
+                            maximumLineCount: 2
+                            Layout.fillWidth: true
+                        }
+                    }
 
                     MaterialIcon {
-                        anchors.centerIn: parent
-                        text: "image"
-                        color: Colours.palette.m3onSecondaryContainer
+                        visible: root.copiedId === delegate.modelData.id
+                        text: "check"
+                        color: Colours.palette.m3primary
                         fontStyle: Tokens.font.icon.medium
                     }
-                }
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: 0
-
-                    StyledText {
-                        visible: Boolean(delegate.modelData.isImage)
-                        text: Tr.tr("Image")
-                        Layout.fillWidth: true
-                    }
-
-                    StyledText {
-                        visible: Boolean(delegate.modelData.isImage)
-                        text: String(delegate.modelData.meta ?? "")
-                        color: Colours.palette.m3onSurfaceVariant
-                        font: Tokens.font.label.small
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-
-                    StyledText {
-                        visible: !delegate.modelData.isImage
-                        text: String(delegate.modelData.preview ?? "")
-                        wrapMode: Text.WrapAnywhere
-                        font: Tokens.font.body.small
-                        elide: Text.ElideRight
-                        maximumLineCount: 3
-                        Layout.fillWidth: true
+                    IconButton {
+                        icon: "close"
+                        type: IconButton.Text
+                        onClicked: Clipboard.deleteItem(delegate.modelData.id)
                     }
                 }
+            }
+
+            ColumnLayout {
+                visible: root.filteredItems.length === 0
+                anchors.centerIn: parent
+                spacing: Tokens.spacing.small
 
                 MaterialIcon {
-                    visible: root.copiedId === delegate.modelData.id
-                    text: "check"
-                    color: Colours.palette.m3primary
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "content_paste_off"
+                    color: Colours.palette.m3onSurfaceVariant
                     fontStyle: Tokens.font.icon.medium
                 }
 
-                IconButton {
-                    icon: "close"
-                    type: IconButton.Text
-                    onClicked: Clipboard.deleteItem(delegate.modelData.id)
+                StyledText {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: !OrionConfig.clipboardEnabled ? Tr.tr("Clipboard history is paused") : Clipboard.items.length > 0 ? Tr.tr("No matching items") : Tr.tr("Clipboard history is empty")
+                    color: Colours.palette.m3onSurfaceVariant
                 }
-            }
-        }
-
-        ColumnLayout {
-            visible: root.filteredItems.length === 0
-            anchors.centerIn: parent
-            spacing: Tokens.spacing.small
-
-            MaterialIcon {
-                Layout.alignment: Qt.AlignHCenter
-                text: "content_paste_off"
-                color: Colours.palette.m3onSurfaceVariant
-                fontStyle: Tokens.font.icon.medium
-            }
-
-            StyledText {
-                Layout.alignment: Qt.AlignHCenter
-                text: !OrionConfig.clipboardEnabled ? Tr.tr("Clipboard history is paused") : Clipboard.items.length > 0 ? Tr.tr("No matching items") : Tr.tr("Clipboard history is empty")
-                color: Colours.palette.m3onSurfaceVariant
             }
         }
     }

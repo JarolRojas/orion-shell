@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-016] 2026-12-09 — Full System Health Audit & Cold-Boot `Hypr.usingLua` Sync Fix (`orion`)
+- **Requested task:** Perform a full health audit across the shell, Hyprland config, IPC, scripts, and configs, and fix any issues found.
+- **Solution summary:**
+  - Verified all 31 QML files (`./tools/check-gates.sh`), Python helper (`py_compile` + live `--wallpaper` / `--restore`), Hyprland Lua configs (`luac -p` + `hyprctl configerrors`), keybinds, JSON configs, symlink, and all `orion` + `wallpaper` IPC endpoints.
+  - Caught and fixed a cold-boot timing bug where saved Hyprland gaps (`3 / 6`), blur rules, and borders did not apply until a manual reload because `onCompleted`/`onLoaded` fired while `Hypr.usingLua` was still `false`: added `onUsingLuaChanged` handlers in `services/OrionConfig.qml` and `services/Colours.qml` (`efe751b0`).
+- **Files touched:** `services/OrionConfig.qml`, `services/Colours.qml`, `docs/plans/020-sync-hypr-rules-on-using-lua-ready.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-016` | Plan: `020` | Commits: `efe751b0`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors), live `hyprctl getoption` verified `gaps_in = 3`, `gaps_out = 6`, `active_border = ccadc9ea`, `inactive_border = 55434850` immediately on startup.
+- **Next step:** Ready to push `12` local commits to `origin/orion` whenever the user approves.
+
 ## [T-015] 2026-12-09 — Fix Stale Hyprland Borders & Restore Race on Wallpaper Preview Cancel (`orion`)
 - **Requested task:** Fix Hyprland window borders staying stuck on the previewed wallpaper's color when cancelling `>wallpaper` with `Escape` (and verify no other properties stay stuck).
 - **Solution summary:**

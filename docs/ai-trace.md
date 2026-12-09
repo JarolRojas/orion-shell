@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-016] 2026-12-09 — Full System Health Audit & Cold-Boot `Hypr.usingLua` Sync Fix (`orion`) {#t-016}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-016]`) | **Plan:** `docs/plans/020-sync-hypr-rules-on-using-lua-ready.md`
+- **Commits (immutable):** `efe751b0` — `fix(hypr): re-apply saved gaps, blur, and borders when Hypr.usingLua initializes`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 15s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - `Hyprland.usingLua` initializes asynchronously after Quickshell queries Hyprland IPC; listening to `Hypr.onUsingLuaChanged` mirrors `services/Hypr.qml` itself (`onUsingLuaChanged: reloadDynamicConfs()`) and guarantees `applyHyprGaps()`, `reloadHyprRules()`, and `syncHyprBorders()` emit proper Lua `eval hl.*` calls on every cold boot.
+
 ## [T-015] 2026-12-09 — Fix Stale Hyprland Borders & Restore Race on Wallpaper Preview Cancel (`orion`) {#t-015}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-015]`) | **Plan:** `docs/plans/019-fix-preview-cancel-borders-and-restore-race.md`
 - **Commits (immutable):** `9c444888` — `fix(launcher): restore borders and system theme cleanly on wallpaper preview cancel`

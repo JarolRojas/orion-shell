@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-020] 2026-12-09 — Replace Built-In Mascot GIFs With User-Downloaded Collection (`orion`)
+- **Requested task:** Remove the 4 previously added mascot GIFs, keep only Caelestia's original `Bongo Cat` and `Kuru Kuru`, and bundle the user's 4 GIFs from `~/Descargas` (`duck.gif`, `cat_1.gif`, `cat_2.gif`, `lisa.gif`).
+- **Solution summary:**
+  - Replaced `assets/mascots/*.gif` with `duck.gif`, `cat_1.gif`, `cat_2.gif`, and `lisa.gif` (`96b0e2ef`) and updated `OrionConfig.builtinMediaGifs` in `services/OrionConfig.qml` (`51c3fd25`).
+- **Files touched:** `assets/mascots/*`, `services/OrionConfig.qml`, `docs/plans/027-use-user-downloaded-mascot-gifs.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-020` | Plan: `027` | Commits: `96b0e2ef`, `51c3fd25`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User selects their favorite GIF in `Super + I` -> `Panels` -> `Dashboard` or clicks the mascot directly.
+
 ## [T-019] 2026-12-09 — Configurable Dashboard Mascot GIFs & Media Lyrics/Mascot Toggle (`orion`)
 - **Requested task:** Make the Dashboard mascot GIF configurable with iconic music-dancing presets (e.g., Shuba Duck) plus custom user GIF uploads, and add a toggle in the Media tab to hide lyrics and display the beat-synced mascot GIF in their place.
 - **Solution summary:**

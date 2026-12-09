@@ -15,13 +15,6 @@ Searcher {
     readonly property list<string> smartArg: GlobalConfig.services.smartScheme ? [] : ["--no-smart"]
     readonly property string fallback: Quickshell.shellPath("assets/wallpaper.webp")
 
-    // Animated wallpapers. The caelestia CLI only accepts images, so videos are applied by
-    // extracting a first frame for the colour scheme and writing path.txt directly.
-    readonly property var videoExtensions: ["mp4", "webm", "mkv", "mov"]
-    readonly property string currentFrame: `${Paths.state}/wallpaper/video-frame.jpg`
-    readonly property string currentImage: isVideo(current) ? currentFrame : current
-    readonly property var videos: (videoFiles.entries ?? []).filter(w => isVideo(w.path))
-
     property bool showPreview: false
     readonly property string current: showPreview ? previewPath : actualCurrent
     property string previewPath
@@ -44,37 +37,15 @@ Searcher {
         Quickshell.execDetached(["caelestia", "wallpaper", "-r", ...smartArg]);
     }
 
-    function isVideo(path: string): bool {
-        if (!path)
-            return false;
-        return videoExtensions.includes(path.slice(path.lastIndexOf(".") + 1).toLowerCase());
-    }
-
     function setWallpaper(path: string): void {
         actualCurrent = path;
         previewSystemThemeDirty = false;
         restoreAfterExit = false;
-        if (isVideo(path)) {
-            // $1 video, $2 frame, $3 path.txt, $4.. smart args
-            Quickshell.execDetached(["sh", "-c", 'mkdir -p -- "$(dirname -- "$2")" && ffmpeg -y -loglevel error -i "$1" -frames:v 1 "$2"; caelestia wallpaper -f "$2" "${@:4}"; printf %s "$1" > "$3"', "sh", path, currentFrame, currentNamePath, ...smartArg]);
-            return;
-        }
         Quickshell.execDetached(["caelestia", "wallpaper", "-f", path, ...smartArg]);
     }
 
-    // Copies an external image into the wallpapers library, then applies the copy
-    function importWallpaper(path: string): void {
-        if (!path || importProc.running)
-            return;
-
-        importProc.command = ["sh", "-c", 'mkdir -p -- "$1" && f="$1/$(basename -- "$2")" && '
-            + '{ [ -e "$f" ] && f="$1/$(date +%s)-$(basename -- "$2")"; true; } && cp -- "$2" "$f" && printf %s "$f"', "sh", Paths.wallsdir, path];
-        importProc.running = true;
-    }
-
     function preview(path: string): void {
-        // Videos have no colour preview path: the CLI only analyses images
-        if (!path || isVideo(path))
+        if (!path)
             return;
 
         restoreAfterExit = false;
@@ -162,14 +133,6 @@ Searcher {
         filter: FileSystemModel.Images
     }
 
-    FileSystemModel {
-        id: videoFiles
-
-        recursive: true
-        path: Paths.wallsdir
-        filter: FileSystemModel.Files
-    }
-
     Timer {
         id: previewDebounce
 
@@ -185,18 +148,6 @@ Searcher {
 
             root.previewColourPath = root.previewPath;
             getPreviewColoursProc.running = true;
-        }
-    }
-
-    Process {
-        id: importProc
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const dest = text.trim();
-                if (dest)
-                    root.setWallpaper(dest);
-            }
         }
     }
 

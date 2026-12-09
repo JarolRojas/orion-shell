@@ -188,7 +188,7 @@ WlSessionLockSurface {
         id: wallpaperBackground
 
         CachingImage {
-            path: Wallpapers.currentImage
+            path: Wallpapers.current
         }
     }
 

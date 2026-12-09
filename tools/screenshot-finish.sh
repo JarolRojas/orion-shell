@@ -37,7 +37,7 @@ fi
 
 action="$(notify-send -a "Orion Screenshot" -i "$dest" \
     -A "edit=Edit" -A "open=Open" -A "folder=Folder" \
-    "Screenshot saved" "$(basename "$dest") · Copied to clipboard" || true)"
+    "Screenshot saved" "Saved & copied to clipboard" || true)"
 
 case "$action" in
     edit) swappy -f "$dest" >/dev/null 2>&1 & ;;

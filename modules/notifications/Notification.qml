@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Services.Notifications
 import Caelestia.Components
 import Caelestia.Config
+import Caelestia.I18n
 import qs.components
 import qs.components.controls
 import qs.components.effects
@@ -23,6 +24,23 @@ StyledRect {
     readonly property int nonAnimHeight: summary.implicitHeight + (root.expanded ? Tokens.spacing.extraSmall * 2 + appName.height + body.height + actions.height + actions.anchors.topMargin : bodyPreview.height) + inner.anchors.margins * 2
     property bool expanded: Config.notifs.openExpanded
 
+    function actionIconName(identifier: string): string {
+        switch (identifier) {
+        case "edit":
+            return "edit";
+        case "open":
+            return "open_in_new";
+        case "folder":
+            return "folder_open";
+        case "copy":
+            return "content_copy";
+        case "delete":
+            return "delete";
+        default:
+            return "";
+        }
+    }
+
     color: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.large
 
@@ -38,6 +56,39 @@ StyledRect {
     Behavior on x {
         Anim {
             easing: Tokens.anim.emphasizedDecel
+        }
+    }
+
+    component ActionTooltip: StyledRect {
+        property string text
+        property bool shown: false
+
+        visible: opacity > 0
+        opacity: shown && text.length > 0 ? 1 : 0
+        z: 50
+
+        anchors.bottom: parent.top
+        anchors.bottomMargin: 6
+        anchors.horizontalCenter: parent.horizontalCenter
+
+        implicitWidth: tipText.implicitWidth + Tokens.padding.small * 2
+        implicitHeight: tipText.implicitHeight + Tokens.padding.extraSmall * 2
+        radius: Tokens.rounding.full
+        color: Colours.palette.m3inverseSurface
+
+        StyledText {
+            id: tipText
+
+            anchors.centerIn: parent
+            text: parent.text
+            color: Colours.palette.m3inverseOnSurface
+            font: Tokens.font.label.small
+        }
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
         }
     }
 
@@ -451,6 +502,8 @@ StyledRect {
             ButtonRow {
                 id: actions
 
+                z: 10
+
                 anchors.left: body.left
                 anchors.right: body.right
                 anchors.top: body.bottom
@@ -474,29 +527,67 @@ StyledRect {
                     icon: "close"
                     padding: Tokens.padding.extraSmall
                     onClicked: root.modelData.close()
+
+                    ActionTooltip {
+                        text: Tr.tr("Dismiss")
+                        shown: parent.hovered
+                    }
                 }
 
                 Repeater {
                     model: root.modelData.actions
 
-                    TextButton {
+                    ButtonBase {
+                        id: actionBtn
+
                         required property var modelData
+                        readonly property string iconName: root.actionIconName(modelData.identifier)
+                        readonly property bool isIconAction: iconName.length > 0
 
                         isRound: true
                         shapeMorph: true
                         fillWidth: true
+                        padding: Tokens.padding.extraSmall
                         inactiveColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3secondary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
                         inactiveOnColour: root.modelData.urgency === NotificationUrgency.Critical ? Colours.palette.m3onSecondary : Colours.palette.m3onSurfaceVariant
-                        text: modelData.text
+                        implicitWidth: isIconAction ? implicitHeight : actionLabel.implicitWidth + Tokens.padding.medium * 2
+                        implicitHeight: {
+                            const h = (isIconAction ? actionIcon.implicitHeight : actionLabel.implicitHeight) + padding * 2;
+                            return h % 2 !== 0 ? h + 1 : h;
+                        }
                         onClicked: modelData.invoke()
 
-                        label.horizontalAlignment: Text.AlignHCenter
-                        label.anchors.left: left
-                        label.anchors.right: right
-                        label.anchors.verticalCenter: verticalCenter
-                        label.anchors.centerIn: undefined
-                        label.anchors.margins: Tokens.padding.medium
-                        label.elide: Text.ElideRight
+                        MaterialIcon {
+                            id: actionIcon
+
+                            visible: actionBtn.isIconAction
+                            anchors.centerIn: parent
+                            anchors.verticalCenterOffset: 1
+                            text: actionBtn.iconName
+                            color: actionBtn.onColour
+                            fontStyle: Tokens.font.icon.medium
+                            fill: 1
+                        }
+
+                        StyledText {
+                            id: actionLabel
+
+                            visible: !actionBtn.isIconAction
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.margins: Tokens.padding.medium
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            text: actionBtn.modelData.text
+                            color: actionBtn.onColour
+                            font: actionBtn.font
+                        }
+
+                        ActionTooltip {
+                            text: actionBtn.modelData.text
+                            shown: actionBtn.hovered && (actionBtn.isIconAction || actionLabel.truncated)
+                        }
                     }
                 }
 
@@ -518,6 +609,11 @@ StyledRect {
                         id: copyTimer
 
                         interval: 3000
+                    }
+
+                    ActionTooltip {
+                        text: Tr.tr("Copy")
+                        shown: parent.hovered
                     }
                 }
             }

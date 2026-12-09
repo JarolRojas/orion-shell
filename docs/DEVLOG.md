@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-029] 2026-12-09 — Fix Super+Shift+V Popout Outside Taskbar & Widen Clipboard Popout (`orion`)
+- **Requested task:** Fix `Super + Shift + V` only opening the Clipboard popout when the cursor was hovering over the taskbar, and widen the Clipboard popout further.
+- **Solution summary:**
+  - Guarded `Interactions.qml` `onPositionChanged` (line 261) with `!(popouts.currentName === "clipboard" && popouts.shortcutOpen)` so shortcut-opened Clipboard stays visible when the cursor is anywhere outside the bar/popout, while still closing on `Escape`, outside click (`HyprlandFocusGrab`), item copy, or `Super + Shift + V` (`4c56f050`).
+  - Widened `modules/bar/popouts/ClipboardPopout.qml` from `420px` to `540px` and image thumbnails from `84x56` to `112x70` (`4c56f050`).
+- **Files touched:** `modules/drawers/Interactions.qml`, `modules/bar/popouts/ClipboardPopout.qml`, `docs/plans/045-fix-clipboard-shortcut-and-widen-popout.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-029` | Plan: `045` | Commits: `4c56f050`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User validates `Super + Shift + V` from anywhere on screen and the wider `540px` Clipboard popout.
+
 ## [T-028] 2026-12-09 — Enlarge Clipboard Popout Dimensions & Image Previews (`orion`)
 - **Requested task:** Make the Clipboard popout slightly larger so items and previews are easier to read.
 - **Solution summary:**

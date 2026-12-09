@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-029] 2026-12-09 — Fix Super+Shift+V Popout Outside Taskbar & Widen Clipboard Popout (`orion`) {#t-029}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-029]`) | **Plan:** `docs/plans/045-fix-clipboard-shortcut-and-widen-popout.md`
+- **Commits (immutable):** `4c56f050` — `fix(clipboard): keep shortcut popout open outside taskbar and widen layout`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 21s, 0 Kimi / 0 Claude tokens)`.
+- **Technical reasoning & mental model:**
+  - `Interactions.qml` had two popout-closing paths: `onContainsMouseChanged` (already guarded in Plan 040) and `onPositionChanged` line 261 (which fired as soon as `HyprlandFocusGrab` delivered cursor position outside `inBarArea`/`popoutsWrapper`, immediately closing the popout unless the cursor was over the bar). Guarding line 261 with `!(popouts.currentName === "clipboard" && popouts.shortcutOpen)` resolves it cleanly.
+
 ## [T-028] 2026-12-09 — Enlarge Clipboard Popout Dimensions & Image Previews (`orion`) {#t-028}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-028]`) | **Plan:** `docs/plans/044-enlarge-clipboard-popout.md`
 - **Commits (immutable):** `347e9f41` — `style(clipboard): enlarge popout dimensions and thumbnail previews`

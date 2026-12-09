@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-017] 2026-12-09 — Interactive Taskbar Clock Calendar Popout (`orion`)
+- **Requested task:** Show an interactive calendar popout when hovering over the clock/date on the taskbar, matching the exact design and morphing animation of the other taskbar popouts and the dashboard calendar.
+- **Solution summary:**
+  - Created `modules/bar/popouts/ClockCalendar.qml` replicating the dashboard Material 3 `MonthGrid` calendar (localized date subtitle, animated month switching via arrows/wheel, `MaterialShape.Sunny` + `Colouriser` today indicator, middle-click/title reset to today) without `ScreenState` coupling (`e114012b`, font builder fix `cf2e76a4`).
+  - Registered `Popout { name: "clock" }` in `modules/bar/popouts/Content.qml` and added `id === "clock"` hover detection in `modules/bar/Bar.qml::checkPopout` (`e114012b`).
+- **Files touched:** `modules/bar/popouts/ClockCalendar.qml`, `modules/bar/popouts/Content.qml`, `modules/bar/Bar.qml`, `docs/plans/021-taskbar-clock-calendar-popout.md`, `docs/plans/022-fix-clock-calendar-font-builder.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-017` | Plans: `021`, `022` | Commits: `e114012b`, `cf2e76a4`
+- **Verification:** `./tools/check-gates.sh` (pass, 32 QML files), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** Fix Dashboard Lyrics stuck-on-loading after play/pause and add real app icons to the media player selector (`[T-018]`).
+
 ## [T-016] 2026-12-09 — Full System Health Audit & Cold-Boot `Hypr.usingLua` Sync Fix (`orion`)
 - **Requested task:** Perform a full health audit across the shell, Hyprland config, IPC, scripts, and configs, and fix any issues found.
 - **Solution summary:**

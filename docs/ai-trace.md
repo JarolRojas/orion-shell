@@ -2,6 +2,17 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-017] 2026-12-09 — Interactive Taskbar Clock Calendar Popout (`orion`) {#t-017}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-017]`) | **Plans:** `docs/plans/021-taskbar-clock-calendar-popout.md`, `docs/plans/022-fix-clock-calendar-font-builder.md`
+- **Commits (immutable):**
+  - `e114012b` — `feat(bar): add interactive calendar popout on clock hover`
+  - `cf2e76a4` — `fix(bar): use font builder capitalization in ClockCalendar`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 021: `Kimi (kimi-k3.1-pro, --coder auto, attempt 1/5, 91s)`.
+  - Plan 022: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 24s)` — replaced duplicate `font:` + `font.capitalization:` with `Tokens.font.label.builders.medium.capitalisation(Font.Capitalize).build()`.
+- **Technical reasoning & mental model:**
+  - Wiring `"clock"` into `Bar.qml::checkPopout` and `popouts/Content.qml` automatically inherits Left/Right mirroring, morphing transitions, and hover persistence from `Wrapper.qml` + `Interactions.qml`.
+
 ## [T-016] 2026-12-09 — Full System Health Audit & Cold-Boot `Hypr.usingLua` Sync Fix (`orion`) {#t-016}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-016]`) | **Plan:** `docs/plans/020-sync-hypr-rules-on-using-lua-ready.md`
 - **Commits (immutable):** `efe751b0` — `fix(hypr): re-apply saved gaps, blur, and borders when Hypr.usingLua initializes`

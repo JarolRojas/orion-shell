@@ -10,6 +10,10 @@ import qs.services
 import qs.utils
 
 Item {
+    id: root
+
+    required property ScreenState screenState
+
     ColumnLayout {
         id: layout
 
@@ -113,7 +117,16 @@ Item {
             label.Layout.maximumWidth: minLeftWidth - iconLabel.implicitWidth - textRow.spacing - textRow.anchors.horizontalCenterOffset / 2 - horizontalPadding * 2
             label.elide: Text.ElideRight
 
-            stateLayer.disabled: true
+            stateLayer.disabled: !Players.active
+            stateLayer.onClicked: {
+                const p = Players.active;
+                if (!p)
+                    return;
+                const focused = Hypr.focusPlayer(p.desktopEntry ?? "", p.identity ?? "", Players.getIdentity(p));
+                if (!focused && p.canRaise)
+                    p.raise();
+                root.screenState.dashboard = false;
+            }
             menuOnTop: true
 
             Variants {

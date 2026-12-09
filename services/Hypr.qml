@@ -48,6 +48,42 @@ Singleton {
         dispatch(usingLua ? `hl.dsp.focus({ workspace = "${ws}" })` : `workspace ${ws}`);
     }
 
+    function focusWindow(address: string, bringToTop: bool): void {
+        if (!address)
+            return;
+
+        dispatch(usingLua ? `hl.dsp.focus({ window = "address:${address}" })` : `focuswindow address:${address}`);
+
+        if (bringToTop)
+            dispatch(usingLua ? "hl.dsp.window.bring_to_top()" : "bringactivetotop");
+    }
+
+    function focusPlayer(desktopEntry: string, identity: string, displayName: string): bool {
+        const keys = [...new Set([desktopEntry, identity, displayName].map(v => (v ?? "").toLowerCase().replace(/\.desktop$/, "")).filter(v => v))];
+
+        if (!keys.length)
+            return false;
+
+        const windows = toplevels.values.filter(t => t.lastIpcObject?.address);
+        const exact = windows.find(t => {
+            const cls = (t.lastIpcObject.class ?? "").toLowerCase();
+            const initCls = (t.lastIpcObject.initialClass ?? "").toLowerCase();
+            return keys.some(k => cls === k || initCls === k);
+        });
+
+        const match = exact ?? windows.find(t => {
+            const cls = (t.lastIpcObject.class ?? "").toLowerCase();
+            const initCls = (t.lastIpcObject.initialClass ?? "").toLowerCase();
+            return keys.some(k => (cls && (cls.includes(k) || k.includes(cls))) || (initCls && (initCls.includes(k) || k.includes(initCls))));
+        });
+
+        if (!match)
+            return false;
+
+        focusWindow(match.lastIpcObject.address, Boolean(match.lastIpcObject.floating));
+        return true;
+    }
+
     function toggleSpecial(name: string): void {
         dispatch(usingLua ? `hl.dsp.workspace.toggle_special("${name}")` : `togglespecialworkspace ${name}`);
     }

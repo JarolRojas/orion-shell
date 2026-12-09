@@ -38,7 +38,7 @@ Item {
 
         Popout {
             name: "clipboard"
-            sourceComponent: Clipboard {
+            sourceComponent: ClipboardPopout {
                 popouts: root.popouts
             }
         }

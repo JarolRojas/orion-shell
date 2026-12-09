@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-026] 2026-12-09 — Reset Picker Selection on Region Switch & Icon Notification Actions With Tooltips (`orion`) {#t-026}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-026]`) | **Plans:** `docs/plans/036-reset-selection-on-mode-switch.md`, `docs/plans/037-notification-icon-actions-and-tooltips.md`
+- **Commits (immutable):**
+  - `a76764f6` — `fix(picker): reset selection when switching to region mode`
+  - `14111809` — `feat(notifications): render icon actions with hover tooltips`
+- **Execution:**
+  - Plan 036: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 21s)`
+  - Plan 037: `Kimi (kimi-k3.1-pro, fallback attempt 1/3 after 4 DeepSeek max_turns=12 timeouts, 0 Claude tokens)`
+- **Attempt log (Plan 037):**
+  - DeepSeek attempts 1–4: Applied edits accurately to `Notification.qml` and `screenshot-finish.sh` but hit `max_turns=12` before running the commit step.
+  - Kimi fallback attempt 1/3: Verified diff against Plan 037, passed `./tools/check-gates.sh`, committed `14111809`.
+- **Technical reasoning & mental model:**
+  - Because `ButtonRow` (`plugin/src/Caelestia/Components/buttonrow.cpp`) lays out direct `ButtonBase` children and `Notification.qml` has no `clip: true` on `inner` or `actions`, rendering an inline Material 3 `ActionTooltip` (`m3inverseSurface` pill anchored above each button at `z: 50`, with `actions` at `z: 10`) avoids Wayland `PanelWindow` mask/overlay issues with QtQuick.Controls `ToolTip` while matching Orion's visual language.
+
 ## [T-025] 2026-12-09 — Fix Screenshot Unfreeze Blur, Clean Re-Freeze & High-Contrast Toolbar Selection (`orion`) {#t-025}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-025]`) | **Plan:** `docs/plans/035-picker-refreeze-and-toolbar-contrast.md`
 - **Commits (immutable):** `b391c3c0` — `fix(picker): prevent overlay capture on refreeze and boost toolbar contrast`

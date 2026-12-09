@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-026] 2026-12-09 — Reset Picker Selection on Region Switch & Icon Notification Actions With Tooltips (`orion`)
+- **Requested task:** Reset any existing selection when switching back to `Region` mode from `Fullscreen` (or `Window`), and replace truncated notification action text with crisp icons plus hover tooltips.
+- **Solution summary:**
+  - Updated `applyMode()` in `modules/areapicker/Picker.qml` to unconditionally clear `onClient`, `hasSelection`, `rsx`, `rsy`, `sw`, `sh` when entering `region` mode and call `updateCursor(mouseX, mouseY)` (`a76764f6`).
+  - Upgraded `modules/notifications/Notification.qml` to map recognized action identifiers (`edit`, `open`, `folder`, `copy`, `delete`) to Material symbols inside `ButtonBase` and display a floating Material 3 `ActionTooltip` pill (`m3inverseSurface` / `m3inverseOnSurface`) on hover for icon actions, `Dismiss`, `Copy`, and any truncated text action; shortened `tools/screenshot-finish.sh` body copy to `Saved & copied to clipboard` (`14111809`).
+- **Files touched:** `modules/areapicker/Picker.qml`, `modules/notifications/Notification.qml`, `tools/screenshot-finish.sh`, `docs/plans/036-reset-selection-on-mode-switch.md`, `docs/plans/037-notification-icon-actions-and-tooltips.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-026` | Plans: `036`, `037` | Commits: `a76764f6`, `14111809`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`), live `notify-send -A edit -A open -A folder` smoke test (0 log warnings/errors).
+- **Next step:** User validates mode-switch reset and icon notification actions + hover tooltips on Arch + Hyprland; ready to build Clipboard History (`cliphist` + `wl-paste`) next.
+
 ## [T-025] 2026-12-09 — Fix Screenshot Unfreeze Blur, Clean Re-Freeze & High-Contrast Toolbar Selection (`orion`)
 - **Requested task:** Fix full-screen blur when toggling Freeze off during `Super + Shift + S` screenshot capture and make the selected toolbar option visibly stand out.
 - **Solution summary:**

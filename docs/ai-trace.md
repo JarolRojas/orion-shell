@@ -2,6 +2,11 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-028] 2026-12-09 — Enlarge Clipboard Popout Dimensions & Image Previews (`orion`) {#t-028}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-028]`) | **Plan:** `docs/plans/044-enlarge-clipboard-popout.md`
+- **Commits (immutable):** `347e9f41` — `style(clipboard): enlarge popout dimensions and thumbnail previews`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 26s, 0 Kimi / 0 Claude tokens)`.
+
 ## [T-027] 2026-12-09 — Full Clipboard History Suite (Text + Images, Taskbar Icon, Popout, Super+Shift+V & Nexus Settings) (`orion`) {#t-027}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-027]`) | **Plans:** `docs/plans/038-clipboard-helper-and-config.md`, `docs/plans/039-clipboard-service-and-watchers.md`, `docs/plans/040-clipboard-popout-bar-and-shortcut.md`, `docs/plans/041-clipboard-popout-fix-and-nexus-settings.md`, `docs/plans/042-rename-clipboard-popout.md`, `docs/plans/043-fix-clipboard-scrollbar-flickable.md`
 - **Commits (immutable):**

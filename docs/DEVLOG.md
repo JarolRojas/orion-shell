@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-028] 2026-12-09 — Enlarge Clipboard Popout Dimensions & Image Previews (`orion`)
+- **Requested task:** Make the Clipboard popout slightly larger so items and previews are easier to read.
+- **Solution summary:**
+  - Updated `modules/bar/popouts/ClipboardPopout.qml` (`347e9f41`): width `340 -> 420`, list height range `64..340 -> 120..460` (empty `110 -> 140`), image thumbnails `64x42 -> 84x56`, and text preview `maximumLineCount: 2 -> 3`.
+- **Files touched:** `modules/bar/popouts/ClipboardPopout.qml`, `docs/plans/044-enlarge-clipboard-popout.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-028` | Plan: `044` | Commits: `347e9f41`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** User validates the larger popout dimensions on Arch + Hyprland.
+
 ## [T-027] 2026-12-09 — Full Clipboard History Suite (Text + Images, Taskbar Icon, Popout, Super+Shift+V & Nexus Settings) (`orion`)
 - **Requested task:** Build a full Clipboard History system supporting both text and images, accessible via a conflict-free shortcut (avoiding `Super + V`), a dedicated taskbar icon with popout UI, and configurable parameters in Nexus settings (history limit, image saving/previews, taskbar visibility, clear/reset).
 - **Solution summary:**

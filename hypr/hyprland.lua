@@ -87,7 +87,7 @@ hl.layer_rule({
 })
 
 local function pick_terminal()
-    for _, term in ipairs({ "ghostty", "kitty", "foot", "alacritty", "wezterm", "konsole", "gnome-terminal", "xterm" }) do
+    for _, term in ipairs({ "foot", "ghostty", "kitty", "alacritty", "wezterm", "konsole", "gnome-terminal", "xterm" }) do
         local ok = os.execute("command -v " .. term .. " >/dev/null 2>&1")
         if ok == true or ok == 0 then
             return term

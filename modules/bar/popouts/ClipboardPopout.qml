@@ -51,7 +51,7 @@ ColumnLayout {
             Qt.callLater(() => searchField.forceActiveFocus());
     }
 
-    implicitWidth: 420
+    implicitWidth: 540
     spacing: Tokens.spacing.small
 
     Connections {
@@ -192,11 +192,11 @@ ColumnLayout {
 
                     active: Boolean(delegate.modelData.isImage) && OrionConfig.clipboardShowImagePreviews && Boolean(delegate.modelData.thumb)
                     visible: active
-                    Layout.preferredWidth: 84
-                    Layout.preferredHeight: 56
+                    Layout.preferredWidth: 112
+                    Layout.preferredHeight: 70
                     sourceComponent: StyledClippingRect {
-                        implicitWidth: 84
-                        implicitHeight: 56
+                        implicitWidth: 112
+                        implicitHeight: 70
                         radius: Tokens.rounding.small
 
                         Image {
@@ -211,8 +211,8 @@ ColumnLayout {
 
                 StyledRect {
                     visible: Boolean(delegate.modelData.isImage) && !imagePreview.active
-                    implicitWidth: 84
-                    implicitHeight: 56
+                    implicitWidth: 112
+                    implicitHeight: 70
                     radius: Tokens.rounding.small
                     color: Colours.palette.m3secondaryContainer
 

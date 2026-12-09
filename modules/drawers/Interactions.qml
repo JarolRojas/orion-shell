@@ -258,7 +258,7 @@ CustomMouseArea {
         // Show popouts on hover
         if (inBarArea(x, bar.implicitWidth)) {
             bar.checkPopout(y);
-        } else if ((!popouts.currentName.startsWith("traymenu") || ((popouts.current as StackView)?.depth ?? 0) <= 1) && !inBarSidePanel(panels.popoutsWrapper, x, y)) {
+        } else if (!(popouts.currentName === "clipboard" && popouts.shortcutOpen) && (!popouts.currentName.startsWith("traymenu") || ((popouts.current as StackView)?.depth ?? 0) <= 1) && !inBarSidePanel(panels.popoutsWrapper, x, y)) {
             popouts.hasCurrent = false;
             bar.closeTray();
         }

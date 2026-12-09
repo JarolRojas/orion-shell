@@ -108,6 +108,11 @@ Item {
         }
 
         Popout {
+            name: "clock"
+            sourceComponent: ClockCalendar {}
+        }
+
+        Popout {
             name: "audio"
             sourceComponent: AudioPopout {
                 popouts: root.popouts

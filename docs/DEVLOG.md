@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-032] 2026-12-09 — Self-Contained Repo: Bundled Hyprland Config, Wallpapers & Arch install.sh (`orion`)
+- **Requested task:** Make `JarolRojas/orion-shell` a single self-owned repository that can be cloned and installed on any new Arch laptop, without separate config files.
+- **Solution summary:**
+  - Moved `hyprland.lua` and `orion_snap.lua` into `hypr/` and symlinked `~/.config/hypr/*.lua` to them so every Hyprland change is versioned; bundled the 7 default wallpapers in `assets/wallpapers/` (`3b580004`).
+  - Added `install.sh` (`--update`, `--uninstall`, `--skip-deps`, `--skip-build`, `--rebuild`): installs official and AUR dependencies, builds plugin/extras from this repo when needed, backs up and symlinks `~/.config/quickshell/caelestia` and Hyprland configs, copies wallpapers, and live-reloads (`8aa3732e`, `26e1d72d`).
+- **Files touched:** `hypr/hyprland.lua`, `hypr/orion_snap.lua`, `assets/wallpapers/*.jpg`, `install.sh`, `docs/plans/048-standalone-installer.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-032` | Plan: `048` | Commits: `3b580004`, `8aa3732e`, `26e1d72d`
+- **Verification:** `./tools/check-gates.sh` (pass, 5 scripts, 2 Lua files), `install.sh --help`, `hyprctl reload` (ok, 0 configerrors) with live symlinks.
+- **Next step:** On a new laptop: `git clone -b orion https://github.com/JarolRojas/orion-shell.git ~/orion-shell && cd ~/orion-shell && ./install.sh`.
+
 ## [T-031] 2026-12-09 — Align Shortcut Clipboard Popout With Taskbar Button Position (`orion`)
 - **Requested task:** Open the shortcut-triggered (`Super + Shift + V`) Clipboard popout at the exact same bottom-right position next to the taskbar as hovering the taskbar button.
 - **Solution summary:**

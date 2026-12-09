@@ -2,6 +2,17 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-032] 2026-12-09 — Self-Contained Repo: Bundled Hyprland Config, Wallpapers & Arch install.sh (`orion`) {#t-032}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-032]`) | **Plan:** `docs/plans/048-standalone-installer.md`
+- **Commits (immutable):**
+  - `3b580004` — `feat(hypr): bundle Hyprland Lua config and default Orion wallpapers`
+  - `8aa3732e` — `feat(installer): add self-contained Arch Linux install.sh`
+  - `26e1d72d` — `fix(installer): allow help before root privilege check`
+- **Execution:** `3b580004` by agy directly (file moves/symlinks, no code logic). `install.sh`: DeepSeek attempts 1-4 hit `max_turns=12` (script wrote the file but never committed), then Kimi fallback attempt 1/3 committed both installer commits (0 Claude tokens).
+- **Technical reasoning & mental model:**
+  - `~/.config/hypr/*.lua` are now symlinks into `~/orion-shell/hypr/`, so `require("orion_snap")` still resolves via the Hyprland config dir while the source of truth lives in the repo.
+  - `install.sh` skips the source plugin build when the AUR `caelestia-shell` package already provides it (override with `--rebuild`), and only ever removes symlinks that resolve inside the repo on `--uninstall`.
+
 ## [T-031] 2026-12-09 — Align Shortcut Clipboard Popout With Taskbar Button Position (`orion`) {#t-031}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-031]`) | **Plan:** `docs/plans/047-align-clipboard-shortcut-position.md`
 - **Commits (immutable):** `82e27b9d` — `fix(clipboard): align shortcut popout position with taskbar button`

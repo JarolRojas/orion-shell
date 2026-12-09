@@ -18,11 +18,11 @@ Singleton {
     readonly property string defaultMediaGif: "root:/assets/bongocat.gif"
     readonly property var builtinMediaGifs: [
         { name: "Bongo Cat", path: "root:/assets/bongocat.gif" },
-        { name: "Shuba Duck", path: "root:/assets/mascots/shuba-duck.gif" },
-        { name: "Kirby Jam", path: "root:/assets/mascots/kirby-jam.gif" },
-        { name: "Toothless", path: "root:/assets/mascots/toothless.gif" },
-        { name: "Party Parrot", path: "root:/assets/mascots/party-parrot.gif" },
-        { name: "Kuru Kuru", path: "root:/assets/kurukuru.gif" }
+        { name: "Kuru Kuru", path: "root:/assets/kurukuru.gif" },
+        { name: "Duck", path: "root:/assets/mascots/duck.gif" },
+        { name: "Cat 1", path: "root:/assets/mascots/cat_1.gif" },
+        { name: "Cat 2", path: "root:/assets/mascots/cat_2.gif" },
+        { name: "Lisa", path: "root:/assets/mascots/lisa.gif" }
     ]
     property var customMediaGifs: []
     property int mediaGifRev: 0

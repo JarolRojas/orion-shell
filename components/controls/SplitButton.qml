@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 import Caelestia.Config
 import qs.components
 import qs.services
@@ -68,10 +69,19 @@ Row {
                 id: iconLabel
 
                 Layout.alignment: Qt.AlignVCenter
+                visible: !root.active?.imageIcon
                 animate: true
                 text: root.active?.activeIcon ?? root.fallbackIcon
                 color: root.disabled ? root.disabledTextColour : root.textColour
                 fill: 1
+            }
+
+            IconImage {
+                Layout.alignment: Qt.AlignVCenter
+                visible: Boolean(root.active?.imageIcon)
+                asynchronous: true
+                source: root.active?.imageIcon ?? ""
+                implicitSize: iconLabel.implicitHeight
             }
 
             StyledText {

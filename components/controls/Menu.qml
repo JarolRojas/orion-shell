@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import Caelestia.Config
 import qs.components
 import qs.components.effects
@@ -168,9 +169,20 @@ MouseArea {
                             spacing: Tokens.spacing.small
 
                             MaterialIcon {
+                                id: menuItemIcon
+
                                 Layout.alignment: Qt.AlignVCenter
+                                visible: !item.modelData?.imageIcon
                                 text: item.modelData?.icon ?? ""
                                 color: item.active ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onSurfaceVariant
+                            }
+
+                            IconImage {
+                                Layout.alignment: Qt.AlignVCenter
+                                visible: Boolean(item.modelData?.imageIcon)
+                                asynchronous: true
+                                source: item.modelData?.imageIcon ?? ""
+                                implicitSize: menuItemIcon.implicitHeight
                             }
 
                             StyledText {

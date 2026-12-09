@@ -73,8 +73,15 @@ Item {
     component PlayerItem: MenuItem {
         required property MprisPlayer modelData
 
-        icon: modelData === Players.active ? "check" : ""
+        readonly property string resolvedIcon: {
+            const entry = DesktopEntries.heuristicLookup(modelData.desktopEntry || "") ?? DesktopEntries.heuristicLookup(modelData.identity || "") ?? DesktopEntries.heuristicLookup(Players.getIdentity(modelData) || "");
+            return entry?.icon ? Quickshell.iconPath(entry.icon, true) : "";
+        }
+
+        imageIcon: resolvedIcon
+        icon: resolvedIcon ? "" : "music_note"
+        activeIcon: resolvedIcon ? "" : "music_note"
+        trailingIcon: modelData === Players.active ? "check" : ""
         text: Players.getIdentity(modelData)
-        activeIcon: "animated_images"
     }
 }

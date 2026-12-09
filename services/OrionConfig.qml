@@ -28,6 +28,14 @@ Singleton {
     property int mediaGifRev: 0
     property bool showMediaLyrics: true
 
+    readonly property int defaultClipboardMaxItems: 50
+    property bool clipboardEnabled: true
+    property bool clipboardShowInBar: true
+    property bool clipboardSaveImages: true
+    property bool clipboardShowImagePreviews: true
+    property int clipboardMaxItems: defaultClipboardMaxItems
+    property bool clipboardCloseOnCopy: true
+
     readonly property int defaultGapsIn: 4
     readonly property int defaultGapsOut: 8
     property int gapsIn: defaultGapsIn
@@ -199,6 +207,46 @@ Singleton {
         setShowMediaLyrics(!root.showMediaLyrics);
     }
 
+    function setClipboardEnabled(enabled: bool): void {
+        root.clipboardEnabled = enabled;
+        root.save();
+    }
+
+    function setClipboardShowInBar(show: bool): void {
+        root.clipboardShowInBar = show;
+        root.save();
+    }
+
+    function setClipboardSaveImages(saveImages: bool): void {
+        root.clipboardSaveImages = saveImages;
+        root.save();
+    }
+
+    function setClipboardShowImagePreviews(show: bool): void {
+        root.clipboardShowImagePreviews = show;
+        root.save();
+    }
+
+    function setClipboardMaxItems(limit: int): void {
+        root.clipboardMaxItems = Math.max(10, Math.min(500, limit));
+        root.save();
+    }
+
+    function setClipboardCloseOnCopy(closeOnCopy: bool): void {
+        root.clipboardCloseOnCopy = closeOnCopy;
+        root.save();
+    }
+
+    function resetClipboardSettings(): void {
+        root.clipboardEnabled = true;
+        root.clipboardShowInBar = true;
+        root.clipboardSaveImages = true;
+        root.clipboardShowImagePreviews = true;
+        root.clipboardMaxItems = root.defaultClipboardMaxItems;
+        root.clipboardCloseOnCopy = true;
+        root.save();
+    }
+
     function save(): void {
         const payload = JSON.stringify({
             barPosition: root.barPosition,
@@ -214,7 +262,15 @@ Singleton {
             trayVisibleIds: root.trayVisibleIds,
             trayHiddenIds: root.trayHiddenIds,
             customMediaGifs: root.customMediaGifs,
-            showMediaLyrics: root.showMediaLyrics
+            showMediaLyrics: root.showMediaLyrics,
+            clipboard: {
+                enabled: root.clipboardEnabled,
+                showInBar: root.clipboardShowInBar,
+                saveImages: root.clipboardSaveImages,
+                showImagePreviews: root.clipboardShowImagePreviews,
+                maxItems: root.clipboardMaxItems,
+                closeOnCopy: root.clipboardCloseOnCopy
+            }
         }, null, 2) + "\n";
         storage.setText(payload);
     }
@@ -252,6 +308,21 @@ Singleton {
                     root.customMediaGifs = data.customMediaGifs.filter(i => typeof i === "string");
                 if (data && typeof data.showMediaLyrics === "boolean")
                     root.showMediaLyrics = data.showMediaLyrics;
+                const clipboard = data && data.clipboard;
+                if (clipboard && typeof clipboard === "object") {
+                    if (typeof clipboard.enabled === "boolean")
+                        root.clipboardEnabled = clipboard.enabled;
+                    if (typeof clipboard.showInBar === "boolean")
+                        root.clipboardShowInBar = clipboard.showInBar;
+                    if (typeof clipboard.saveImages === "boolean")
+                        root.clipboardSaveImages = clipboard.saveImages;
+                    if (typeof clipboard.showImagePreviews === "boolean")
+                        root.clipboardShowImagePreviews = clipboard.showImagePreviews;
+                    if (typeof clipboard.maxItems === "number")
+                        root.clipboardMaxItems = Math.max(10, Math.min(500, clipboard.maxItems));
+                    if (typeof clipboard.closeOnCopy === "boolean")
+                        root.clipboardCloseOnCopy = clipboard.closeOnCopy;
+                }
                 root.mediaGifRev++;
             } catch (_) {
             }
@@ -372,6 +443,17 @@ Singleton {
 
         function toggleMediaLyrics(): void {
             root.toggleMediaLyrics();
+        }
+
+        function getClipboardConfig(): string {
+            return JSON.stringify({
+                enabled: root.clipboardEnabled,
+                showInBar: root.clipboardShowInBar,
+                saveImages: root.clipboardSaveImages,
+                showImagePreviews: root.clipboardShowImagePreviews,
+                maxItems: root.clipboardMaxItems,
+                closeOnCopy: root.clipboardCloseOnCopy
+            });
         }
     }
 }

@@ -31,6 +31,8 @@ ColumnLayout {
     }
 
     function checkPopout(y: real): void {
+        popouts.shortcutOpen = false;
+
         const ch = childAt(width / 2, y) as EntryWrapper;
 
         if (ch?.entryId !== "tray")
@@ -45,12 +47,22 @@ ColumnLayout {
         const top = ch.y;
 
         if (id === "statusIcons" && Config.bar.popouts.statusIcons) {
-            const items = (ch.item as StatusIcons).items;
-            const icon = items.childAt(items.width / 2, mapToItem(items, 0, y).y);
-            if (icon) {
-                popouts.currentName = icon.name;
-                popouts.currentCenter = Qt.binding(() => icon.mapToItem(root, 0, icon.implicitHeight / 2).y);
+            const clipBtn = (ch.item as ColumnLayout).clipboardBtn;
+            const statusItem = (ch.item as ColumnLayout).statusIcons;
+            const clipY = mapToItem(clipBtn, width / 2, y).y;
+            if (clipBtn.visible && clipY >= 0 && clipY <= clipBtn.implicitHeight) {
+                popouts.currentName = "clipboard";
+                popouts.shortcutOpen = false;
+                popouts.currentCenter = Qt.binding(() => clipBtn.mapToItem(root, 0, clipBtn.implicitHeight / 2).y);
                 popouts.hasCurrent = true;
+            } else {
+                const items = statusItem.items;
+                const icon = items.childAt(items.width / 2, mapToItem(items, 0, y).y);
+                if (icon) {
+                    popouts.currentName = icon.name;
+                    popouts.currentCenter = Qt.binding(() => icon.mapToItem(root, 0, icon.implicitHeight / 2).y);
+                    popouts.hasCurrent = true;
+                }
             }
         } else if (id === "tray" && Config.bar.popouts.tray) {
             const tray = ch.item as Tray;
@@ -214,8 +226,37 @@ ColumnLayout {
             DelegateChoice {
                 roleValue: "statusIcons"
                 delegate: EntryWrapper {
-                    StatusIcons {
-                        objectName: "taskbarStatusIcons"
+                    ColumnLayout {
+                        property alias clipboardBtn: clipboardBtn
+                        property alias statusIcons: statusIcons
+
+                        spacing: clipboardBtn.visible ? Tokens.spacing.medium : 0
+
+                        StyledRect {
+                            id: clipboardBtn
+
+                            Layout.alignment: Qt.AlignHCenter
+                            visible: OrionConfig.clipboardEnabled && OrionConfig.clipboardShowInBar
+                            implicitWidth: Tokens.sizes.bar.innerWidth
+                            implicitHeight: visible ? Tokens.sizes.bar.innerWidth : 0
+                            radius: Tokens.rounding.full
+                            color: Colours.tPalette.m3surfaceContainer
+
+                            MaterialIcon {
+                                anchors.centerIn: parent
+                                text: "content_paste"
+                                color: Colours.palette.m3secondary
+                                fontStyle: Tokens.font.icon.medium
+                                fill: 1
+                            }
+                        }
+
+                        StatusIcons {
+                            id: statusIcons
+
+                            Layout.alignment: Qt.AlignHCenter
+                            objectName: "taskbarStatusIcons"
+                        }
                     }
                 }
             }

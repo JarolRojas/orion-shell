@@ -27,6 +27,7 @@ Item {
 
     property alias currentName: popoutState.currentName
     property alias hasCurrent: popoutState.hasCurrent
+    property alias shortcutOpen: popoutState.shortcutOpen
     property real currentCenter
 
     property string detachedMode
@@ -58,6 +59,7 @@ Item {
 
     function close(): void {
         hasCurrent = false;
+        popoutState.shortcutOpen = false;
         detachedMode = "";
     }
 
@@ -78,8 +80,8 @@ Item {
     }
 
     Keys.onPressed: event => {
-        // Don't intercept keys when password popout is active - let it handle them
-        if (currentName === "wirelesspassword") {
+        // Don't intercept keys when password or clipboard popout is active - let them handle them
+        if (currentName === "wirelesspassword" || currentName === "clipboard") {
             event.accepted = false;
         }
     }
@@ -90,14 +92,42 @@ Item {
         onDetachRequested: mode => root.detach(mode)
     }
 
+    Connections {
+        function onToggleRequested(): void {
+            if (Hypr.focusedMonitor && Hypr.focusedMonitor.name !== root.screen.name)
+                return;
+            if (root.hasCurrent && root.currentName === "clipboard") {
+                root.close();
+                return;
+            }
+
+            root.currentCenter = root.screen.height * 0.5;
+            root.currentName = "clipboard";
+            popoutState.shortcutOpen = true;
+            root.hasCurrent = true;
+        }
+
+        function onOpenRequested(): void {
+            if (Hypr.focusedMonitor && Hypr.focusedMonitor.name !== root.screen.name)
+                return;
+
+            root.currentCenter = root.screen.height * 0.5;
+            root.currentName = "clipboard";
+            popoutState.shortcutOpen = true;
+            root.hasCurrent = true;
+        }
+
+        target: Clipboard
+    }
+
     HyprlandFocusGrab {
-        active: root.isDetached
+        active: root.isDetached || (root.hasCurrent && root.currentName === "clipboard" && popoutState.shortcutOpen)
         windows: [QsWindow.window]
         onCleared: root.close()
     }
 
     Binding {
-        when: root.isDetached || (root.hasCurrent && root.currentName === "wirelesspassword")
+        when: root.isDetached || (root.hasCurrent && (root.currentName === "wirelesspassword" || root.currentName === "clipboard"))
 
         target: QsWindow.window
         property: "WlrLayershell.keyboardFocus"

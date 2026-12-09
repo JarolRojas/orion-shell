@@ -30,6 +30,8 @@ MouseArea {
     property real origSw
     property real origSh
     property string pendingAction: "save-copy"
+    property bool hidingForCapture: false
+    property bool refreezing: false
     readonly property bool validSelection: sw >= 8 && sh >= 8
 
     property real realBorderWidth: onClient ? (Hypr.options["general:border_size"] ?? 1) : 2
@@ -192,13 +194,22 @@ MouseArea {
         if (loader.freeze) {
             save();
         } else {
-            overlay.visible = false;
-            border.visible = false;
-            handles.visible = false;
-            sizeBadge.visible = false;
-            toolbar.visible = false;
+            hidingForCapture = true;
             screencopy.visible = false;
             screencopy.active = true;
+        }
+    }
+
+    function toggleFreeze(): void {
+        if (loader.freeze) {
+            refreezeTimer.stop();
+            refreezing = false;
+            hidingForCapture = false;
+            loader.freeze = false;
+        } else {
+            refreezing = true;
+            hidingForCapture = true;
+            refreezeTimer.restart();
         }
     }
 
@@ -336,7 +347,7 @@ MouseArea {
         } else if (event.key === Qt.Key_E) {
             triggerCapture("edit");
         } else if (event.key === Qt.Key_F) {
-            loader.freeze = !loader.freeze;
+            toggleFreeze();
         } else {
             return;
         }
@@ -381,6 +392,15 @@ MouseArea {
         }
     }
 
+    Timer {
+        id: refreezeTimer
+        interval: 60
+        onTriggered: {
+            screencopy.visible = true;
+            root.loader.freeze = true;
+        }
+    }
+
     Process {
         running: true
         command: ["hyprctl", "cursorpos", "-j"]
@@ -405,8 +425,13 @@ MouseArea {
             captureSource: root.screen
 
             onHasContentChanged: {
-                if (hasContent && !root.loader.freeze) {
-                    overlay.visible = border.visible = true;
+                if (!hasContent)
+                    return;
+                if (root.refreezing) {
+                    root.refreezing = false;
+                    root.hidingForCapture = false;
+                } else if (!root.loader.freeze) {
+                    root.hidingForCapture = false;
                     root.save();
                 }
             }
@@ -416,6 +441,7 @@ MouseArea {
     StyledRect {
         id: overlay
 
+        visible: !root.hidingForCapture
         anchors.fill: parent
         color: Colours.palette.m3secondaryContainer
         opacity: 0.3
@@ -448,7 +474,7 @@ MouseArea {
     Rectangle {
         id: border
 
-        visible: root.validSelection && (root.hasSelection || root.dragMode === "create" || (root.captureMode === "window" && root.onClient))
+        visible: root.validSelection && (root.hasSelection || root.dragMode === "create" || (root.captureMode === "window" && root.onClient)) && !root.hidingForCapture
         color: "transparent"
         radius: root.realRounding > 0 ? root.realRounding + root.realBorderWidth : 0
         border.width: root.realBorderWidth
@@ -468,7 +494,7 @@ MouseArea {
         id: handles
 
         anchors.fill: parent
-        visible: root.hasSelection && root.captureMode !== "fullscreen" && !closeAnim.running
+        visible: root.hasSelection && root.captureMode !== "fullscreen" && !closeAnim.running && !root.hidingForCapture
         z: 10
 
         Repeater {
@@ -499,16 +525,16 @@ MouseArea {
     StyledRect {
         id: sizeBadge
 
-        visible: root.validSelection && (root.hasSelection || root.dragMode === "create" || (root.captureMode === "window" && root.onClient)) && !closeAnim.running
+        visible: root.validSelection && (root.hasSelection || root.dragMode === "create" || (root.captureMode === "window" && root.onClient)) && !closeAnim.running && !root.hidingForCapture
         width: sizeText.implicitWidth + 16
         height: 26
         x: Math.max(0, Math.min(root.width - width, root.rsx))
         y: root.rsy < 36 ? root.rsy + 6 : root.rsy - height - 6
         z: 15
         radius: Tokens.rounding.full
-        color: Colours.tPalette.m3surfaceContainer
+        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.92)
         border.width: 1
-        border.color: Colours.palette.m3outlineVariant
+        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.7)
 
         StyledText {
             id: sizeText
@@ -523,7 +549,7 @@ MouseArea {
     StyledRect {
         id: toolbar
 
-        visible: !closeAnim.running
+        visible: !closeAnim.running && !root.hidingForCapture
         z: 20
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
@@ -531,9 +557,9 @@ MouseArea {
         width: toolbarRow.implicitWidth + 16
         height: toolbarRow.implicitHeight + 12
         radius: Tokens.rounding.full
-        color: Colours.tPalette.m3surfaceContainer
+        color: Qt.alpha(Colours.palette.m3surfaceContainer, 0.92)
         border.width: 1
-        border.color: Colours.palette.m3outlineVariant
+        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.7)
 
         MouseArea {
             anchors.fill: parent
@@ -573,7 +599,7 @@ MouseArea {
                 icon: "ac_unit"
                 text: Tr.tr("Freeze")
                 checked: root.loader.freeze
-                onClicked: root.loader.freeze = !root.loader.freeze
+                onClicked: root.toggleFreeze()
             }
             ToolbarDivider {}
             ToolbarButton {
@@ -607,13 +633,21 @@ MouseArea {
         property bool showText: true
         signal clicked
 
+        readonly property color fgColor: primary ? Colours.palette.m3onTertiary : checked ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+
         implicitWidth: buttonContent.implicitWidth + 16
         implicitHeight: 32
         radius: Tokens.rounding.full
-        color: primary ? Colours.palette.m3primary : checked ? Colours.palette.m3secondaryContainer : "transparent"
+        color: primary ? Colours.palette.m3tertiary : checked ? Colours.palette.m3primary : (btnArea.containsMouse && enabled) ? Qt.alpha(Colours.palette.m3onSurface, 0.12) : "transparent"
         opacity: enabled ? 1 : 0.4
 
+        Behavior on color {
+            CAnim {}
+        }
+
         MouseArea {
+            id: btnArea
+
             anchors.fill: parent
             enabled: button.enabled
             hoverEnabled: true
@@ -630,7 +664,7 @@ MouseArea {
             MaterialIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 text: button.icon
-                color: button.primary ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                color: button.fgColor
                 fontStyle: Tokens.font.icon.medium
             }
             StyledText {
@@ -638,7 +672,7 @@ MouseArea {
                 visible: button.showText
                 text: button.text
                 font: Tokens.font.label.medium
-                color: button.primary ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                color: button.fgColor
             }
         }
     }

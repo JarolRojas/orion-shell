@@ -86,10 +86,22 @@ hl.layer_rule({
     blur = false,
 })
 
+-- os.execute does not work inside the Hyprland Lua runtime (it returns "No child processes"),
+-- so look the binary up in PATH with io.open instead.
+local function in_path(name)
+    for dir in (os.getenv("PATH") or ""):gmatch("[^:]+") do
+        local f = io.open(dir .. "/" .. name, "r")
+        if f then
+            f:close()
+            return true
+        end
+    end
+    return false
+end
+
 local function pick_terminal()
     for _, term in ipairs({ "foot", "ghostty", "kitty", "alacritty", "wezterm", "konsole", "gnome-terminal", "xterm" }) do
-        local ok = os.execute("command -v " .. term .. " >/dev/null 2>&1")
-        if ok == true or ok == 0 then
+        if in_path(term) then
             return term
         end
     end

@@ -227,10 +227,25 @@ ColumnLayout {
                 roleValue: "statusIcons"
                 delegate: EntryWrapper {
                     ColumnLayout {
+                        id: statusCol
+
                         property alias clipboardBtn: clipboardBtn
                         property alias statusIcons: statusIcons
 
                         spacing: clipboardBtn.visible ? Tokens.spacing.medium : 0
+
+                        Binding {
+                            when: clipboardBtn.visible
+                            target: root.popouts
+                            property: "clipboardCenter"
+                            value: {
+                                // Reference layout geometry so QML re-evaluates when bar layout updates
+                                void statusCol.y;
+                                void clipboardBtn.y;
+                                void root.height;
+                                return clipboardBtn.mapToItem(root, 0, clipboardBtn.implicitHeight / 2).y;
+                            }
+                        }
 
                         StyledRect {
                             id: clipboardBtn

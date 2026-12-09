@@ -29,6 +29,7 @@ Item {
     property alias hasCurrent: popoutState.hasCurrent
     property alias shortcutOpen: popoutState.shortcutOpen
     property real currentCenter
+    property real clipboardCenter: -1
 
     property string detachedMode
     property string queuedMode
@@ -101,7 +102,7 @@ Item {
                 return;
             }
 
-            root.currentCenter = root.screen.height * 0.5;
+            root.currentCenter = root.clipboardCenter > 0 ? root.clipboardCenter : root.screen.height;
             root.currentName = "clipboard";
             popoutState.shortcutOpen = true;
             root.hasCurrent = true;
@@ -111,7 +112,7 @@ Item {
             if (Hypr.focusedMonitor && Hypr.focusedMonitor.name !== root.screen.name)
                 return;
 
-            root.currentCenter = root.screen.height * 0.5;
+            root.currentCenter = root.clipboardCenter > 0 ? root.clipboardCenter : root.screen.height;
             root.currentName = "clipboard";
             popoutState.shortcutOpen = true;
             root.hasCurrent = true;

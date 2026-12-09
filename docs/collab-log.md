@@ -63,6 +63,18 @@ Entry template:
 - **Assumptions:** anything you decided without asking.
 ```
 
+### [C-004] 2026-12-10 — Installer configures the power key (logind drop-in)
+
+- **Model:** DeepSeek deepseek-flash
+- **Request:** After C-002/C-003, the user pointed out that the logind change only worked on this machine; the project is meant to be published, so a fresh install must already be configured.
+- **Changes:**
+  - `assets/logind.conf.d/10-orion-power-key.conf` (new): `[Login]` / `HandlePowerKey=ignore`, with a comment explaining that Orion binds the short press to the session menu and that long press is left to the firmware.
+  - `install.sh`: new `install_logind_config`, `reload_logind` and `remove_logind_config` helpers; the drop-in is installed (idempotently, via `cmp`) on both `--install` and `--update`, removed on `--uninstall`, and systemd-logind is reloaded with `SIGHUP`; the completion summary now lists the power key.
+- **Commits:** c415911f — feat(install): configure logind power key on install
+- **Verification:** `bash -n install.sh` and `./tools/check-gates.sh` exited 0. **NOT verified:** the sudo install path and the logind reload could not be executed (sudo needs a password and there is no polkit agent in this session, so neither `sudo -n` nor `pkexec` is usable), and the physical power key was not pressed.
+- **Open items / next step:** apply the drop-in to the current machine with `sudo install -Dm644 assets/logind.conf.d/10-orion-power-key.conf /etc/systemd/logind.conf.d/10-orion-power-key.conf && sudo systemctl kill -s HUP systemd-logind`, then verify `busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandlePowerKey` returns `"ignore"` and press the key. Test a fresh install afterwards. Consider documenting the behaviour (short press opens the menu, long press forces power off) in the README.
+- **Assumptions:** drop-in name `10-orion-power-key.conf` lets user drop-ins with a higher number override it; `SIGHUP` reloads logind.conf; long press remains untouched (`HandlePowerKeyLongPress` is already `ignore` and the forced off is firmware-level).
+
 ### [C-003] 2026-12-10 — Correction to C-002: tooltip rendering verified live
 
 - **Model:** DeepSeek deepseek-flash

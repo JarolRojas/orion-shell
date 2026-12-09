@@ -5,6 +5,8 @@ set -euo pipefail
 # Installs dependencies, builds the C++ plugin/extras, links configs, and reloads.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOGIND_DROPIN_SRC="$REPO_DIR/assets/logind.conf.d/10-orion-power-key.conf"
+LOGIND_DROPIN_DST="/etc/systemd/logind.conf.d/10-orion-power-key.conf"
 
 info() { printf '[install] %s\n' "$*"; }
 warn() { printf '[warn] %s\n' "$*" >&2; }
@@ -188,6 +190,42 @@ install_wallpapers() {
     chmod +x "$REPO_DIR/tools/"*.sh 2>/dev/null || true
 }
 
+reload_logind() {
+    if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet systemd-logind; then
+        run_as_root systemctl kill -s HUP systemd-logind
+        info "Reloaded systemd-logind."
+    else
+        warn "systemd-logind is not active; the power key drop-in will apply after reboot."
+    fi
+}
+
+install_logind_config() {
+    if [[ ! -f "$LOGIND_DROPIN_SRC" ]]; then
+        warn "Missing $LOGIND_DROPIN_SRC; skipping power key configuration."
+        return 0
+    fi
+
+    if [[ -f "$LOGIND_DROPIN_DST" ]] && cmp -s "$LOGIND_DROPIN_SRC" "$LOGIND_DROPIN_DST"; then
+        info "Power key logind drop-in already installed."
+        return 0
+    fi
+
+    info "Installing power key logind drop-in: $LOGIND_DROPIN_DST"
+    run_as_root install -Dm644 "$LOGIND_DROPIN_SRC" "$LOGIND_DROPIN_DST"
+    reload_logind
+}
+
+remove_logind_config() {
+    if [[ ! -f "$LOGIND_DROPIN_DST" ]]; then
+        info "Power key logind drop-in is not installed."
+        return 0
+    fi
+
+    info "Removing power key logind drop-in: $LOGIND_DROPIN_DST"
+    run_as_root rm -f "$LOGIND_DROPIN_DST"
+    reload_logind
+}
+
 reload_shell() {
     if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
         info "Reloading Hyprland and Orion shell."
@@ -242,6 +280,7 @@ Key bindings:
   Super+U
   Super+C
   Super+I
+  Power key (short press: session menu)
 
 See hypr/hyprland.lua in the repository for the full binding list.
 EOF
@@ -284,6 +323,7 @@ do_install() {
 
     link_all
     install_wallpapers
+    install_logind_config
     reload_shell
     print_summary
 }
@@ -309,6 +349,7 @@ do_update() {
 
     link_all
     install_wallpapers
+    install_logind_config
     reload_shell
     print_summary
 }
@@ -317,6 +358,7 @@ do_uninstall() {
     remove_managed_link "$HOME/.config/quickshell/caelestia"
     remove_managed_link "$HOME/.config/hypr/hyprland.lua"
     remove_managed_link "$HOME/.config/hypr/orion_snap.lua"
+    remove_logind_config
 
     local backup
     backup="$(latest_backup_dir)"

@@ -63,6 +63,18 @@ Entry template:
 - **Assumptions:** anything you decided without asking.
 ```
 
+### [C-002] 2026-12-10 — Session panel tooltips and laptop power key
+
+- **Model:** DeepSeek deepseek-flash
+- **Request:** Add a tooltip to each button of the shutdown/session panel and make the laptop power key open that panel.
+- **Changes:**
+  - `modules/session/Content.qml`: added `QtQuick.Controls` and `Caelestia.I18n` imports; new required `tooltipText` property on the inline `SessionButton`; attached `ToolTip` shown on hover or active focus with 400 ms delay and only while the panel is open; per-button labels through `Tr.tr` ("Log out", "Shut down", "Hibernate", "Reboot").
+  - `hypr/hyprland.lua`: bound `XF86PowerOff` to `qs -c caelestia ipc call drawers toggle session`, the same action already used by `Super+Escape`.
+- **Commits:** aafd4e8a — feat(session): add button tooltips and bind power key
+- **Verification:** `./tools/check-gates.sh` exited 0 (qmllint syntax on the changed QML, `luac -p` on Lua files). `hyprctl reload` returned `ok`, and `hyprctl binds` shows `XF86PowerOff` registered with dispatcher `exec_cmd`. Read-only check: `busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandlePowerKey` returns `"poweroff"`. **NOT verified:** tooltip rendering in the running shell (needs a shell restart or QML hot reload) and the power key end-to-end, because logind currently handles it as `poweroff`.
+- **Open items / next step:** as the user, create a logind drop-in with `[Login]` and `HandlePowerKey=ignore` under `/etc/systemd/logind.conf.d/` and reload logind with `sudo systemctl kill -s HUP systemd-logind` (a reboot also works), then press the power key to confirm the drawer opens without powering off. Consider shipping that drop-in from `install.sh` so new installs behave the same. If tooltips do not render after a shell restart, check that `QtQuick.Controls` ToolTip popups are allowed on the layer-shell surface (the bar popouts already use them).
+- **Assumptions:** the laptop power button emits `XF86PowerOff`; the key should toggle the panel exactly like `Super+Escape` (second press closes it). New `Tr.tr` strings fall back to English until the system translation catalog includes them.
+
 ### [C-001] 2026-12-10 — Shared collaboration log created
 
 - **Model:** Claude (Haiku 5.5)

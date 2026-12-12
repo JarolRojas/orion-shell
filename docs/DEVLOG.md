@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-037] 2026-12-13 — Hide Volume/Brightness OSD While Session Menu Is Open (`orion`)
+- **Requested task:** Prevent the volume and brightness OSD sliders from appearing next to the power/session menu when it is open.
+- **Solution summary:**
+  - Updated `shouldBeActive` in `modules/osd/Wrapper.qml` to require `!(screenState.session && Config.session.enabled)` (matching the existing `utilities` guard).
+  - Guarded `showOsd` in `modules/drawers/Interactions.qml` (both sidebar branches) with `!screenState.session` so moving the cursor toward the session menu does not trigger OSD hover state.
+- **Files touched:** `modules/osd/Wrapper.qml`, `modules/drawers/Interactions.qml`, `docs/plans/055-hide-osd-during-session.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/055-hide-osd-during-session.md` | `docs/ai-trace.md#t-037` | Commits: `933a137c`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User confirms opening the session menu shows only the session actions without volume/brightness sliders.
+
 ## [T-036] 2026-12-13 — Clean Power-Key Session Menu via User `systemd-inhibit` & Debounced Toggle (`orion`)
 - **Requested task:** Make a short press of the physical laptop power button open (and close) the Orion session menu without installing any extra packages and without creating `/etc/` drop-ins or using `sudo`.
 - **Solution summary:**

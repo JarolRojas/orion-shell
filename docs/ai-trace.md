@@ -2,6 +2,14 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-037] 2026-12-13 — Hide Volume/Brightness OSD While Session Menu Is Open (`orion`) {#t-037}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-037]`) | **Plan:** `docs/plans/055-hide-osd-during-session.md`
+- **Commits (immutable):** `933a137c` — `fix(osd): hide volume and brightness osd while session menu is open`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 21s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/055-hide-osd-during-session.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - `osdWrapper` is anchored adjacent to `sessionWrapper` on the same side edge, so hovering toward the session menu triggered `inDrawerSidePanel(panels.osdWrapper, x, y)` and slid out the volume/brightness OSD attached to the session panel.
+  - Gating `shouldBeActive` in `modules/osd/Wrapper.qml` hides the OSD for all triggers while `session` is open, and gating `showOsd` in `modules/drawers/Interactions.qml` prevents `screenState.osd` from being latched `true` underneath while hovering the session menu.
+
 ## [T-036] 2026-12-13 — Clean Power-Key Session Menu via User `systemd-inhibit` & Debounced Toggle (`orion`) {#t-036}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-036]`) | **Plan:** `docs/plans/054-clean-power-key-session-menu.md`
 - **Commits (immutable):** `63c7ce7a` — `feat(session): handle power key via user systemd-inhibit and debounced toggle`

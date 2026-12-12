@@ -136,7 +136,7 @@ CustomMouseArea {
 
         if (panels.sidebar.offsetScale === 1) {
             // Show osd on hover
-            const showOsd = inDrawerSidePanel(panels.osdWrapper, x, y);
+            const showOsd = !screenState.session && inDrawerSidePanel(panels.osdWrapper, x, y);
 
             // Always update visibility based on hover if not in shortcut mode
             if (!osdShortcutActive) {
@@ -176,7 +176,7 @@ CustomMouseArea {
             const visibleSidebarW = panels.sidebar.width * (1 - panels.sidebar.offsetScale);
             const outOfSidebar = OrionConfig.barOnRight ? x > visibleSidebarW + root.borderThickness : x < width - visibleSidebarW;
             // Show osd on hover
-            const showOsd = outOfSidebar && inDrawerSidePanel(panels.osdWrapper, x, y);
+            const showOsd = !screenState.session && outOfSidebar && inDrawerSidePanel(panels.osdWrapper, x, y);
 
             // Always update visibility based on hover if not in shortcut mode
             if (!osdShortcutActive) {

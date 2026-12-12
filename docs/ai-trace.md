@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-035] 2026-12-13 — Clean Revert of Session Tooltips, Power Key & Collab Log (Keeping Super+T Fix) (`orion`) {#t-035}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-035]`)
+- **Commits (immutable):** `3b0ffb0d` — `revert(session): remove session tooltips, power key bind, and logind drop-in`
+- **Execution:** `agy` clean Git revert (`git checkout --` + `git revert --no-commit c415911f aafd4e8a` + `git rm docs/collab-log.md`; preserved full immutable history without reset/amend).
+- **Technical reasoning & mental model:**
+  - Verified `git diff 442d0b2f -- ':!docs/*'` leaves strictly the `in_path()` terminal lookup fix (`1e525ab6`) in `hypr/hyprland.lua`. `~/.config/foot/foot.ini` (`size=12`) was left untouched.
+
 ## [T-034] 2026-12-09 — Wallpaper Upload & Video Experiments (Reverted), Super+T Terminal Fix (`orion`) {#t-034}
 - **Linked DEVLOG:** not added in this entry (see handoff notes) | **Plans:** `docs/plans/051-nexus-upload-wallpaper.md` (reverted), `docs/plans/052-video-wallpapers.md` (reverted), `docs/plans/053-hypr-terminal-detection-fix.md` (kept)
 - **Commits (immutable):**

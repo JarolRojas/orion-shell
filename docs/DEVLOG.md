@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-035] 2026-12-13 — Clean Revert of Session Tooltips, Power Key & Collab Log (Keeping Super+T Fix) (`orion`)
+- **Requested task:** Revert all recent direct-model changes (session tooltips, power key bindings, logind drop-in, uncommitted edits, collab log) while keeping only the `Super + T` terminal detection fix (`1e525ab6`).
+- **Solution summary:**
+  - Discarded uncommitted working-tree edits in `hypr/hyprland.lua`, `modules/Shortcuts.qml`, and `modules/session/Content.qml`.
+  - Cleanly reverted `c415911f` and `aafd4e8a` and removed `docs/collab-log.md` in `3b0ffb0d`, leaving `1e525ab6` (`in_path()` in `hypr/hyprland.lua`) as the sole net code diff since `442d0b2f`.
+  - Reloaded Hyprland (`ok`, 0 configerrors) and `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Files touched:** `assets/logind.conf.d/10-orion-power-key.conf` (deleted), `docs/collab-log.md` (deleted), `hypr/hyprland.lua`, `install.sh`, `modules/session/Content.qml`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-035` | Commits: `3b0ffb0d`
+- **Verification:** `./tools/check-gates.sh` (pass: 50 QML, 5 bash, 2 Lua), `hyprctl reload` (`ok`), `caelestia shell -r -d` (`Configuration Loaded`, 0 errors).
+- **Next step:** Optional user-run `sudo rm -f /etc/systemd/logind.conf.d/10-orion-power-key.conf && sudo systemctl kill -s HUP systemd-logind` to restore default system power-key handling.
+
 ## [T-034] 2026-12-09 — Wallpaper Upload & Video Experiments (Reverted), Super+T Terminal Fix (`orion`)
 - **Requested task:** Let Nexus upload custom wallpapers and support animated video wallpapers; then fix Super+T / Super+Return doing nothing. The user later asked to remove all wallpaper changes and keep only the terminal fix.
 - **Solution summary:**

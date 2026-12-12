@@ -2,6 +2,15 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-036] 2026-12-13 — Clean Power-Key Session Menu via User `systemd-inhibit` & Debounced Toggle (`orion`) {#t-036}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-036]`) | **Plan:** `docs/plans/054-clean-power-key-session-menu.md`
+- **Commits (immutable):** `63c7ce7a` — `feat(session): handle power key via user systemd-inhibit and debounced toggle`
+- **Execution:** `deepseek-auto` (edited all 3 code files per Plan 054), audited & committed by `agy` after `./tools/check-gates.sh` and live reload/verification.
+- **Technical reasoning & mental model:**
+  - `systemd-inhibit --what=handle-power-key --mode=block` works unprivileged for the active desktop user via `polkit`/`logind`, avoiding `/etc/systemd/logind.conf.d/` drop-ins and `sudo` completely; if Orion Shell exits or crashes, the inhibitor is automatically released and default power-key handling resumes.
+  - Some laptops expose both `Power Button` and `Intel HID 5 button array` input devices that can emit `KEY_POWER` (`XF86PowerOff`) almost simultaneously; `toggleDebounced(drawer)` with a 400 ms window prevents an immediate open-then-close flicker while still allowing a second deliberate press to close the menu.
+  - `{ locked = true }` on `XF86PowerOff` matches Hyprland's `bindl` flag so the keybind works even when the lock screen is active.
+
 ## [T-035] 2026-12-13 — Clean Revert of Session Tooltips, Power Key & Collab Log (Keeping Super+T Fix) (`orion`) {#t-035}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-035]`)
 - **Commits (immutable):** `3b0ffb0d` — `revert(session): remove session tooltips, power key bind, and logind drop-in`

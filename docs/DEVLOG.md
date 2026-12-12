@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-036] 2026-12-13 — Clean Power-Key Session Menu via User `systemd-inhibit` & Debounced Toggle (`orion`)
+- **Requested task:** Make a short press of the physical laptop power button open (and close) the Orion session menu without installing any extra packages and without creating `/etc/` drop-ins or using `sudo`.
+- **Solution summary:**
+  - Added a user-level `systemd-inhibit --what=handle-power-key --mode=block sleep infinity` `Process` inside `modules/ServiceLoader.qml` so `systemd-logind` ignores short power-key presses while Orion Shell is running (automatically released when the shell exits).
+  - Added `toggleDebounced(drawer: string)` (400 ms debounce window) to `IpcHandler { target: "drawers" }` in `modules/Shortcuts.qml` to prevent double-toggles when laptops emit duplicate `KEY_POWER` events from both `Power Button` and `Intel HID 5 button array`.
+  - Bound `XF86PowerOff` in `hypr/hyprland.lua` (`{ locked = true }`) to `qs -c caelestia ipc call drawers toggleDebounced session`.
+- **Files touched:** `modules/ServiceLoader.qml`, `modules/Shortcuts.qml`, `hypr/hyprland.lua`, `docs/plans/054-clean-power-key-session-menu.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/054-clean-power-key-session-menu.md` | `docs/ai-trace.md#t-036` | Commits: `63c7ce7a`
+- **Verification:** `./tools/check-gates.sh` (pass: 50 QML, 5 bash, 2 Lua), `hyprctl reload` (`ok`, 0 configerrors), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors), `systemd-inhibit --list` shows `Orion Shell` blocking `handle-power-key`, live IPC smoke test (`0 -> 1 -> 1 [debounced] -> 0`).
+- **Next step:** User confirms a physical short press of the power button opens and closes the session menu cleanly.
+
 ## [T-035] 2026-12-13 — Clean Revert of Session Tooltips, Power Key & Collab Log (Keeping Super+T Fix) (`orion`)
 - **Requested task:** Revert all recent direct-model changes (session tooltips, power key bindings, logind drop-in, uncommitted edits, collab log) while keeping only the `Super + T` terminal detection fix (`1e525ab6`).
 - **Solution summary:**

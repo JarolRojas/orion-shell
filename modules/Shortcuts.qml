@@ -10,6 +10,7 @@ Scope {
     id: root
 
     property bool launcherInterrupted
+    property double lastDebouncedToggleMs: 0
     readonly property bool hasFullscreen: Hypr.focusedWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1) ?? false
 
     // qmllint disable unresolved-type
@@ -123,6 +124,14 @@ Scope {
         function list(): string {
             const screenState = ShellState.forActive();
             return Object.keys(screenState).filter(k => typeof screenState[k] === "boolean").join("\n");
+        }
+
+        function toggleDebounced(drawer: string): void {
+            const now = Date.now();
+            if (now - root.lastDebouncedToggleMs < 400)
+                return;
+            root.lastDebouncedToggleMs = now;
+            toggle(drawer);
         }
 
         function isOpen(drawer: string): string {

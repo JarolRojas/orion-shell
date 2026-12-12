@@ -174,6 +174,7 @@ hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers tog
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs -c caelestia ipc call nexus open"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs -c caelestia ipc call lock lock"))
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle session"))
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggleDebounced session"), { locked = true })
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("qs -c caelestia ipc call picker openFreeze"))
 hl.bind("Print", hl.dsp.exec_cmd("qs -c caelestia ipc call picker openFreeze"))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("qs -c caelestia ipc call clipboard toggle"))

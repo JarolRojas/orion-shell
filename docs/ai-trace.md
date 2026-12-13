@@ -2,6 +2,17 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-040] 2026-12-13 — Polish Session ConfirmModal, Disable Fullscreen Blur & Close on Arch Wiki (`orion`) {#t-040}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-040]`) | **Plans:** `docs/plans/059-polish-session-confirm-modal.md`, `docs/plans/060-close-modal-on-arch-wiki.md`, `docs/plans/061-fix-modal-badge-implicit-size.md`
+- **Commits (immutable):**
+  - `15350272` — `style(session): refine confirm modal design, remove fullscreen blur, and fix button overflow`
+  - `5420ab4d` — `fix(session): close modal when opening arch wiki`
+  - `a72bacdb` — `fix(session): set implicit badge size in layouts and add status chip icons`
+- **Execution:** `DeepSeek (deepseek-flash)` — Plan 059 attempt 2/4 (attempt 1 hit 12-turn limit right before commit, attempt 2 verified gates and committed), Plan 060 attempt 1/4 (`19s`), Plan 061 attempt 1/4 (`25s`), `0` Claude tokens.
+- **Technical reasoning & mental model:**
+  - `caelestia-session-confirm` previously matched `^caelestia-.*$` (`blur = true, ignore_alpha = 0.15`), blurring the entire screen behind the scrim; an explicit `caelestia-session-confirm-noblur` rule restores a crisp desktop behind a light `0.36` dim.
+  - Inside `ColumnLayout`/`RowLayout`, circular badge `StyledRect`s must declare `implicitWidth`/`implicitHeight` (not just `width`/`height`) so layouts reserve their space.
+
 ## [T-039] 2026-12-13 — Session Confirmation Modal & Hibernate Readiness Diagnostic (`orion`) {#t-039}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-039]`) | **Plans:** `docs/plans/057-session-confirm-and-hibernate-modal.md`, `docs/plans/058-fix-session-confirm-modal.md`
 - **Commits (immutable):**

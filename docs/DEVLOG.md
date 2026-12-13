@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-040] 2026-12-13 — Polish Session ConfirmModal, Disable Fullscreen Blur & Close on Arch Wiki (`orion`)
+- **Requested task:** Remove heavy fullscreen blur behind the session confirmation modal, refine the card visual design, fix button overflow in the Hibernate diagnostic view, and close the modal automatically when clicking Arch Wiki.
+- **Solution summary:**
+  - Added `caelestia-session-confirm-noblur` (`blur = false`) in `hypr/hyprland.lua` so the desktop stays crisp behind a light `0.36` scrim instead of matching the wildcard `^caelestia-.*$` blur rule.
+  - Redesigned `modules/session/ConfirmModal.qml`: centered vertical `360px` card with equal-width buttons for normal confirmations; `480px` diagnostic card for Hibernate with 3 inline `StatusChip` pills (with check/cancel icons), compact `Wiki`/`Copy` controls inside the steps box header, and a clean 2-button footer (`Hibernate anyway` + `Close`) with zero overflow.
+  - Updated `SessionModal.openArchWiki()` in `services/SessionModal.qml` to call `close()` right after launching `xdg-open`.
+- **Files touched:** `hypr/hyprland.lua`, `modules/session/ConfirmModal.qml`, `services/SessionModal.qml`, `docs/plans/059-polish-session-confirm-modal.md`, `docs/plans/060-close-modal-on-arch-wiki.md`, `docs/plans/061-fix-modal-badge-implicit-size.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plans: `059`, `060`, `061` | `docs/ai-trace.md#t-040` | Commits: `15350272`, `5420ab4d`, `a72bacdb`
+- **Verification:** `./tools/check-gates.sh` (pass), `hyprctl reload` (`ok`, 0 configerrors), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User validates the updated confirmation modal and Hibernate diagnostic card visually.
+
 ## [T-039] 2026-12-13 — Session Confirmation Modal & Hibernate Readiness Diagnostic (`orion`)
 - **Requested task:** Add a confirmation modal for every session action (`Log out`, `Shut down`, `Hibernate`, `Reboot`), and for `Hibernate` check if hibernation resume is configured first — showing a diagnostic modal with what is missing and Arch setup steps when incomplete.
 - **Solution summary:**

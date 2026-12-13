@@ -2,6 +2,15 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-050] 2026-12-13 — Ultra-Fluid Liquid-Glass / Holographic Ripple Wallpaper Shader (`orion`) {#t-050}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-050]`) | **Plan:** `docs/plans/073-liquid-holographic-ripple-shader.md`
+- **Commits (immutable):**
+  - `f8090aad` — `feat(wallpaper): liquid holographic ripple shader transition`
+  - `499c6e86` — `build(wallpaper): recompile liquid holographic ripple shader qsb`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 32s, 0 Claude tokens)` for `.frag` + QML; `agy` compiled `.frag.qsb` atomically and reloaded shell.
+- **Technical reasoning & mental model:**
+  - Continuous 3-octave FBM noise warping a balanced radial bloom eliminates all grid stair-stepping, while a Gaussian wavefront ribbon drives liquid-glass UV refraction (`0.016`), subtle chromatic aberration (`0.0045`), and Orion accent rim glow (`0.28`) before smoothly settling to pure sharp pixels.
+
 ## [T-049] 2026-12-13 — Smooth Monospace-Proportioned "ASCII Painting" Shader Transition (`orion`) {#t-049}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-049]`) | **Plan:** `docs/plans/072-smooth-ascii-paint-shader.md`
 - **Commits (immutable):**

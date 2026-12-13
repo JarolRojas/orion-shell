@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-050] 2026-12-13 — Ultra-Fluid Liquid-Glass / Holographic Ripple Wallpaper Shader (`orion`)
+- **Requested task:** Make the wallpaper transition feel genuinely fluid and stylish rather than quantized/steppy.
+- **Solution summary:**
+  - Replaced the cell-grid shader in `assets/shaders/wallpaper_dissolve.frag` (and recompiled `assets/shaders/wallpaper_dissolve.frag.qsb` atomically) with a continuous 3-octave FBM liquid-ink ripple expansion featuring subtle refractive water-glass displacement, delicate chromatic sheen along the wavefront, and a soft Orion accent rim glow.
+  - Updated `modules/background/Wallpaper.qml` to `1150 ms` `Easing.OutCubic` (cleanup timer `1220 ms`).
+- **Files touched:** `assets/shaders/wallpaper_dissolve.frag`, `assets/shaders/wallpaper_dissolve.frag.qsb`, `modules/background/Wallpaper.qml`, `docs/plans/073-liquid-holographic-ripple-shader.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/073-liquid-holographic-ripple-shader.md` | `docs/ai-trace.md#t-050` | Commits: `f8090aad`, `499c6e86`
+- **Verification:** `/usr/lib/qt6/bin/qsb` compile OK, `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests the liquid holographic ripple transition with `>ascii` and wallpaper switches.
+
 ## [T-049] 2026-12-13 — Smooth Monospace-Proportioned "ASCII Painting" Shader Transition (`orion`)
 - **Requested task:** Make the GPU wallpaper transition smoother and feel like ASCII characters being painted across the desktop rather than abrupt flashing mosaic blocks.
 - **Solution summary:**

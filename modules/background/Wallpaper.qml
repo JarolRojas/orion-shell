@@ -22,18 +22,19 @@ Item {
             current = null;
         else
             current = imgComp.createObject(this, {
-                path: source
+                path: source,
+                animate: current !== null
             });
     }
 
     Component.onCompleted: {
-        if (source)
-            Qt.callLater(() => {
-                current = imgComp.createObject(this, {
-                    path: source
-                });
-                completed = true;
+        // First wallpaper shows instantly; every later change animates
+        if (source && !current)
+            current = imgComp.createObject(this, {
+                path: source,
+                animate: false
             });
+        Qt.callLater(() => completed = true);
     }
 
     Loader {
@@ -110,7 +111,9 @@ Item {
 
             property string path
             readonly property int status: img.status
-            property real revealProgress: root.completed ? 0 : 1
+            property bool animate: false
+            property real revealProgress: animate ? 0 : 1
+            readonly property bool masking: animate && revealProgress < 1
             property bool started: false
 
             anchors.fill: parent
@@ -119,84 +122,82 @@ Item {
                 if (started || img.status !== Image.Ready)
                     return;
                 started = true;
-                if (root.completed) {
+                if (animate) {
                     dissolveMask.requestPaint();
                     anim.start();
                 } else {
                     img.opacity = 1;
-                    slide.revealProgress = 1;
+                    revealProgress = 1;
                 }
             }
 
             onRevealProgressChanged: {
-                if (revealProgress < 1)
+                if (masking)
                     dissolveMask.requestPaint();
             }
 
             Canvas {
                 id: dissolveMask
 
-                visible: true
-                smooth: false
-                width: 64
-                height: 36
-
+                readonly property int cols: 80
+                readonly property int rows: 45
                 property var thresholds: []
+
+                // Documented MultiEffect mask source: invisible, layer-enabled item
+                visible: false
+                layer.enabled: slide.masking
+                layer.smooth: false
+                smooth: false
+                width: cols
+                height: rows
 
                 Component.onCompleted: {
                     const arr = [];
                     const seed = Math.random() * 1000;
-                    for (let y = 0; y < 36; y++) {
-                        for (let x = 0; x < 64; x++) {
-                            const dx = (x / 64 - 0.5) * 1.45;
-                            const dy = (y / 36 - 0.5);
-                            const dist = Math.min(1, Math.hypot(dx, dy) / 0.88);
+                    // Multi-seed radial wave plus per-cell jitter
+                    const seeds = [];
+                    const n = 2 + Math.floor(Math.random() * 2);
+                    for (let i = 0; i < n; i++)
+                        seeds.push([Math.random(), Math.random()]);
+                    for (let y = 0; y < rows; y++) {
+                        for (let x = 0; x < cols; x++) {
+                            let d = 9;
+                            for (const sd of seeds)
+                                d = Math.min(d, Math.hypot((x / cols - sd[0]) * 1.78, y / rows - sd[1]));
                             const s = Math.sin(x * 127.1 + y * 311.7 + seed) * 43758.5453;
                             const noise = s - Math.floor(s);
-                            arr.push(dist * 0.58 + noise * 0.34);
+                            arr.push(Math.min(0.9, d / 1.9) * 0.66 + noise * 0.3);
                         }
                     }
                     thresholds = arr;
+                    requestPaint();
                 }
 
                 onPaint: {
                     const ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
+                    ctx.reset();
                     const p = slide.revealProgress;
-                    if (p <= 0)
+                    const arr = thresholds;
+                    if (p <= 0 || !arr || arr.length !== cols * rows)
                         return;
                     if (p >= 1) {
                         ctx.fillStyle = "#ffffff";
-                        ctx.fillRect(0, 0, width, height);
+                        ctx.fillRect(0, 0, cols, rows);
                         return;
                     }
-                    const arr = thresholds;
-                    if (!arr || arr.length !== 64 * 36)
-                        return;
-                    let idx = 0;
-                    for (let y = 0; y < 36; y++) {
-                        for (let x = 0; x < 64; x++) {
-                            const t = arr[idx++];
-                            if (p >= t + 0.08) {
-                                ctx.fillStyle = "#ffffff";
-                                ctx.fillRect(x, y, 1, 1);
-                            } else if (p >= t) {
-                                ctx.fillStyle = "rgba(255,255,255,0.45)";
-                                ctx.fillRect(x, y, 1, 1);
-                            }
-                        }
+                    // Solid cells behind the front, then a glitching translucent front
+                    ctx.fillStyle = "#ffffff";
+                    for (let i = 0; i < arr.length; i++) {
+                        if (p >= arr[i] + 0.1)
+                            ctx.fillRect(i % cols, Math.floor(i / cols), 1, 1);
+                    }
+                    ctx.fillStyle = "rgba(255,255,255,0.5)";
+                    for (let i = 0; i < arr.length; i++) {
+                        const t = arr[i];
+                        if (p >= t && p < t + 0.1 && Math.random() > 0.3)
+                            ctx.fillRect(i % cols, Math.floor(i / cols), 1, 1);
                     }
                 }
-            }
-
-            ShaderEffectSource {
-                id: maskSrc
-
-                visible: false
-                sourceItem: dissolveMask
-                hideSource: true
-                live: true
-                smooth: false
             }
 
             CachingImage {
@@ -205,12 +206,12 @@ Item {
                 anchors.fill: parent
 
                 path: slide.path
-                opacity: root.completed ? 0 : 1
+                opacity: slide.animate ? 0 : 1
 
-                layer.enabled: slide.revealProgress < 1
+                layer.enabled: slide.masking
                 layer.effect: MultiEffect {
                     maskEnabled: true
-                    maskSource: maskSrc
+                    maskSource: dissolveMask
                     maskThresholdMin: 0.0
                     maskSpreadAtMin: 0.05
                 }

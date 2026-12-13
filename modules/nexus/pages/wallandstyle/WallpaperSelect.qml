@@ -32,29 +32,6 @@ PageBase {
             spacing: Tokens.spacing.small
 
             IconTextButton {
-                icon: "photo_library"
-                text: Tr.tr("Browse")
-                font: Tokens.font.body.large
-                isRound: true
-                shapeMorph: true
-                horizontalPadding: Tokens.padding.extraLarge
-                verticalPadding: Tokens.padding.medium
-                onClicked: browseDialog.open()
-
-                FileDialog {
-                    id: browseDialog
-
-                    title: Tr.tr("Select an image")
-                    filterLabel: Tr.tr("Image files")
-                    filters: Images.validImageExtensions
-                    onAccepted: path => {
-                        Wallpapers.setWallpaper(path);
-                        root.nState.closeSubPage();
-                    }
-                }
-            }
-
-            IconTextButton {
                 icon: "upload"
                 text: Tr.tr("Upload")
                 font: Tokens.font.body.large
@@ -62,7 +39,6 @@ PageBase {
                 shapeMorph: true
                 horizontalPadding: Tokens.padding.extraLarge
                 verticalPadding: Tokens.padding.medium
-                type: IconTextButton.Tonal
                 onClicked: uploadDialog.open()
 
                 FileDialog {

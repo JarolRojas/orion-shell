@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-059] 2026-12-13 — Fix Screen Recorder Dying After 3 Seconds Due to SIGPIPE (`orion`)
+- **Requested task:** Fix screen recording from `Super + U` (`Record.qml`) cancelling itself after ~3 seconds even with `intel-media-driver` installed.
+- **Solution summary:**
+  - Updated `services/Recorder.qml` to launch `caelestia record` with `</dev/null >/dev/null 2>&1` so `gpu-screen-recorder` no longer inherits `Quickshell.Io.Process`'s stdout/stderr pipe (which closed after 1 s and killed `gpu-screen-recorder` with `SIGPIPE` when it printed its 3-second `update fps` status line).
+  - Detached `pause` and `stop` via `Quickshell.execDetached` with `/dev/null` redirection so `stop`'s notification action wait never blocks `commandProc`.
+- **Files touched:** `services/Recorder.qml`, `docs/plans/081-fix-recorder-sigpipe.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/081-fix-recorder-sigpipe.md` | `docs/ai-trace.md#t-059` | Commits: `ca7c938f`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests a 5-second recording from `Super + U`, pauses/stops it, and verifies the saved `.mp4` in `~/Videos/Recordings/`.
+
 ## [T-058] 2026-12-13 — Auto-Detect GPU Vendor for VA-API Screen Recording Drivers in `install.sh` (`orion`)
 - **Requested task:** Add VA-API hardware video encoding driver installation to `install.sh` for `gpu-screen-recorder`, detecting GPU vendor dynamically so non-Intel systems don't install Intel drivers.
 - **Solution summary:**

@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-059] 2026-12-13 — Fix Screen Recorder Dying After 3 Seconds Due to SIGPIPE (`orion`) {#t-059}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-059]`) | **Plan:** `docs/plans/081-fix-recorder-sigpipe.md`
+- **Commits (immutable):** `ca7c938f` — `fix(recorder): redirect stdio to /dev/null so gpu-screen-recorder never dies from SIGPIPE`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 22s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/081-fix-recorder-sigpipe.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - `caelestia record` spawns `gpu-screen-recorder` with `start_new_session=True` without redirecting stdio, then exits after `proc.wait(1)`. `Quickshell.Io.Process` closes its stdout/stderr pipes on exit, so the first periodic `gsr info: update fps:` print (~3 s) killed `gpu-screen-recorder` with `SIGPIPE`. Redirecting stdio to `/dev/null` fixes it permanently.
+
 ## [T-058] 2026-12-13 — Auto-Detect GPU Vendor for VA-API Screen Recording Drivers in `install.sh` (`orion`) {#t-058}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-058]`) | **Plan:** `docs/plans/080-install-gpu-vaapi-autodetect.md`
 - **Commits (immutable):** `2c283b84` — `feat(installer): auto-detect GPU vendor for VA-API screen recording drivers`

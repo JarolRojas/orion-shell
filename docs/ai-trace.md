@@ -2,6 +2,15 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-047] 2026-12-13 — Fix Wallpaper `completed` Lifecycle & Multi-Seed Block-Propagation Dissolve (`orion`) {#t-047}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-047]`) | **Plan:** `docs/plans/070-claude-wallpaper-propagation-animation.md`
+- **Commits (immutable):** `9ce8bac0` — `fix(wallpaper): fix completed lifecycle and organic block-propagation transition` (follows `cda8cbf4`, `3c683c6e`)
+- **Execution:** `Claude Master (direct /claude request, sonnet, 75s)` via `./tools/run-coder.sh docs/plans/070-claude-wallpaper-propagation-animation.md --coder claude`.
+- **Technical reasoning & mental model:**
+  - `Wallpapers.current` is empty at `Wallpaper.qml` `Component.onCompleted` because `FileView` reads `path.txt` asynchronously; gating `completed = true` on `if (source)` left `completed === false` permanently, skipping `anim.start()` on every wallpaper change.
+  - Passing `animate: current !== null` into `imgComp.createObject(...)` decouples transition triggering from startup timing, while `80x45` multi-seed (2–3 random origins) + jitter + flickering leading-edge `Canvas` mask (`layer.enabled: slide.masking`, `layer.smooth: false`) gives a crisp digital decomposition wave with zero idle layer cost.
+- **Handoff notes for next AI:** If Qt6 ever skips painting an invisible layer-enabled `Canvas`, switch `dissolveMask` to `visible: true` behind a `ShaderEffectSource { hideSource: true; live: slide.masking }` or `Canvas.Immediate`.
+
 ## [T-046] 2026-12-13 — Fix Canvas Mask Rendering for Organic Block-Propagation Wallpaper Dissolve (`orion`) {#t-046}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-046]`) | **Plan:** `docs/plans/069-fix-canvas-mask-propagation.md`
 - **Commits (immutable):** `3c683c6e` — `fix(wallpaper): render dissolve canvas via ShaderEffectSource sibling so block animation plays`

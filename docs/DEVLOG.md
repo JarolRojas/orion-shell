@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-047] 2026-12-13 — Fix Wallpaper `completed` Lifecycle & Multi-Seed Block-Propagation Dissolve (`orion`)
+- **Requested task:** Escalate to Claude to fix why the organic block-propagation wallpaper transition wasn't playing at all and polish the digital decomposition effect across the screen.
+- **Solution summary:**
+  - Fixed the root cause in `modules/background/Wallpaper.qml`: `completed` was previously only set inside `if (source)` in `Component.onCompleted` (which was false while `path.txt` loaded asynchronously), preventing `anim.start()` from ever running. Replaced with per-slide `animate: current !== null` so the first wallpaper shows immediately and every subsequent change (ASCII toggle, Nexus, Launcher, Random, Upload) animates.
+  - Upgraded the `Canvas` mask to an `80x45` nearest-neighbor grid (`layer.enabled: slide.masking`, `layer.smooth: false`) driven by 2–3 random wave seeds + per-cell noise with a glitching translucent leading front over `920 ms` and zero idle GPU cost.
+- **Files touched:** `modules/background/Wallpaper.qml`, `docs/plans/070-claude-wallpaper-propagation-animation.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/070-claude-wallpaper-propagation-animation.md` | `docs/ai-trace.md#t-047` | Commits: `9ce8bac0` (superseding `cda8cbf4`, `3c683c6e`)
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests `>ascii` and wallpaper switches in Nexus/Launcher to confirm the multi-seed block propagation plays cleanly.
+
 ## [T-046] 2026-12-13 — Fix Canvas Mask Rendering for Organic Block-Propagation Wallpaper Dissolve (`orion`)
 - **Requested task:** Fix the organic block-propagation wallpaper dissolve so the block wave actually renders smoothly instead of popping in abruptly at the end.
 - **Solution summary:**

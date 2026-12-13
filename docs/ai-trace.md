@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-041] 2026-12-13 — Match Orion Glass Transparency & Card-Only Blur on Session ConfirmModal (`orion`) {#t-041}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-041]`) | **Plan:** `docs/plans/062-orion-glass-session-modal.md`
+- **Commits (immutable):** `877cb5d7` — `style(session): match orion glass transparency and card-only blur on confirm modal`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 25s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/062-orion-glass-session-modal.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - Setting the fullscreen backdrop scrim alpha (`0.12`) strictly below Hyprland's `caelestia-blur` threshold (`ignore_alpha = 0.15`) keeps the desktop unblurred while letting Hyprland apply native Kawase blur exclusively to the translucent `Colours.tPalette.m3surface` modal card.
+
 ## [T-040] 2026-12-13 — Polish Session ConfirmModal, Disable Fullscreen Blur & Close on Arch Wiki (`orion`) {#t-040}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-040]`) | **Plans:** `docs/plans/059-polish-session-confirm-modal.md`, `docs/plans/060-close-modal-on-arch-wiki.md`, `docs/plans/061-fix-modal-badge-implicit-size.md`
 - **Commits (immutable):**

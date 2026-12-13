@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-041] 2026-12-13 — Match Orion Glass Transparency & Card-Only Blur on Session ConfirmModal (`orion`)
+- **Requested task:** Match the session confirmation modal surface transparency and frosted-glass blur to the rest of Orion Shell without blurring the entire desktop background.
+- **Solution summary:**
+  - Removed `caelestia-session-confirm-noblur` from `hypr/hyprland.lua` so the modal inherits `caelestia-blur` (`blur = true, ignore_alpha = 0.15`).
+  - Lowered the fullscreen scrim in `modules/session/ConfirmModal.qml` to `alpha = 0.12` (below `ignore_alpha = 0.15` so the desktop stays crisp) while switching the card to `Colours.tPalette.m3surface` and the inner steps card to `Colours.tPalette.m3surfaceContainer` so Hyprland blurs only the translucent modal card using Orion's global transparency setting.
+- **Files touched:** `hypr/hyprland.lua`, `modules/session/ConfirmModal.qml`, `docs/plans/062-orion-glass-session-modal.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/062-orion-glass-session-modal.md` | `docs/ai-trace.md#t-041` | Commits: `877cb5d7`
+- **Verification:** `./tools/check-gates.sh` (pass), `hyprctl reload` (`ok`, 0 configerrors), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User validates the translucent glass look on both normal confirmation and Hibernate diagnostic modals.
+
 ## [T-040] 2026-12-13 — Polish Session ConfirmModal, Disable Fullscreen Blur & Close on Arch Wiki (`orion`)
 - **Requested task:** Remove heavy fullscreen blur behind the session confirmation modal, refine the card visual design, fix button overflow in the Hibernate diagnostic view, and close the modal automatically when clicking Arch Wiki.
 - **Solution summary:**

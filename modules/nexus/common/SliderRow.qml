@@ -60,29 +60,14 @@ ConnectedRect {
                 }
             }
 
-            CustomMouseArea {
-                function onWheel(event: WheelEvent): void {
-                    const step = GlobalConfig.services.audioIncrement;
-                    if (event.angleDelta.y > 0)
-                        root.moved(Math.min(1, root.value + step));
-                    else if (event.angleDelta.y < 0)
-                        root.moved(Math.max(0, root.value - step));
-                }
-
+            StyledSlider {
                 Layout.fillWidth: true
                 implicitHeight: Tokens.padding.medium * 2
 
-                StyledSlider {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: parent.implicitHeight
-
-                    radius: Tokens.rounding.small
-                    value: root.value
-                    enabled: root.enabled
-                    onInteraction: v => root.moved(v)
-                }
+                radius: Tokens.rounding.small
+                value: root.value
+                enabled: root.enabled
+                onInteraction: v => root.moved(v)
             }
         }
     }

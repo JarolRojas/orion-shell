@@ -16,8 +16,11 @@ Item {
     property alias radius: imgWrapper.radius
     property alias imgHeight: imgWrapper.implicitHeight
     property bool fillLabel: true
+    property bool deletable: false
+    property bool confirmingDelete: false
 
     signal clicked
+    signal deleteRequested()
 
     Layout.fillWidth: true
     implicitHeight: layout.implicitHeight
@@ -99,7 +102,62 @@ Item {
     }
 
     StateLayer {
+        id: itemStateLayer
+
         anchors.bottomMargin: root.fillLabel ? 0 : layout.implicitHeight - imgWrapper.implicitHeight
         onClicked: root.clicked()
+    }
+
+    IconButton {
+        id: deleteBtn
+
+        z: 2
+        anchors.top: layout.top
+        anchors.right: layout.right
+        anchors.margins: Tokens.padding.small
+        implicitWidth: 32
+        implicitHeight: 32
+        radius: Tokens.rounding.full
+        icon: root.confirmingDelete ? "delete_forever" : "delete"
+        inactiveColour: root.confirmingDelete ? Colours.palette.m3error : Qt.alpha(Colours.palette.m3surface, 0.82)
+        inactiveOnColour: root.confirmingDelete ? Colours.palette.m3onError : Colours.palette.m3onSurface
+        opacity: root.deletable && (itemStateLayer.containsMouse || deleteBtn.hovered || root.confirmingDelete) ? 1 : 0
+        visible: opacity > 0
+        onClicked: {
+            if (root.confirmingDelete) {
+                confirmResetTimer.stop();
+                root.confirmingDelete = false;
+                root.deleteRequested();
+            } else {
+                root.confirmingDelete = true;
+                confirmResetTimer.restart();
+            }
+        }
+        onHoveredChanged: {
+            if (!hovered && !itemStateLayer.containsMouse)
+                root.confirmingDelete = false;
+        }
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+    }
+
+    Timer {
+        id: confirmResetTimer
+
+        interval: 3000
+        onTriggered: root.confirmingDelete = false
+    }
+
+    Connections {
+        target: itemStateLayer
+
+        function onContainsMouseChanged(): void {
+            if (!itemStateLayer.containsMouse && !deleteBtn.hovered)
+                root.confirmingDelete = false;
+        }
     }
 }

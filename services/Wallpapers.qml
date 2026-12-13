@@ -52,6 +52,18 @@ Searcher {
         importProc.running = true;
     }
 
+    function deleteWallpaper(path: string): void {
+        if (!path)
+            return;
+
+        Quickshell.execDetached(["sh", "-c", "base=$(realpath -- \"$2\") && real=$(realpath -- \"$1\") && case \"$real\" in \"$base\"/*) rm -f -- \"$real\" ;; esac", "_", path, Paths.wallsdir]);
+
+        if (path === root.actualCurrent) {
+            const next = root.list.find(w => w.path !== path);
+            root.setWallpaper(next ? next.path : root.fallback);
+        }
+    }
+
     function preview(path: string): void {
         if (!path)
             return;

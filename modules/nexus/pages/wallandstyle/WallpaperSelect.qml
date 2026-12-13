@@ -152,6 +152,7 @@ PageBase {
                     enabled: modelData
 
                     source: String(modelData?.path ?? "")
+                    deletable: Boolean(modelData && modelData.parentDir === Paths.wallsdir)
                     text: {
                         if (!modelData)
                             return "";
@@ -170,6 +171,10 @@ PageBase {
                             Wallpapers.setWallpaper(modelData.path);
                             root.nState.closeSubPage();
                         }
+                    }
+                    onDeleteRequested: {
+                        if (modelData)
+                            Wallpapers.deleteWallpaper(modelData.path);
                     }
                 }
             }

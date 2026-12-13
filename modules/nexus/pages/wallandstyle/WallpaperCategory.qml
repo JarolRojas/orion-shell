@@ -41,11 +41,16 @@ PageBase {
                 enabled: modelData
 
                 source: String(modelData?.path ?? "")
+                deletable: Boolean(modelData)
                 text: modelData?.name ?? ""
                 onClicked: {
                     Wallpapers.setWallpaper(modelData.path);
                     root.nState.closeSubPage();
                     root.nState.closeSubPage();
+                }
+                onDeleteRequested: {
+                    if (modelData)
+                        Wallpapers.deleteWallpaper(modelData.path);
                 }
             }
         }

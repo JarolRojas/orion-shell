@@ -44,6 +44,14 @@ Searcher {
         Quickshell.execDetached(["caelestia", "wallpaper", "-f", path, ...smartArg]);
     }
 
+    function importWallpaper(path: string): void {
+        if (!path)
+            return;
+
+        importProc.command = ["sh", "-c", "mkdir -p -- \"$2\"; base=$(basename -- \"$1\"); dest=\"$2/$base\"; if [ \"$1\" != \"$dest\" ]; then if [ -e \"$dest\" ]; then dest=\"$2/$(date +%s)-$base\"; fi; cp -- \"$1\" \"$dest\" || exit 1; fi; printf '%s\\n' \"$dest\"", "_", path, Paths.wallsdir];
+        importProc.running = true;
+    }
+
     function preview(path: string): void {
         if (!path)
             return;
@@ -148,6 +156,18 @@ Searcher {
 
             root.previewColourPath = root.previewPath;
             getPreviewColoursProc.running = true;
+        }
+    }
+
+    Process {
+        id: importProc
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const dest = text.trim();
+                if (dest)
+                    root.setWallpaper(dest);
+            }
         }
     }
 

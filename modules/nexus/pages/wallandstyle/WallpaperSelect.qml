@@ -55,6 +55,30 @@ PageBase {
             }
 
             IconTextButton {
+                icon: "upload"
+                text: Tr.tr("Upload")
+                font: Tokens.font.body.large
+                isRound: true
+                shapeMorph: true
+                horizontalPadding: Tokens.padding.extraLarge
+                verticalPadding: Tokens.padding.medium
+                type: IconTextButton.Tonal
+                onClicked: uploadDialog.open()
+
+                FileDialog {
+                    id: uploadDialog
+
+                    title: Tr.tr("Upload a wallpaper")
+                    filterLabel: Tr.tr("Image files")
+                    filters: Images.validImageExtensions
+                    onAccepted: path => {
+                        Wallpapers.importWallpaper(path);
+                        root.nState.closeSubPage();
+                    }
+                }
+            }
+
+            IconTextButton {
                 icon: "shuffle"
                 text: Tr.tr("Random")
                 font: Tokens.font.body.large

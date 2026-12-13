@@ -21,60 +21,71 @@ float hash(vec2 p) {
     return fract(p.x * p.y);
 }
 
+float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float amp = 0.5;
+    mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+    for (int i = 0; i < 3; i++) {
+        v += amp * vnoise(p);
+        p = rot * p * 2.0 + 17.0;
+        amp *= 0.5;
+    }
+    return v;
+}
+
 void main() {
-    // Fine monospace-proportioned character grid (tall cells, ~3:1 like real ASCII glyphs)
-    const vec2 grid = vec2(160.0, 54.0);
-    const float band = 0.22;
+    // Keep the bloom balanced near the screen center
+    vec2 center = mix(vec2(0.5, 0.5), origin1, 0.45);
 
-    vec2 cell = floor(qt_TexCoord0 * grid);
-    vec2 cellUv = (cell + 0.5) / grid;
+    // Aspect-corrected radial distance from the wave origin
+    vec2 delta = (qt_TexCoord0 - center) * vec2(1.7778, 1.0);
+    float r = length(delta);
+    vec2 dir = r > 0.0001 ? delta / r : vec2(1.0, 0.0);
 
-    // Gentle diagonal typing sweep: characters paint line by line across the screen
-    float sweep = cellUv.y * 0.42 + cellUv.x * 0.30;
+    // Organic fluid warp of the wavefront
+    float warp = fbm(delta * 2.6 + vec2(seed * 0.13, -seed * 0.09)) * 0.32 + fbm(delta * 5.2 - progress * 0.6) * 0.10;
+    float field = r * 0.58 + warp;
 
-    // Soft radial ripple from the first origin
-    vec2 aspect = vec2(1.7778, 1.0);
-    float dist = length((cellUv - origin1) * aspect) / 1.6;
+    // Normalized so progress 0 is invisible and 1 is fully settled
+    float p = progress * 1.48 - 0.12;
 
-    // Subtle per-character and per-line organic noise
-    float noise = hash(cell);
-    float lineNoise = hash(vec2(0.0, cell.y) + 13.0);
-    float organic = noise * 0.10 + lineNoise * 0.06;
-
-    // Full-screen threshold spanning [0.0, 0.78]
-    float t = sweep * 0.55 + dist * 0.30 + organic;
-    t = clamp(t, 0.0, 0.78);
-
-    // Scale progress so that 1.0 reaches past every cell's front band
-    float p = progress * (0.78 + band);
-
-    // Stage 1: old wallpaper still visible underneath
-    if (p <= t) {
+    // Soft feathered reveal mask
+    float reveal = smoothstep(-0.10, 0.06, p - field);
+    if (reveal <= 0.001) {
         fragColor = vec4(0.0);
         return;
     }
-
-    // Stage 3: final sharp pixel
-    if (progress >= 1.0 || p >= t + band) {
+    if (progress >= 1.0) {
         fragColor = texture(source, qt_TexCoord0) * qt_Opacity;
         return;
     }
 
-    // Stage 2: active paint front
-    float f = clamp((p - t) / band, 0.0, 1.0);
+    // Silky wavefront ribbon
+    float front = exp(-pow((p - field) / 0.055, 2.0)) * (1.0 - smoothstep(0.85, 1.0, progress));
 
-    // Crisp real texture stays sharp while its glyphs appear
-    vec4 c = texture(source, qt_TexCoord0);
+    // Liquid-glass refraction offset
+    vec2 refractUv = clamp(qt_TexCoord0 - dir * 0.016 * front, 0.001, 0.999);
 
-    // Softly reveal each tall character cell top-to-bottom
-    vec2 local = fract(qt_TexCoord0 * grid);
-    float glyphFill = smoothstep(local.y - 0.35, local.y + 0.15, f * 1.25);
+    // Delicate prismatic chromatic sheen along the wave direction
+    float ca = 0.0045 * front;
+    float cr = texture(source, clamp(refractUv + dir * ca, 0.001, 0.999)).r;
+    vec4 cg = texture(source, refractUv);
+    float cb = texture(source, clamp(refractUv - dir * ca, 0.001, 0.999)).b;
+    vec3 rgb = vec3(cr, cg.g, cb);
 
-    // Smooth alpha fade
-    float a = smoothstep(0.0, 0.85, f) * mix(0.25, 1.0, glyphFill);
+    // Subtle luminous Orion accent rim glow
+    rgb += accentColor.rgb * cg.a * front * 0.28;
 
-    // Delicate phosphor/cursor highlight bell curve
-    float glow = sin(f * 3.14159265) * (1.0 - f);
-
-    fragColor = vec4((c.rgb + accentColor.rgb * c.a * glow * 0.30) * a, c.a * a) * qt_Opacity;
+    fragColor = vec4(rgb * reveal, cg.a * reveal) * qt_Opacity;
 }

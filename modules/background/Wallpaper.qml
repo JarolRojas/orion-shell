@@ -162,13 +162,13 @@ Item {
                 property: "revealProgress"
                 from: 0
                 to: 1
-                duration: 1350
-                easing.type: Easing.InOutSine
+                duration: 1150
+                easing.type: Easing.OutCubic
             }
 
             Timer {
                 running: root.current !== slide && root.current?.status === Image.Ready
-                interval: 1420
+                interval: 1220
                 onTriggered: slide.destroy()
             }
         }

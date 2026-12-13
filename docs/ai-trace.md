@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-053] 2026-12-13 — ASCII Detail Level Slider (4 Levels) & Color/Monochrome Toggle in Nexus (`orion`) {#t-053}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-053]`) | **Plan:** `docs/plans/076-ascii-detail-and-color-controls.md`
+- **Commits (immutable):** `ab15425f` — `feat(nexus): add ascii detail slider and color mode toggle`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 29s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/076-ascii-detail-and-color-controls.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - 4 density tiers (`low` 11×18, `medium` 8×14, `high` 6×10, `ultra` 4×7) map cleanly onto `SliderRow`'s normalized `0..1` range in 3 equal steps, and `Wallpapers.qml`'s existing `Connections` on `OrionConfig.onAsciiDensityChanged` / `onAsciiColorModeChanged` trigger cached regeneration and play the liquid ripple shader automatically.
+
 ## [T-052] 2026-12-13 — Top-Left to Bottom-Right Liquid Ripple & Nexus Transition Speed Slider (`orion`) {#t-052}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-052]`) | **Plan:** `docs/plans/075-diagonal-ripple-and-transition-slider.md`
 - **Commits (immutable):**

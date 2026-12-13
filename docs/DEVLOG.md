@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-053] 2026-12-13 — ASCII Detail Level Slider (4 Levels) & Color/Monochrome Toggle in Nexus (`orion`)
+- **Requested task:** Expose controls in Nexus to raise/lower ASCII wallpaper detail and switch between TrueColor and Monochrome accent mode.
+- **Solution summary:**
+  - Extended `tools/ascii-wallpaper.py` to support 4 detail densities (`low`, `medium`, `high`, `ultra` down to `4x7` cells) and replaced `.getdata()` with `get_flattened_data()` fallback to remove Pillow 14 deprecation warnings.
+  - Updated `services/OrionConfig.qml` to validate and persist all 4 detail levels.
+  - Added `ASCII detail` (`SliderRow`: Low / Medium / High / Ultra) and `ASCII color` (`ToggleRow`: TrueColor vs Monochrome theme accent) in `modules/nexus/pages/WallpaperAndStyle.qml` (visible when ASCII mode is active).
+- **Files touched:** `tools/ascii-wallpaper.py`, `services/OrionConfig.qml`, `modules/nexus/pages/WallpaperAndStyle.qml`, `docs/plans/076-ascii-detail-and-color-controls.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/076-ascii-detail-and-color-controls.md` | `docs/ai-trace.md#t-053` | Commits: `ab15425f`
+- **Verification:** `python3 tools/ascii-wallpaper.py --density ultra --color mono` (pass, 0 warnings), `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests the `ASCII detail` slider and `ASCII color` toggle in Nexus and confirms if ready to push to GitHub.
+
 ## [T-052] 2026-12-13 — Top-Left to Bottom-Right Liquid Ripple & Nexus Transition Speed Slider (`orion`)
 - **Requested task:** Anchor the liquid holographic wallpaper ripple to expand from top-left to bottom-right, make it slower by default, and expose a configurable speed slider in Nexus.
 - **Solution summary:**

@@ -1,10 +1,12 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Caelestia
 import Caelestia.Config
 import Caelestia.Services
 import qs.components
+import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.utils
@@ -81,13 +83,13 @@ Loader {
                             anchors.centerIn: parent
                             text: SessionModal.hibernateBlocked ? "warning" : SessionModal.icon
                             color: SessionModal.hibernateBlocked ? Colours.palette.m3error : Colours.palette.m3primary
-                            font: Tokens.font.icon.builders.large.build()
+                            fontStyle: Tokens.font.icon.large
                         }
                     }
 
                     Column {
                         width: parent.width - iconBadge.width - parent.spacing
-                        anchors.verticalCenter: iconBadge.verticalCenter
+                        anchors.verticalCenter: parent.verticalCenter
                         spacing: Tokens.spacing.small
 
                         StyledText {
@@ -160,7 +162,7 @@ Loader {
                     }
                 }
 
-                Row {
+                RowLayout {
                     width: parent.width
                     visible: SessionModal.hibernateBlocked
                     spacing: Tokens.spacing.small
@@ -178,8 +180,7 @@ Loader {
                         onClicked: SessionModal.openArchWiki()
                     }
                     Item {
-                        width: Tokens.spacing.small
-                        height: 1
+                        Layout.fillWidth: true
                     }
                     TextButton {
                         text: qsTr("Hibernate anyway")
@@ -193,14 +194,13 @@ Loader {
                     }
                 }
 
-                Row {
+                RowLayout {
                     width: parent.width
                     visible: !SessionModal.hibernateBlocked
                     spacing: Tokens.spacing.small
 
                     Item {
-                        width: parent.width - cancelButton.implicitWidth - confirmButton.implicitWidth - parent.spacing * 2
-                        height: 1
+                        Layout.fillWidth: true
                     }
                     TextButton {
                         id: cancelButton

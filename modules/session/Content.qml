@@ -24,6 +24,7 @@ Column {
 
         icon: Config.session.icons.logout
         command: Config.session.commands.logout
+        labelText: qsTr("Log out")
 
         KeyNavigation.down: shutdown
 
@@ -44,6 +45,7 @@ Column {
 
         icon: Config.session.icons.shutdown
         command: Config.session.commands.shutdown
+        labelText: qsTr("Shut down")
 
         KeyNavigation.up: logout
         KeyNavigation.down: hibernate
@@ -66,6 +68,7 @@ Column {
 
         icon: Config.session.icons.hibernate
         command: Config.session.commands.hibernate
+        labelText: qsTr("Hibernate")
 
         KeyNavigation.up: shutdown
         KeyNavigation.down: reboot
@@ -76,6 +79,7 @@ Column {
 
         icon: Config.session.icons.reboot
         command: Config.session.commands.reboot
+        labelText: qsTr("Reboot")
 
         KeyNavigation.up: hibernate
     }
@@ -84,6 +88,7 @@ Column {
         id: button
 
         required property list<string> command
+        required property string labelText
 
         function exec(): void {
             if (!SessionManager.exec(command))
@@ -122,6 +127,46 @@ Column {
                     KeyNavigation.up.focus = true;
                     event.accepted = true;
                 }
+            }
+        }
+
+        StyledRect {
+            id: labelPill
+
+            readonly property real targetWidth: labelContent.implicitWidth + Tokens.padding.large * 2
+            readonly property real gap: Tokens.spacing.medium
+
+            anchors.verticalCenter: parent.verticalCenter
+            x: OrionConfig.barOnRight ? button.width + gap : -width - gap
+            width: button.hovered ? targetWidth : 0
+            height: labelContent.implicitHeight + Tokens.padding.small * 2
+            radius: Tokens.rounding.full
+            color: Colours.tPalette.m3surfaceContainerHigh
+            opacity: button.hovered ? 1 : 0
+            visible: opacity > 0 && width > 1
+            clip: true
+            z: 10
+
+            Behavior on width {
+                Anim {
+                    type: Anim.FastSpatial
+                }
+            }
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
+
+            StyledText {
+                id: labelContent
+
+                anchors.verticalCenter: parent.verticalCenter
+                x: OrionConfig.barOnRight ? Tokens.padding.large : parent.width - width - Tokens.padding.large
+                text: button.labelText
+                color: Colours.palette.m3onSurface
+                font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
             }
         }
     }

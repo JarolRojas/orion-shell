@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-056] 2026-12-13 — Horizontal-Only Scroll Adjustment on Nexus `SliderRow` (`orion`)
+- **Requested task:** Allow adjusting Nexus sliders with horizontal scroll (touchpad 2-finger horizontal swipe / horizontal wheel) while keeping vertical scroll dedicated strictly to page scrolling.
+- **Solution summary:**
+  - Added a `WheelHandler` inside `StyledSlider` in `modules/nexus/common/SliderRow.qml` that explicitly rejects vertical-dominant wheel events (`event.accepted = false`) and applies proportional horizontal deltas (`(dx / 120) * GlobalConfig.services.audioIncrement`) clamped to `[0, 1]`.
+- **Files touched:** `modules/nexus/common/SliderRow.qml`, `docs/plans/079-horizontal-scroll-on-nexus-sliders.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/079-horizontal-scroll-on-nexus-sliders.md` | `docs/ai-trace.md#t-056` | Commits: `5b6f8004`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests vertical vs horizontal scrolling over sliders in Nexus.
+
 ## [T-055] 2026-12-13 — Disable Wheel Capture on Nexus `SliderRow` (`orion`)
 - **Requested task:** Prevent mouse wheel / touchpad scrolling from accidentally modifying sliders while scrolling down Nexus settings pages.
 - **Solution summary:**

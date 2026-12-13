@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-056] 2026-12-13 — Horizontal-Only Scroll Adjustment on Nexus `SliderRow` (`orion`) {#t-056}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-056]`) | **Plan:** `docs/plans/079-horizontal-scroll-on-nexus-sliders.md`
+- **Commits (immutable):** `5b6f8004` — `feat(nexus): allow horizontal-only scroll adjustment on SliderRow`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 27s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/079-horizontal-scroll-on-nexus-sliders.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - `WheelHandler` inspects `|angleDelta.x| > |angleDelta.y|` before accepting, keeping vertical page scrolling 100% untouched while scaling horizontal deltas by `dx / 120` so touchpad two-finger horizontal swipes feel smooth and continuous.
+
 ## [T-055] 2026-12-13 — Disable Wheel Capture on Nexus `SliderRow` (`orion`) {#t-055}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-055]`) | **Plan:** `docs/plans/078-disable-slider-wheel-in-nexus.md`
 - **Commits (immutable):** `9bcb9e01` — `fix(nexus): disable wheel adjustment on SliderRow so page scrolling never alters settings`

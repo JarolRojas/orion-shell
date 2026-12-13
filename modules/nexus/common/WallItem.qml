@@ -112,8 +112,8 @@ Item {
         id: deleteBtn
 
         z: 2
-        anchors.top: layout.top
-        anchors.right: layout.right
+        anchors.top: imgWrapper.top
+        anchors.right: imgWrapper.right
         anchors.margins: Tokens.padding.small
         implicitWidth: 32
         implicitHeight: 32

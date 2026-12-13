@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-052] 2026-12-13 — Top-Left to Bottom-Right Liquid Ripple & Nexus Transition Speed Slider (`orion`)
+- **Requested task:** Anchor the liquid holographic wallpaper ripple to expand from top-left to bottom-right, make it slower by default, and expose a configurable speed slider in Nexus.
+- **Solution summary:**
+  - Updated `assets/shaders/wallpaper_dissolve.frag` (and recompiled `assets/shaders/wallpaper_dissolve.frag.qsb` atomically) to expand diagonally from `(0, 0)` (top-left) to `(1, 1)` (bottom-right) with aspect-normalized distance (`length(delta) / 2.04`) and organic FBM fluid warp.
+  - Persisted `wallpaperTransitionMs` (default `2400 ms`, clamped `400..4400 ms`) in `services/OrionConfig.qml`, wired `modules/background/Wallpaper.qml` to `OrionConfig.wallpaperTransitionMs` (`Easing.InOutSine`, cleanup `+100 ms`), and added the `Wallpaper transition` `SliderRow` (`0.4s` – `4.4s`) in `modules/nexus/pages/WallpaperAndStyle.qml`.
+- **Files touched:** `assets/shaders/wallpaper_dissolve.frag`, `assets/shaders/wallpaper_dissolve.frag.qsb`, `services/OrionConfig.qml`, `modules/background/Wallpaper.qml`, `modules/nexus/pages/WallpaperAndStyle.qml`, `docs/plans/075-diagonal-ripple-and-transition-slider.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/075-diagonal-ripple-and-transition-slider.md` | `docs/ai-trace.md#t-052` | Commits: `1e5f2b00`, `ba2ea21e`
+- **Verification:** `/usr/lib/qt6/bin/qsb` compile OK, `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests the top-left to bottom-right wave and adjusts speed in Nexus (`Wallpaper & style -> Wallpaper transition`).
+
 ## [T-051] 2026-12-13 — Slow Liquid Holographic Ripple Transition to 1750 ms (`orion`)
 - **Requested task:** Slow down the liquid holographic wallpaper ripple transition slightly for a more cinematic feel.
 - **Solution summary:**

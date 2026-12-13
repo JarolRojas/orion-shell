@@ -2,6 +2,15 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-052] 2026-12-13 — Top-Left to Bottom-Right Liquid Ripple & Nexus Transition Speed Slider (`orion`) {#t-052}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-052]`) | **Plan:** `docs/plans/075-diagonal-ripple-and-transition-slider.md`
+- **Commits (immutable):**
+  - `1e5f2b00` — `feat(wallpaper): expand liquid ripple top-left to bottom-right and add Nexus speed slider`
+  - `ba2ea21e` — `build(wallpaper): recompile top-left to bottom-right liquid ripple qsb`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 34s, 0 Claude tokens)` for `.frag` + QML; `agy` compiled `.frag.qsb` atomically and reloaded shell.
+- **Technical reasoning & mental model:**
+  - Anchoring `delta = qt_TexCoord0 * vec2(1.7778, 1.0)` with `r = length(delta) / 2.04` starts the liquid wave cleanly at top-left `(0, 0)` and sweeps diagonally past bottom-right `(1, 1)` over `OrionConfig.wallpaperTransitionMs` (`2400 ms` default, `400..4400 ms` in Nexus).
+
 ## [T-051] 2026-12-13 — Slow Liquid Holographic Ripple Transition to 1750 ms (`orion`) {#t-051}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-051]`) | **Plan:** `docs/plans/074-slower-liquid-ripple-duration.md`
 - **Commits (immutable):** `ced92312` — `style(wallpaper): slow liquid ripple transition to 1750ms`

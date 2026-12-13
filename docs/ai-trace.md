@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-055] 2026-12-13 — Disable Wheel Capture on Nexus `SliderRow` (`orion`) {#t-055}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-055]`) | **Plan:** `docs/plans/078-disable-slider-wheel-in-nexus.md`
+- **Commits (immutable):** `9bcb9e01` — `fix(nexus): disable wheel adjustment on SliderRow so page scrolling never alters settings`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 22s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/078-disable-slider-wheel-in-nexus.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - `SliderRow` was the only Nexus setting row intercepting wheel events via `CustomMouseArea.onWheel`; removing that wrapper restores safe page scrolling across all Nexus pages.
+
 ## [T-054] 2026-12-13 — Organize Nexus Wallpaper & Style Page Into Clear Sections (`orion`) {#t-054}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-054]`) | **Plan:** `docs/plans/077-organize-nexus-wallpaper-style-page.md`
 - **Commits (immutable):** `f78d42ef` — `style(nexus): organize wallpaper and style settings into clear sections`

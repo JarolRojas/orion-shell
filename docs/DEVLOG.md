@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-055] 2026-12-13 — Disable Wheel Capture on Nexus `SliderRow` (`orion`)
+- **Requested task:** Prevent mouse wheel / touchpad scrolling from accidentally modifying sliders while scrolling down Nexus settings pages.
+- **Solution summary:**
+  - Removed the `CustomMouseArea` wheel wrapper from `modules/nexus/common/SliderRow.qml` and placed `StyledSlider` directly in the `ColumnLayout`, so drag/click still adjusts sliders while scroll events pass cleanly to the page scroll view.
+- **Files touched:** `modules/nexus/common/SliderRow.qml`, `docs/plans/078-disable-slider-wheel-in-nexus.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/078-disable-slider-wheel-in-nexus.md` | `docs/ai-trace.md#t-055` | Commits: `9bcb9e01`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User verifies smooth page scrolling over sliders in Nexus.
+
 ## [T-054] 2026-12-13 — Organize Nexus Wallpaper & Style Page Into Clear Sections (`orion`)
 - **Requested task:** Reorganize the flat, cluttered `Wallpaper & style` page in Nexus into clear, intuitive sections for new users.
 - **Solution summary:**

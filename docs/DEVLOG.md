@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-048] 2026-12-13 — GPU `ShaderEffect` (`.qsb`) Block-Decomposition Wallpaper Wave & WallItem Anchor Fix (`orion`)
+- **Requested task:** Fix the non-rendering invisible `Canvas` wallpaper animation by moving to a real GPU fragment shader (`ShaderEffect` + compiled `.frag.qsb`) that visibly propagates an organic digital block-decomposition wave across the screen on all wallpaper/ASCII switches.
+- **Solution summary:**
+  - Created `assets/shaders/wallpaper_dissolve.frag` (`#version 440` Qt 6.12 `std140` fragment shader) and compiled `assets/shaders/wallpaper_dissolve.frag.qsb` with `/usr/lib/qt6/bin/qsb` (`6.12.1`): `96x54` digital block grid, dual random origins, cluster + per-cell hash noise, active decomposition front with horizontal RGB split, scanline flicker, and `m3primary` accent edge glow.
+  - Replaced `Canvas` + `MultiEffect` in `modules/background/Wallpaper.qml` with `layer.effect: ShaderEffect` active strictly during `slide.masking` (`revealProgress < 1`, `0%` idle GPU cost).
+  - Fixed `deleteBtn` anchor warning in `modules/nexus/common/WallItem.qml` (`parent.top` / `parent.right` instead of non-sibling `imgWrapper`).
+- **Files touched:** `assets/shaders/wallpaper_dissolve.frag`, `assets/shaders/wallpaper_dissolve.frag.qsb`, `modules/background/Wallpaper.qml`, `modules/nexus/common/WallItem.qml`, `docs/plans/071-claude-gpu-shader-wallpaper-dissolve.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/071-claude-gpu-shader-wallpaper-dissolve.md` | `docs/ai-trace.md#t-048` | Commits: `1626fb28` (superseding `9ce8bac0`, `3c683c6e`, `cda8cbf4`)
+- **Verification:** `/usr/lib/qt6/bin/qsb` compile OK, `./tools/check-gates.sh` (pass: 59 QML, 5 bash, 2 Lua), `caelestia shell -r -d` (`Configuration Loaded`, 0 warnings/errors), live 10-frame PPM capture verified multi-frame GPU wave propagation (`5 -> 11625 -> 4924 -> 0` px across top wallpaper strip).
+- **Next step:** User views the GPU block-decomposition wave on an empty desktop or when toggling `>ascii` / changing wallpapers.
+
 ## [T-047] 2026-12-13 — Fix Wallpaper `completed` Lifecycle & Multi-Seed Block-Propagation Dissolve (`orion`)
 - **Requested task:** Escalate to Claude to fix why the organic block-propagation wallpaper transition wasn't playing at all and polish the digital decomposition effect across the screen.
 - **Solution summary:**

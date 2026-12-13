@@ -2,6 +2,14 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-048] 2026-12-13 — GPU `ShaderEffect` (`.qsb`) Block-Decomposition Wallpaper Wave & WallItem Anchor Fix (`orion`) {#t-048}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-048]`) | **Plan:** `docs/plans/071-claude-gpu-shader-wallpaper-dissolve.md`
+- **Commits (immutable):** `1626fb28` — `feat(wallpaper): replace canvas mask with GPU qsb ShaderEffect block-decomposition wave` (supersedes `9ce8bac0`, `3c683c6e`, `cda8cbf4`)
+- **Execution:** `Claude Master (direct /claude request, sonnet, 54s)` wrote `.frag` + QML edits; `agy` compiled `.frag.qsb` via `/usr/lib/qt6/bin/qsb 6.12.1`, ran gates, committed `1626fb28`, and verified multi-frame live GPU propagation via 10-frame PPM capture.
+- **Technical reasoning & mental model:**
+  - `QQuickCanvasItem` in Qt 6 skips `onPaint()` when `visible: false`, so invisible `Canvas` masks never rendered intermediate frames. Replacing `Canvas` + `MultiEffect` with a compiled Qt 6.12 RHI `ShaderEffect` (`assets/shaders/wallpaper_dissolve.frag.qsb`) renders the `96x54` digital decomposition wave natively on the GPU at full refresh rate and disables `layer.enabled` once `revealProgress === 1`.
+  - Note for future shader edits: always compile `.frag.qsb` BEFORE saving QML referencing it when `settings.watchFiles: true` is active in Quickshell, otherwise live auto-reload briefly attempts to load a missing `.qsb`.
+
 ## [T-047] 2026-12-13 — Fix Wallpaper `completed` Lifecycle & Multi-Seed Block-Propagation Dissolve (`orion`) {#t-047}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-047]`) | **Plan:** `docs/plans/070-claude-wallpaper-propagation-animation.md`
 - **Commits (immutable):** `9ce8bac0` — `fix(wallpaper): fix completed lifecycle and organic block-propagation transition` (follows `cda8cbf4`, `3c683c6e`)

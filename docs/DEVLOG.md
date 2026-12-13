@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-054] 2026-12-13 — Organize Nexus Wallpaper & Style Page Into Clear Sections (`orion`)
+- **Requested task:** Reorganize the flat, cluttered `Wallpaper & style` page in Nexus into clear, intuitive sections for new users.
+- **Solution summary:**
+  - Grouped `modules/nexus/pages/WallpaperAndStyle.qml` into 4 cleanly separated `SectionHeader` card groups (`Wallpaper`, `ASCII art`, `Appearance & glass`, `Window layout`) with dynamic `first`/`last` rounded caps and conditional hiding of the `ASCII art` header when wallpapers are disabled.
+- **Files touched:** `modules/nexus/pages/WallpaperAndStyle.qml`, `docs/plans/077-organize-nexus-wallpaper-style-page.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/077-organize-nexus-wallpaper-style-page.md` | `docs/ai-trace.md#t-054` | Commits: `f78d42ef`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User reviews the reorganized `Wallpaper & style` page in Nexus.
+
 ## [T-053] 2026-12-13 — ASCII Detail Level Slider (4 Levels) & Color/Monochrome Toggle in Nexus (`orion`)
 - **Requested task:** Expose controls in Nexus to raise/lower ASCII wallpaper detail and switch between TrueColor and Monochrome accent mode.
 - **Solution summary:**

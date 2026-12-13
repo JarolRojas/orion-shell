@@ -25,6 +25,11 @@ Column {
         icon: Config.session.icons.logout
         command: Config.session.commands.logout
         labelText: qsTr("Log out")
+        actionId: "logout"
+        modalTitle: qsTr("Log out?")
+        modalDescription: qsTr("Your current session will be closed.")
+        confirmLabel: qsTr("Log out")
+        destructive: false
 
         KeyNavigation.down: shutdown
 
@@ -46,6 +51,11 @@ Column {
         icon: Config.session.icons.shutdown
         command: Config.session.commands.shutdown
         labelText: qsTr("Shut down")
+        actionId: "shutdown"
+        modalTitle: qsTr("Shut down?")
+        modalDescription: qsTr("The system will power off.")
+        confirmLabel: qsTr("Shut down")
+        destructive: true
 
         KeyNavigation.up: logout
         KeyNavigation.down: hibernate
@@ -69,6 +79,11 @@ Column {
         icon: Config.session.icons.hibernate
         command: Config.session.commands.hibernate
         labelText: qsTr("Hibernate")
+        actionId: "hibernate"
+        modalTitle: qsTr("Hibernate?")
+        modalDescription: qsTr("The system will save its state to swap and power off.")
+        confirmLabel: qsTr("Hibernate")
+        destructive: false
 
         KeyNavigation.up: shutdown
         KeyNavigation.down: reboot
@@ -80,6 +95,11 @@ Column {
         icon: Config.session.icons.reboot
         command: Config.session.commands.reboot
         labelText: qsTr("Reboot")
+        actionId: "reboot"
+        modalTitle: qsTr("Reboot?")
+        modalDescription: qsTr("The system will restart.")
+        confirmLabel: qsTr("Reboot")
+        destructive: true
 
         KeyNavigation.up: hibernate
     }
@@ -89,10 +109,15 @@ Column {
 
         required property list<string> command
         required property string labelText
+        required property string actionId
+        required property string modalTitle
+        required property string modalDescription
+        required property string confirmLabel
+        required property bool destructive
 
         function exec(): void {
-            if (!SessionManager.exec(command))
-                Quickshell.execDetached(command);
+            root.screenState.session = false;
+            SessionModal.requestAction(actionId, modalTitle, modalDescription, icon, confirmLabel, destructive, command);
         }
 
         implicitWidth: Tokens.sizes.session.button

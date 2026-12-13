@@ -9,6 +9,7 @@ import "modules/drawers"
 import "modules/background"
 import "modules/areapicker"
 import "modules/lock"
+import "modules/session" as Session
 import QtQuick
 import Quickshell
 import qs.services
@@ -29,6 +30,7 @@ ShellRoot {
 
     Background {}
     Drawers {}
+    Session.ConfirmModal {}
     AreaPicker {}
     Lock {
         id: lock

@@ -63,6 +63,7 @@ Singleton {
 
     function openArchWiki(): void {
         Quickshell.execDetached(["xdg-open", "https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate#Hibernation"]);
+        close();
     }
 
     Process {

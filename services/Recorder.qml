@@ -51,14 +51,14 @@ Singleton {
             const running = code === 0;
 
             if (running && root.needsStop) {
-                commandProc.exec(["caelestia", "record"]);
+                Quickshell.execDetached(["sh", "-c", "exec caelestia record </dev/null >/dev/null 2>&1"]);
                 props.running = false;
                 props.paused = false;
             } else if (running && root.needsPause) {
-                commandProc.exec(["caelestia", "record", "-p"]);
+                Quickshell.execDetached(["sh", "-c", "exec caelestia record -p </dev/null >/dev/null 2>&1"]);
                 props.paused = !props.paused;
             } else if (!running && root.needsStart) {
-                commandProc.exec(["caelestia", "record", ...root.startArgs]);
+                commandProc.exec(["sh", "-c", "exec caelestia record \"$@\" </dev/null >/dev/null 2>&1", "_", ...root.startArgs]);
                 props.running = true;
                 props.paused = false;
                 props.elapsed = 0;

@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-042] 2026-12-13 — Upload Custom Wallpapers from Nexus (`orion`)
+- **Requested task:** Re-add the ability to upload/import custom image wallpapers from Nexus into the local wallpapers library without video wallpaper complexity.
+- **Solution summary:**
+  - Added `importWallpaper(path)` and `importProc` (`Process` + `StdioCollector`) in `services/Wallpapers.qml` to copy any picked image into `Paths.wallsdir` (avoiding overwrites with a timestamp prefix if the filename exists) and apply the copied wallpaper immediately.
+  - Added an `Upload` tonal `IconTextButton` with Orion's native `FileDialog` (filtered to `Images.validImageExtensions`) between `Browse` and `Random` in `modules/nexus/pages/wallandstyle/WallpaperSelect.qml`.
+- **Files touched:** `services/Wallpapers.qml`, `modules/nexus/pages/wallandstyle/WallpaperSelect.qml`, `docs/plans/063-nexus-upload-wallpaper.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/063-nexus-upload-wallpaper.md` | `docs/ai-trace.md#t-042` | Commits: `85b22f8c`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User opens Nexus -> Wallpaper & style -> Wallpapers and tests uploading an image.
+
 ## [T-041] 2026-12-13 — Match Orion Glass Transparency & Card-Only Blur on Session ConfirmModal (`orion`)
 - **Requested task:** Match the session confirmation modal surface transparency and frosted-glass blur to the rest of Orion Shell without blurring the entire desktop background.
 - **Solution summary:**

@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-042] 2026-12-13 — Upload Custom Wallpapers from Nexus (`orion`) {#t-042}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-042]`) | **Plan:** `docs/plans/063-nexus-upload-wallpaper.md`
+- **Commits (immutable):** `85b22f8c` — `feat(nexus): add upload wallpaper button to import images into library`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 26s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/063-nexus-upload-wallpaper.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - Uses positional arguments in `sh -c` (`cp -- "$1" "$dest"`) to safely handle spaces/special characters in filenames without shell interpolation; `FileSystemModel` in `services/Wallpapers.qml` automatically picks up the copied file in `Paths.wallsdir`.
+
 ## [T-041] 2026-12-13 — Match Orion Glass Transparency & Card-Only Blur on Session ConfirmModal (`orion`) {#t-041}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-041]`) | **Plan:** `docs/plans/062-orion-glass-session-modal.md`
 - **Commits (immutable):** `877cb5d7` — `style(session): match orion glass transparency and card-only blur on confirm modal`

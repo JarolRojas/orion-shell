@@ -27,6 +27,9 @@ Singleton {
     property var customMediaGifs: []
     property int mediaGifRev: 0
     property bool showMediaLyrics: true
+    property bool asciiWallpaper: false
+    property string asciiDensity: "high"
+    property string asciiColorMode: "truecolor"
 
     readonly property int defaultClipboardMaxItems: 50
     property bool clipboardEnabled: true
@@ -207,6 +210,29 @@ Singleton {
         setShowMediaLyrics(!root.showMediaLyrics);
     }
 
+    function setAsciiWallpaper(enabled: bool): void {
+        root.asciiWallpaper = enabled;
+        root.save();
+    }
+
+    function toggleAsciiWallpaper(): void {
+        setAsciiWallpaper(!root.asciiWallpaper);
+    }
+
+    function setAsciiDensity(density: string): void {
+        if (density !== "high" && density !== "medium")
+            return;
+        root.asciiDensity = density;
+        root.save();
+    }
+
+    function setAsciiColorMode(mode: string): void {
+        if (mode !== "truecolor" && mode !== "mono")
+            return;
+        root.asciiColorMode = mode;
+        root.save();
+    }
+
     function setClipboardEnabled(enabled: bool): void {
         root.clipboardEnabled = enabled;
         root.save();
@@ -263,6 +289,9 @@ Singleton {
             trayHiddenIds: root.trayHiddenIds,
             customMediaGifs: root.customMediaGifs,
             showMediaLyrics: root.showMediaLyrics,
+            asciiWallpaper: root.asciiWallpaper,
+            asciiDensity: root.asciiDensity,
+            asciiColorMode: root.asciiColorMode,
             clipboard: {
                 enabled: root.clipboardEnabled,
                 showInBar: root.clipboardShowInBar,
@@ -308,6 +337,12 @@ Singleton {
                     root.customMediaGifs = data.customMediaGifs.filter(i => typeof i === "string");
                 if (data && typeof data.showMediaLyrics === "boolean")
                     root.showMediaLyrics = data.showMediaLyrics;
+                if (data && typeof data.asciiWallpaper === "boolean")
+                    root.asciiWallpaper = data.asciiWallpaper;
+                if (data && (data.asciiDensity === "high" || data.asciiDensity === "medium"))
+                    root.asciiDensity = data.asciiDensity;
+                if (data && (data.asciiColorMode === "truecolor" || data.asciiColorMode === "mono"))
+                    root.asciiColorMode = data.asciiColorMode;
                 const clipboard = data && data.clipboard;
                 if (clipboard && typeof clipboard === "object") {
                     if (typeof clipboard.enabled === "boolean")

@@ -16,7 +16,9 @@ Searcher {
     readonly property string fallback: Quickshell.shellPath("assets/wallpaper.webp")
 
     property bool showPreview: false
-    readonly property string current: showPreview ? previewPath : actualCurrent
+    readonly property string current: showPreview ? previewPath : (OrionConfig.asciiWallpaper && asciiCachePath ? asciiCachePath : actualCurrent)
+    property string asciiCachePath: ""
+    property bool asciiGenerating: false
     property string previewPath
     property string actualCurrent
     property bool previewColourLock
@@ -64,6 +66,32 @@ Searcher {
         }
     }
 
+    function refreshAscii(): void {
+        if (!OrionConfig.asciiWallpaper || !actualCurrent) {
+            asciiGenerating = false;
+            return;
+        }
+
+        if (asciiProc.running)
+            asciiProc.running = false;
+        asciiGenerating = true;
+        asciiProc.command = [
+            "python3", Quickshell.shellPath("tools/ascii-wallpaper.py"),
+            "--input", actualCurrent,
+            "--cache-dir", `${Paths.cache}/ascii-wallpapers`,
+            "--density", OrionConfig.asciiDensity,
+            "--color", OrionConfig.asciiColorMode,
+            "--accent", String(Colours.palette.m3primary)
+        ];
+        asciiProc.running = true;
+    }
+
+    function toggleAscii(): void {
+        OrionConfig.toggleAsciiWallpaper();
+    }
+
+    onActualCurrentChanged: refreshAscii()
+
     function preview(path: string): void {
         if (!path)
             return;
@@ -108,6 +136,27 @@ Searcher {
             forward: false
         })
 
+    Connections {
+        target: OrionConfig
+
+        function onAsciiWallpaperChanged(): void {
+            root.refreshAscii();
+        }
+
+        function onAsciiDensityChanged(): void {
+            root.refreshAscii();
+        }
+
+        function onAsciiColorModeChanged(): void {
+            root.refreshAscii();
+        }
+
+        function onLoadedChanged(): void {
+            if (OrionConfig.loaded)
+                root.refreshAscii();
+        }
+    }
+
     IpcHandler {
         function get(): string {
             return root.actualCurrent;
@@ -119,6 +168,10 @@ Searcher {
 
         function list(): string {
             return root.list.map(w => w.path).join("\n");
+        }
+
+        function toggleAscii(): void {
+            root.toggleAscii();
         }
 
         target: "wallpaper"
@@ -168,6 +221,19 @@ Searcher {
 
             root.previewColourPath = root.previewPath;
             getPreviewColoursProc.running = true;
+        }
+    }
+
+    Process {
+        id: asciiProc
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = text.trim();
+                if (out)
+                    root.asciiCachePath = out;
+                root.asciiGenerating = false;
+            }
         }
     }
 

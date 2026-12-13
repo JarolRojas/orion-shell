@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Caelestia.Config
 import Caelestia.I18n
 import qs.components
@@ -115,6 +114,9 @@ Item {
             property real revealProgress: animate ? 0 : 1
             readonly property bool masking: animate && revealProgress < 1
             property bool started: false
+            readonly property real seed: Math.random() * 100
+            readonly property vector2d origin1: Qt.vector2d(Math.random(), Math.random())
+            readonly property vector2d origin2: Qt.vector2d(Math.random(), Math.random())
 
             anchors.fill: parent
 
@@ -122,82 +124,10 @@ Item {
                 if (started || img.status !== Image.Ready)
                     return;
                 started = true;
-                if (animate) {
-                    dissolveMask.requestPaint();
+                if (animate)
                     anim.start();
-                } else {
-                    img.opacity = 1;
+                else
                     revealProgress = 1;
-                }
-            }
-
-            onRevealProgressChanged: {
-                if (masking)
-                    dissolveMask.requestPaint();
-            }
-
-            Canvas {
-                id: dissolveMask
-
-                readonly property int cols: 80
-                readonly property int rows: 45
-                property var thresholds: []
-
-                // Documented MultiEffect mask source: invisible, layer-enabled item
-                visible: false
-                layer.enabled: slide.masking
-                layer.smooth: false
-                smooth: false
-                width: cols
-                height: rows
-
-                Component.onCompleted: {
-                    const arr = [];
-                    const seed = Math.random() * 1000;
-                    // Multi-seed radial wave plus per-cell jitter
-                    const seeds = [];
-                    const n = 2 + Math.floor(Math.random() * 2);
-                    for (let i = 0; i < n; i++)
-                        seeds.push([Math.random(), Math.random()]);
-                    for (let y = 0; y < rows; y++) {
-                        for (let x = 0; x < cols; x++) {
-                            let d = 9;
-                            for (const sd of seeds)
-                                d = Math.min(d, Math.hypot((x / cols - sd[0]) * 1.78, y / rows - sd[1]));
-                            const s = Math.sin(x * 127.1 + y * 311.7 + seed) * 43758.5453;
-                            const noise = s - Math.floor(s);
-                            arr.push(Math.min(0.9, d / 1.9) * 0.66 + noise * 0.3);
-                        }
-                    }
-                    thresholds = arr;
-                    requestPaint();
-                }
-
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.reset();
-                    const p = slide.revealProgress;
-                    const arr = thresholds;
-                    if (p <= 0 || !arr || arr.length !== cols * rows)
-                        return;
-                    if (p >= 1) {
-                        ctx.fillStyle = "#ffffff";
-                        ctx.fillRect(0, 0, cols, rows);
-                        return;
-                    }
-                    // Solid cells behind the front, then a glitching translucent front
-                    ctx.fillStyle = "#ffffff";
-                    for (let i = 0; i < arr.length; i++) {
-                        if (p >= arr[i] + 0.1)
-                            ctx.fillRect(i % cols, Math.floor(i / cols), 1, 1);
-                    }
-                    ctx.fillStyle = "rgba(255,255,255,0.5)";
-                    for (let i = 0; i < arr.length; i++) {
-                        const t = arr[i];
-                        if (p >= t && p < t + 0.1 && Math.random() > 0.3)
-                            ctx.fillRect(i % cols, Math.floor(i / cols), 1, 1);
-                    }
-                }
             }
 
             CachingImage {
@@ -206,14 +136,18 @@ Item {
                 anchors.fill: parent
 
                 path: slide.path
-                opacity: slide.animate ? 0 : 1
+                opacity: 1
 
                 layer.enabled: slide.masking
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: dissolveMask
-                    maskThresholdMin: 0.0
-                    maskSpreadAtMin: 0.05
+                layer.effect: ShaderEffect {
+                    property variant source
+                    property real progress: slide.revealProgress
+                    property real seed: slide.seed
+                    property vector2d origin1: slide.origin1
+                    property vector2d origin2: slide.origin2
+                    property color accentColor: Colours.palette.m3primary
+
+                    fragmentShader: Qt.resolvedUrl("../../assets/shaders/wallpaper_dissolve.frag.qsb")
                 }
 
                 onStatusChanged: slide.tryStart()
@@ -221,31 +155,20 @@ Item {
                 Component.onCompleted: slide.tryStart()
             }
 
-            ParallelAnimation {
+            NumberAnimation {
                 id: anim
 
-                NumberAnimation {
-                    target: img
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: 80
-                    easing.type: Easing.OutQuad
-                }
-
-                NumberAnimation {
-                    target: slide
-                    property: "revealProgress"
-                    from: 0
-                    to: 1
-                    duration: 920
-                    easing.type: Easing.InOutCubic
-                }
+                target: slide
+                property: "revealProgress"
+                from: 0
+                to: 1
+                duration: 1050
+                easing.type: Easing.InOutCubic
             }
 
             Timer {
                 running: root.current !== slide && root.current?.status === Image.Ready
-                interval: 960
+                interval: 1100
                 onTriggered: slide.destroy()
             }
         }

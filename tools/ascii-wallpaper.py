@@ -24,7 +24,7 @@ def parse_args():
     parser.add_argument("--output", help="Destination PNG path")
     parser.add_argument("--width", type=int, default=1920)
     parser.add_argument("--height", type=int, default=1080)
-    parser.add_argument("--density", choices=("high", "medium"), default="high")
+    parser.add_argument("--density", choices=("low", "medium", "high", "ultra"), default="high")
     parser.add_argument("--color", choices=("truecolor", "mono"), default="truecolor")
     parser.add_argument("--accent", default="#89b4fa")
     parser.add_argument("--cache-dir", help="Directory for deterministic cached output")
@@ -69,6 +69,19 @@ def load_font(size):
         except OSError:
             pass
     return ImageFont.load_default()
+
+
+DENSITY_METRICS = {
+    "low": (18, 11, 18),
+    "medium": (14, 8, 14),
+    "high": (10, 6, 10),
+    "ultra": (7, 4, 7),
+}
+
+
+def flattened_data(image):
+    getter = getattr(image, "get_flattened_data", None)
+    return getter() if getter is not None else image.getdata()
 
 
 def boosted_luminance(value):
@@ -121,15 +134,15 @@ def render(args, source, dest):
         method=Image.Resampling.LANCZOS,
         centering=(0.5, 0.5),
     )
-    font_size, cell_w, cell_h = (10, 6, 10) if args.density == "high" else (14, 8, 14)
+    font_size, cell_w, cell_h = DENSITY_METRICS[args.density]
     cols = max(1, args.width // cell_w)
     rows = max(1, args.height // cell_h)
     cells = cropped.resize((cols, rows), Image.Resampling.LANCZOS)
-    rgb = list(cells.getdata())
-    gray = list(cells.convert("L").getdata())
+    rgb = list(flattened_data(cells))
+    gray = list(flattened_data(cells.convert("L")))
     coloured = ImageEnhance.Color(cells).enhance(1.35)
     coloured = ImageEnhance.Brightness(coloured).enhance(1.2)
-    boosted_rgb = list(coloured.getdata())
+    boosted_rgb = list(flattened_data(coloured))
 
     font = load_font(font_size)
     masks = glyph_masks(set(RAMP) | {"|", "-", "/", "\\"}, font, cell_w, cell_h)

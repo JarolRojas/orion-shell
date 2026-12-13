@@ -223,7 +223,7 @@ Singleton {
     }
 
     function setAsciiDensity(density: string): void {
-        if (density !== "high" && density !== "medium")
+        if (density !== "low" && density !== "medium" && density !== "high" && density !== "ultra")
             return;
         root.asciiDensity = density;
         root.save();
@@ -348,7 +348,7 @@ Singleton {
                     root.showMediaLyrics = data.showMediaLyrics;
                 if (data && typeof data.asciiWallpaper === "boolean")
                     root.asciiWallpaper = data.asciiWallpaper;
-                if (data && (data.asciiDensity === "high" || data.asciiDensity === "medium"))
+                if (data && (data.asciiDensity === "low" || data.asciiDensity === "medium" || data.asciiDensity === "high" || data.asciiDensity === "ultra"))
                     root.asciiDensity = data.asciiDensity;
                 if (data && (data.asciiColorMode === "truecolor" || data.asciiColorMode === "mono"))
                     root.asciiColorMode = data.asciiColorMode;

@@ -191,6 +191,42 @@ PageBase {
         SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
+            visible: Config.background.wallpaperEnabled && OrionConfig.asciiWallpaper
+            icon: "grain"
+            label: Tr.tr("ASCII detail")
+            value: Math.max(0, ["low", "medium", "high", "ultra"].indexOf(OrionConfig.asciiDensity)) / 3
+            valueLabel: {
+                switch (OrionConfig.asciiDensity) {
+                case "low":
+                    return Tr.tr("Low");
+                case "medium":
+                    return Tr.tr("Medium");
+                case "ultra":
+                    return Tr.tr("Ultra");
+                default:
+                    return Tr.tr("High");
+                }
+            }
+            onMoved: v => {
+                const levels = ["low", "medium", "high", "ultra"];
+                const idx = Math.max(0, Math.min(3, Math.round(v * 3)));
+                OrionConfig.setAsciiDensity(levels[idx]);
+            }
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+
+            visible: Config.background.wallpaperEnabled && OrionConfig.asciiWallpaper
+            text: Tr.tr("ASCII color")
+            subtext: OrionConfig.asciiColorMode === "truecolor" ? Tr.tr("TrueColor from wallpaper") : Tr.tr("Monochrome using theme accent")
+            checked: OrionConfig.asciiColorMode === "truecolor"
+            onToggled: OrionConfig.setAsciiColorMode(checked ? "truecolor" : "mono")
+        }
+
+        SliderRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+
             visible: Config.background.wallpaperEnabled
             icon: "animation"
             label: Tr.tr("Wallpaper transition")

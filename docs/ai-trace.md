@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-051] 2026-12-13 — Slow Liquid Holographic Ripple Transition to 1750 ms (`orion`) {#t-051}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-051]`) | **Plan:** `docs/plans/074-slower-liquid-ripple-duration.md`
+- **Commits (immutable):** `ced92312` — `style(wallpaper): slow liquid ripple transition to 1750ms`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 26s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/074-slower-liquid-ripple-duration.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - Extended `NumberAnimation.duration` from `1150 ms` to `1750 ms` (`Easing.OutCubic`) and kept the `70 ms` cleanup margin (`1820 ms`) so the old wallpaper never unmounts prematurely.
+
 ## [T-050] 2026-12-13 — Ultra-Fluid Liquid-Glass / Holographic Ripple Wallpaper Shader (`orion`) {#t-050}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-050]`) | **Plan:** `docs/plans/073-liquid-holographic-ripple-shader.md`
 - **Commits (immutable):**

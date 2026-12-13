@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-051] 2026-12-13 — Slow Liquid Holographic Ripple Transition to 1750 ms (`orion`)
+- **Requested task:** Slow down the liquid holographic wallpaper ripple transition slightly for a more cinematic feel.
+- **Solution summary:**
+  - Updated `anim.duration` to `1750 ms` and cleanup `Timer.interval` to `1820 ms` in `modules/background/Wallpaper.qml`.
+- **Files touched:** `modules/background/Wallpaper.qml`, `docs/plans/074-slower-liquid-ripple-duration.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/074-slower-liquid-ripple-duration.md` | `docs/ai-trace.md#t-051` | Commits: `ced92312`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User validates the 1750 ms pacing and decides whether to push the new commits.
+
 ## [T-050] 2026-12-13 — Ultra-Fluid Liquid-Glass / Holographic Ripple Wallpaper Shader (`orion`)
 - **Requested task:** Make the wallpaper transition feel genuinely fluid and stylish rather than quantized/steppy.
 - **Solution summary:**

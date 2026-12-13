@@ -68,6 +68,21 @@ ConnectedRect {
                 value: root.value
                 enabled: root.enabled
                 onInteraction: v => root.moved(v)
+
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: event => {
+                        const dx = event.angleDelta.x;
+                        const dy = event.angleDelta.y;
+                        if (dx === 0 || Math.abs(dx) <= Math.abs(dy)) {
+                            event.accepted = false;
+                            return;
+                        }
+                        event.accepted = true;
+                        const delta = (dx / 120) * GlobalConfig.services.audioIncrement;
+                        root.moved(Math.max(0, Math.min(1, root.value + delta)));
+                    }
+                }
             }
         }
     }

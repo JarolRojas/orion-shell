@@ -14,7 +14,7 @@ Item {
     id: root
 
     property string source: Wallpapers.current
-    property CachingImage current
+    property Item current
     property bool completed
 
     onSourceChanged: {
@@ -105,74 +105,41 @@ Item {
     Component {
         id: imgComp
 
-        CachingImage {
-            id: img
+        Item {
+            id: slide
+
+            property string path
+            readonly property int status: img.status
+            property real revealProgress: root.completed ? 0 : 1
+            property bool started: false
 
             anchors.fill: parent
 
-            property real revealProgress: root.completed ? 0 : 1
-
-            scale: 1.0
-            opacity: root.completed ? 0 : 1
+            function tryStart() {
+                if (started || img.status !== Image.Ready)
+                    return;
+                started = true;
+                if (root.completed) {
+                    dissolveMask.requestPaint();
+                    anim.start();
+                } else {
+                    img.opacity = 1;
+                    slide.revealProgress = 1;
+                }
+            }
 
             onRevealProgressChanged: {
                 if (revealProgress < 1)
                     dissolveMask.requestPaint();
             }
 
-            layer.enabled: revealProgress < 1
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: dissolveMask
-                maskThresholdMin: 0.0
-                maskSpreadAtMin: 0.05
-            }
-
-            onStatusChanged: {
-                if (status !== Image.Ready)
-                    return;
-
-                if (root.completed) {
-                    anim.start();
-                } else {
-                    opacity = 1;
-                    revealProgress = 1;
-                    scale = 1.0;
-                }
-            }
-
-            ParallelAnimation {
-                id: anim
-
-                NumberAnimation {
-                    target: img
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: 90
-                    easing.type: Easing.OutQuad
-                }
-
-                NumberAnimation {
-                    target: img
-                    property: "revealProgress"
-                    from: 0
-                    to: 1
-                    duration: 920
-                    easing.type: Easing.InOutCubic
-                }
-            }
-
             Canvas {
                 id: dissolveMask
 
-                visible: false
+                visible: true
                 smooth: false
                 width: 64
                 height: 36
-
-                layer.enabled: img.revealProgress < 1
-                layer.smooth: false
 
                 property var thresholds: []
 
@@ -195,7 +162,7 @@ Item {
                 onPaint: {
                     const ctx = getContext("2d");
                     ctx.clearRect(0, 0, width, height);
-                    const p = img.revealProgress;
+                    const p = slide.revealProgress;
                     if (p <= 0)
                         return;
                     if (p >= 1) {
@@ -222,10 +189,63 @@ Item {
                 }
             }
 
+            ShaderEffectSource {
+                id: maskSrc
+
+                visible: false
+                sourceItem: dissolveMask
+                hideSource: true
+                live: true
+                smooth: false
+            }
+
+            CachingImage {
+                id: img
+
+                anchors.fill: parent
+
+                path: slide.path
+                opacity: root.completed ? 0 : 1
+
+                layer.enabled: slide.revealProgress < 1
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: maskSrc
+                    maskThresholdMin: 0.0
+                    maskSpreadAtMin: 0.05
+                }
+
+                onStatusChanged: slide.tryStart()
+
+                Component.onCompleted: slide.tryStart()
+            }
+
+            ParallelAnimation {
+                id: anim
+
+                NumberAnimation {
+                    target: img
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: 80
+                    easing.type: Easing.OutQuad
+                }
+
+                NumberAnimation {
+                    target: slide
+                    property: "revealProgress"
+                    from: 0
+                    to: 1
+                    duration: 920
+                    easing.type: Easing.InOutCubic
+                }
+            }
+
             Timer {
-                running: root.current !== img && root.current?.status === Image.Ready
+                running: root.current !== slide && root.current?.status === Image.Ready
                 interval: 960
-                onTriggered: img.destroy()
+                onTriggered: slide.destroy()
             }
         }
     }

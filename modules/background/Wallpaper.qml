@@ -112,15 +112,20 @@ Item {
 
             property real revealProgress: root.completed ? 0 : 1
 
-            scale: root.completed ? 1.035 : 1.0
+            scale: 1.0
             opacity: root.completed ? 0 : 1
+
+            onRevealProgressChanged: {
+                if (revealProgress < 1)
+                    dissolveMask.requestPaint();
+            }
 
             layer.enabled: revealProgress < 1
             layer.effect: MultiEffect {
                 maskEnabled: true
-                maskSource: wipeMask
+                maskSource: dissolveMask
                 maskThresholdMin: 0.0
-                maskSpreadAtMin: 0.25
+                maskSpreadAtMin: 0.05
             }
 
             onStatusChanged: {
@@ -144,8 +149,8 @@ Item {
                     property: "opacity"
                     from: 0
                     to: 1
-                    duration: 260
-                    easing.type: Easing.OutCubic
+                    duration: 90
+                    easing.type: Easing.OutQuad
                 }
 
                 NumberAnimation {
@@ -153,51 +158,65 @@ Item {
                     property: "revealProgress"
                     from: 0
                     to: 1
-                    duration: 720
+                    duration: 920
                     easing.type: Easing.InOutCubic
-                }
-
-                NumberAnimation {
-                    target: img
-                    property: "scale"
-                    from: 1.035
-                    to: 1.0
-                    duration: 750
-                    easing.type: Easing.OutCubic
                 }
             }
 
-            Item {
-                id: wipeMask
+            Canvas {
+                id: dissolveMask
 
                 visible: false
-                width: Math.max(1, img.width)
-                height: Math.max(1, img.height)
+                smooth: false
+                width: 64
+                height: 36
 
                 layer.enabled: img.revealProgress < 1
+                layer.smooth: false
 
-                Rectangle {
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.left: parent.left
-                    width: parent.width * Math.min(1.4, img.revealProgress * 1.4)
+                property var thresholds: []
 
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-
-                        GradientStop {
-                            position: 0.0
-                            color: "#ffffffff"
+                Component.onCompleted: {
+                    const arr = [];
+                    const seed = Math.random() * 1000;
+                    for (let y = 0; y < 36; y++) {
+                        for (let x = 0; x < 64; x++) {
+                            const dx = (x / 64 - 0.5) * 1.45;
+                            const dy = (y / 36 - 0.5);
+                            const dist = Math.min(1, Math.hypot(dx, dy) / 0.88);
+                            const s = Math.sin(x * 127.1 + y * 311.7 + seed) * 43758.5453;
+                            const noise = s - Math.floor(s);
+                            arr.push(dist * 0.58 + noise * 0.34);
                         }
+                    }
+                    thresholds = arr;
+                }
 
-                        GradientStop {
-                            position: 0.72
-                            color: "#ffffffff"
-                        }
-
-                        GradientStop {
-                            position: 1.0
-                            color: "#00ffffff"
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    const p = img.revealProgress;
+                    if (p <= 0)
+                        return;
+                    if (p >= 1) {
+                        ctx.fillStyle = "#ffffff";
+                        ctx.fillRect(0, 0, width, height);
+                        return;
+                    }
+                    const arr = thresholds;
+                    if (!arr || arr.length !== 64 * 36)
+                        return;
+                    let idx = 0;
+                    for (let y = 0; y < 36; y++) {
+                        for (let x = 0; x < 64; x++) {
+                            const t = arr[idx++];
+                            if (p >= t + 0.08) {
+                                ctx.fillStyle = "#ffffff";
+                                ctx.fillRect(x, y, 1, 1);
+                            } else if (p >= t) {
+                                ctx.fillStyle = "rgba(255,255,255,0.45)";
+                                ctx.fillRect(x, y, 1, 1);
+                            }
                         }
                     }
                 }
@@ -205,7 +224,7 @@ Item {
 
             Timer {
                 running: root.current !== img && root.current?.status === Image.Ready
-                interval: 780
+                interval: 960
                 onTriggered: img.destroy()
             }
         }

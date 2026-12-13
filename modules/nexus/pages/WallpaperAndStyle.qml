@@ -171,16 +171,43 @@ PageBase {
             }
         }
 
+        SectionHeader {
+            text: Tr.tr("Wallpaper")
+        }
+
         ToggleRow {
+            Layout.topMargin: -parent.spacing
+
             first: true
+            last: !Config.background.wallpaperEnabled
             text: Tr.tr("Display wallpaper")
             checked: Config.background.wallpaperEnabled
             onToggled: GlobalConfig.background.wallpaperEnabled = checked
         }
 
-        ToggleRow {
+        SliderRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
+            visible: Config.background.wallpaperEnabled
+            last: true
+            icon: "animation"
+            label: Tr.tr("Wallpaper transition")
+            value: (OrionConfig.wallpaperTransitionMs - 400) / 4000
+            valueLabel: `${(OrionConfig.wallpaperTransitionMs / 1000).toFixed(1)}s`
+            onMoved: v => OrionConfig.setWallpaperTransitionMs(Math.round((400 + Math.max(0, Math.min(1, v)) * 4000) / 100) * 100)
+        }
+
+        SectionHeader {
+            text: Tr.tr("ASCII art")
+            visible: Config.background.wallpaperEnabled
+        }
+
+        ToggleRow {
+            Layout.topMargin: -parent.spacing
+
+            visible: Config.background.wallpaperEnabled
+            first: true
+            last: !OrionConfig.asciiWallpaper
             text: Tr.tr("ASCII wallpaper")
             subtext: Wallpapers.asciiGenerating ? Tr.tr("Generating detailed ASCII...") : Tr.tr("Render current wallpaper as high-detail TrueColor ASCII art")
             checked: OrionConfig.asciiWallpaper
@@ -218,26 +245,30 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
             visible: Config.background.wallpaperEnabled && OrionConfig.asciiWallpaper
+            last: true
             text: Tr.tr("ASCII color")
             subtext: OrionConfig.asciiColorMode === "truecolor" ? Tr.tr("TrueColor from wallpaper") : Tr.tr("Monochrome using theme accent")
             checked: OrionConfig.asciiColorMode === "truecolor"
             onToggled: OrionConfig.setAsciiColorMode(checked ? "truecolor" : "mono")
         }
 
-        SliderRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+        SectionHeader {
+            text: Tr.tr("Appearance & glass")
+        }
 
-            visible: Config.background.wallpaperEnabled
-            icon: "animation"
-            label: Tr.tr("Wallpaper transition")
-            value: (OrionConfig.wallpaperTransitionMs - 400) / 4000
-            valueLabel: `${(OrionConfig.wallpaperTransitionMs / 1000).toFixed(1)}s`
-            onMoved: v => OrionConfig.setWallpaperTransitionMs(Math.round((400 + Math.max(0, Math.min(1, v)) * 4000) / 100) * 100)
+        ToggleRow {
+            Layout.topMargin: -parent.spacing
+
+            first: true
+            text: Tr.tr("Dark theme")
+            checked: !Colours.light
+            onToggled: Colours.setMode(checked ? "dark" : "light")
         }
 
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
+            last: !Colours.transparency.enabled
             text: Tr.tr("Transparency")
             // TRANSLATORS: %1/%2 = opacity values from 0 to 1 for the base surface and layered surfaces
             subtext: Tr.tr("Base %1, layers %2").arg(Colours.transparency.base).arg(Colours.transparency.layers)
@@ -271,6 +302,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
             visible: Colours.transparency.enabled
+            last: true
             icon: "restart_alt"
             text: Tr.tr("Reset opacity")
             subtext: Tr.tr("Restore default opacity (70% surface / 40% cards)")
@@ -279,15 +311,6 @@ PageBase {
                 GlobalConfig.appearance.transparency.base = 0.7;
                 GlobalConfig.appearance.transparency.layers = 0.4;
             }
-        }
-
-        ToggleRow {
-            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
-
-            last: true
-            text: Tr.tr("Dark theme")
-            checked: !Colours.light
-            onToggled: Colours.setMode(checked ? "dark" : "light")
         }
 
         SectionHeader {

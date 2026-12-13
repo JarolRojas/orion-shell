@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Caelestia.Config
 import Caelestia.I18n
 import qs.components
@@ -109,25 +110,102 @@ Item {
 
             anchors.fill: parent
 
-            opacity: 0
+            property real revealProgress: root.completed ? 0 : 1
 
-            onStatusChanged: {
-                if (status === Image.Ready)
-                    anim.start();
+            scale: root.completed ? 1.035 : 1.0
+            opacity: root.completed ? 0 : 1
+
+            layer.enabled: revealProgress < 1
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: wipeMask
+                maskThresholdMin: 0.0
+                maskSpreadAtMin: 0.25
             }
 
-            Anim on opacity {
+            onStatusChanged: {
+                if (status !== Image.Ready)
+                    return;
+
+                if (root.completed) {
+                    anim.start();
+                } else {
+                    opacity = 1;
+                    revealProgress = 1;
+                    scale = 1.0;
+                }
+            }
+
+            ParallelAnimation {
                 id: anim
 
-                type: Anim.SlowEffects
-                running: false
-                from: 0
-                to: 1
+                NumberAnimation {
+                    target: img
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: 260
+                    easing.type: Easing.OutCubic
+                }
+
+                NumberAnimation {
+                    target: img
+                    property: "revealProgress"
+                    from: 0
+                    to: 1
+                    duration: 720
+                    easing.type: Easing.InOutCubic
+                }
+
+                NumberAnimation {
+                    target: img
+                    property: "scale"
+                    from: 1.035
+                    to: 1.0
+                    duration: 750
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Item {
+                id: wipeMask
+
+                visible: false
+                width: Math.max(1, img.width)
+                height: Math.max(1, img.height)
+
+                layer.enabled: img.revealProgress < 1
+
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    width: parent.width * Math.min(1.4, img.revealProgress * 1.4)
+
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+
+                        GradientStop {
+                            position: 0.0
+                            color: "#ffffffff"
+                        }
+
+                        GradientStop {
+                            position: 0.72
+                            color: "#ffffffff"
+                        }
+
+                        GradientStop {
+                            position: 1.0
+                            color: "#00ffffff"
+                        }
+                    }
+                }
             }
 
             Timer {
                 running: root.current !== img && root.current?.status === Image.Ready
-                interval: anim.duration
+                interval: 780
                 onTriggered: img.destroy()
             }
         }

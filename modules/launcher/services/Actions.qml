@@ -24,7 +24,16 @@ Searcher {
 
         model: {
             const enableDangerous = GlobalConfig.launcher.enableDangerousActions;
-            return GlobalConfig.launcher.actions.values.filter(a => a.enabled && (enableDangerous || !a.dangerous));
+            const actions = GlobalConfig.launcher.actions.values.filter(a => a.enabled && (enableDangerous || !a.dangerous));
+            actions.push({
+                name: "Toggle ASCII Wallpaper",
+                description: "Switch wallpaper between normal and high-detail ASCII art",
+                icon: "terminal",
+                command: ["toggleAscii"],
+                enabled: true,
+                dangerous: false
+            });
+            return actions;
         }
 
         Action {}
@@ -48,6 +57,9 @@ Searcher {
             } else if (command[0] === "setMode" && command.length > 1) {
                 list.screenState.launcher = false;
                 Colours.setMode(command[1]);
+            } else if (command[0] === "toggleAscii") {
+                list.screenState.launcher = false;
+                Wallpapers.toggleAscii();
             } else {
                 list.screenState.launcher = false;
                 if (!SessionManager.exec(command))

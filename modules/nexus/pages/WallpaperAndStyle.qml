@@ -181,6 +181,16 @@ PageBase {
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 
+            text: Tr.tr("ASCII wallpaper")
+            subtext: Wallpapers.asciiGenerating ? Tr.tr("Generating detailed ASCII...") : Tr.tr("Render current wallpaper as high-detail TrueColor ASCII art")
+            checked: OrionConfig.asciiWallpaper
+            disabled: !Config.background.wallpaperEnabled
+            onToggled: OrionConfig.setAsciiWallpaper(checked)
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+
             text: Tr.tr("Transparency")
             // TRANSLATORS: %1/%2 = opacity values from 0 to 1 for the base surface and layered surfaces
             subtext: Tr.tr("Base %1, layers %2").arg(Colours.transparency.base).arg(Colours.transparency.layers)

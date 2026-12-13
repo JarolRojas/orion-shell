@@ -2,6 +2,16 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-043] 2026-12-13 — Delete Local Wallpapers in Nexus & Remove Redundant Browse Button (`orion`) {#t-043}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-043]`) | **Plans:** `docs/plans/064-nexus-delete-wallpaper.md`, `docs/plans/065-remove-browse-wallpaper-button.md`
+- **Commits (immutable):**
+  - `c5bc5a4e` — `feat(nexus): allow deleting local wallpapers with two-click confirmation`
+  - `0a61cd6d` — `refactor(nexus): remove browse wallpaper button and make upload primary`
+- **Execution:** `DeepSeek (deepseek-flash)` — Plan 064 committed on attempt 1 (`c5bc5a4e`, `check-gates.sh` verified green by `agy` after stopping redundant retry), Plan 065 attempt 1/4 (`20s`), `0` Claude tokens.
+- **Technical reasoning & mental model:**
+  - `deleteWallpaper(path)` resolves `realpath` for both `Paths.wallsdir` and the target path before calling `rm -f`, preventing path traversal or deletion of `assets/wallpaper.webp`.
+  - Inline 2-click confirmation on `WallItem` (`delete` -> `delete_forever` in `m3error` for 3 s, resetting on mouse leave) avoids accidental deletion without requiring a modal per tile.
+
 ## [T-042] 2026-12-13 — Upload Custom Wallpapers from Nexus (`orion`) {#t-042}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-042]`) | **Plan:** `docs/plans/063-nexus-upload-wallpaper.md`
 - **Commits (immutable):** `85b22f8c` — `feat(nexus): add upload wallpaper button to import images into library`

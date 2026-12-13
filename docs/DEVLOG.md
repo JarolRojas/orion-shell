@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-043] 2026-12-13 — Delete Local Wallpapers in Nexus & Remove Redundant Browse Button (`orion`)
+- **Requested task:** Allow deleting local wallpapers directly from Nexus, and remove the redundant `Browse` button so only `Upload` and `Random` remain.
+- **Solution summary:**
+  - Added `deleteWallpaper(path)` in `services/Wallpapers.qml` restricted via `realpath` strictly to files inside `Paths.wallsdir`, falling back to the next remaining wallpaper (or `fallback`) if the active wallpaper is deleted.
+  - Added a hover-revealed circular delete button with 2-click inline confirmation (3 s auto-reset) to `modules/nexus/common/WallItem.qml` and wired it on local wallpapers in `WallpaperSelect.qml` and `WallpaperCategory.qml`.
+  - Removed the `Browse` button (and `browseDialog`) from `modules/nexus/pages/wallandstyle/WallpaperSelect.qml`, promoting `Upload` to the primary Filled button next to `Random`.
+- **Files touched:** `services/Wallpapers.qml`, `modules/nexus/common/WallItem.qml`, `modules/nexus/pages/wallandstyle/WallpaperSelect.qml`, `modules/nexus/pages/wallandstyle/WallpaperCategory.qml`, `docs/plans/064-nexus-delete-wallpaper.md`, `docs/plans/065-remove-browse-wallpaper-button.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plans: `064`, `065` | `docs/ai-trace.md#t-043` | Commits: `c5bc5a4e`, `0a61cd6d`
+- **Verification:** `./tools/check-gates.sh` (pass: 57 QML, 5 bash, 2 Lua), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User verifies deleting a wallpaper and using the simplified `Upload` + `Random` bar in Nexus.
+
 ## [T-042] 2026-12-13 — Upload Custom Wallpapers from Nexus (`orion`)
 - **Requested task:** Re-add the ability to upload/import custom image wallpapers from Nexus into the local wallpapers library without video wallpaper complexity.
 - **Solution summary:**

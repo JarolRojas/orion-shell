@@ -86,12 +86,6 @@ hl.layer_rule({
     blur = false,
 })
 
-hl.layer_rule({
-    name = "caelestia-session-confirm-noblur",
-    match = { namespace = "^caelestia-session-confirm$" },
-    blur = false,
-})
-
 -- os.execute does not work inside the Hyprland Lua runtime (it returns "No child processes"),
 -- so look the binary up in PATH with io.open instead.
 local function in_path(name)

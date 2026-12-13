@@ -28,7 +28,7 @@ Loader {
 
         Rectangle {
             anchors.fill: parent
-            color: Qt.alpha(Colours.palette.m3scrim, 0.36)
+            color: Qt.alpha(Colours.palette.m3scrim, 0.12)
 
             MouseArea {
                 anchors.fill: parent
@@ -43,9 +43,9 @@ Loader {
             width: SessionModal.hibernateBlocked ? 480 : 360
             implicitHeight: cardCol.implicitHeight + Tokens.padding.extraLarge * 2
             radius: Tokens.rounding.extraLarge
-            color: Colours.palette.m3surfaceContainer
+            color: Colours.tPalette.m3surface
             border.width: 1
-            border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.5)
+            border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.25)
             focus: true
 
             Keys.onEscapePressed: SessionModal.close()
@@ -203,10 +203,10 @@ Loader {
                     StyledRect {
                         Layout.fillWidth: true
                         implicitHeight: stepsCol.implicitHeight + Tokens.padding.large * 2
-                        color: Colours.palette.m3surfaceContainerHigh
+                        color: Colours.tPalette.m3surfaceContainer
                         radius: Tokens.rounding.large
                         border.width: 1
-                        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.35)
+                        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.2)
 
                         ColumnLayout {
                             id: stepsCol

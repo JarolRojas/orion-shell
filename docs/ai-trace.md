@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-060] 2026-12-13 — Independent System Audio & Microphone Toggles for Screen Recorder (`orion`) {#t-060}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-060]`) | **Plan:** `docs/plans/082-recorder-system-audio-and-mic-toggles.md`
+- **Commits (immutable):** `7de83d2e` — `feat(recorder): add independent system audio and microphone toggles`
+- **Execution:** `DeepSeek (attempt 2/4, deepseek-flash, 84s, 0 Claude tokens)` (attempt 1 hit 12-turn limit; attempt 2 finished gates and committed).
+- **Technical reasoning & mental model:**
+  - `caelestia record` only exposed `-s` (`default_output`) without microphone support; `tools/orion-record.sh` cleanly wraps `gpu-screen-recorder` with `-a "default_output|default_input"` (single mixed Opus track playable in all media players), `SIGINT` clean finalization, and `/dev/null` detachment.
+
 ## [T-059] 2026-12-13 — Fix Screen Recorder Dying After 3 Seconds Due to SIGPIPE (`orion`) {#t-059}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-059]`) | **Plan:** `docs/plans/081-fix-recorder-sigpipe.md`
 - **Commits (immutable):** `ca7c938f` — `fix(recorder): redirect stdio to /dev/null so gpu-screen-recorder never dies from SIGPIPE`

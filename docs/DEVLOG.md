@@ -2,6 +2,17 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-060] 2026-12-13 — Independent System Audio & Microphone Toggles for Screen Recorder (`orion`)
+- **Requested task:** Let users independently toggle system audio and microphone on or off when recording fullscreen or a region from `Super + U`.
+- **Solution summary:**
+  - Created `tools/orion-record.sh` (`--start [--region] [--system-audio] [--mic]`, `--pause`, `--stop`) launching `gpu-screen-recorder` completely detached with `/dev/null` stdio, mixing both streams into a single Opus track (`-a "default_output|default_input"`) when both are enabled, cleanly finalizing via `SIGINT`, and saving to `~/Videos/Recordings/`.
+  - Added persisted `recordSystemAudio` (default `true`) and `recordMic` (default `false`) toggles in `services/Recorder.qml` and switched start/pause/stop to `tools/orion-record.sh`.
+  - Simplified `SplitButton` in `modules/utilities/cards/Record.qml` to `Fullscreen` / `Region` and added two tonal `IconTextButton` toggles (`System audio` and `Microphone`) directly below the header when idle.
+- **Files touched:** `tools/orion-record.sh`, `services/Recorder.qml`, `modules/utilities/cards/Record.qml`, `docs/plans/082-recorder-system-audio-and-mic-toggles.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/082-recorder-system-audio-and-mic-toggles.md` | `docs/ai-trace.md#t-060` | Commits: `7de83d2e`
+- **Verification:** `./tools/check-gates.sh` (pass: 62 QML, 6 bash, 2 Lua), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors), `ffprobe` verified `h264` + mixed `opus` stream.
+- **Next step:** User tests recording with System audio, Microphone, both, or neither from `Super + U`.
+
 ## [T-059] 2026-12-13 — Fix Screen Recorder Dying After 3 Seconds Due to SIGPIPE (`orion`)
 - **Requested task:** Fix screen recording from `Super + U` (`Record.qml`) cancelling itself after ~3 seconds even with `intel-media-driver` installed.
 - **Solution summary:**

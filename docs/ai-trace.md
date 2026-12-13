@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-045] 2026-12-13 — Organic Digital Block-Propagation Wallpaper Dissolve (`orion`) {#t-045}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-045]`) | **Plan:** `docs/plans/068-organic-block-dissolve-wallpaper-transition.md`
+- **Commits (immutable):** `cda8cbf4` — `feat(wallpaper): add organic digital block-propagation dissolve transition`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 33s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/068-organic-block-dissolve-wallpaper-transition.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - A low-res `64x36` `Canvas` with `smooth: false` and `layer.smooth: false` upscaled by `MultiEffect` produces crisp, fast (~0.4 ms/frame) digital decomposition blocks across the full screen without custom GLSL shaders, and disables `layer.enabled` as soon as `revealProgress` reaches `1`.
+
 ## [T-044] 2026-12-13 — High-Detail TrueColor ASCII Wallpapers, Gradient-Dissolve Transition & Launcher/Nexus Controls (`orion`) {#t-044}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-044]`) | **Plans:** `docs/plans/066-ascii-wallpaper-engine.md`, `docs/plans/067-wallpaper-dissolve-and-ascii-ui.md`
 - **Commits (immutable):**

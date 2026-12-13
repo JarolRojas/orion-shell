@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-045] 2026-12-13 — Organic Digital Block-Propagation Wallpaper Dissolve (`orion`)
+- **Requested task:** Replace the simple horizontal wallpaper wipe with an organic digital decomposition wave propagating across the entire screen on every wallpaper and ASCII toggle change.
+- **Solution summary:**
+  - Replaced the linear gradient mask in `modules/background/Wallpaper.qml` with a `64x36` nearest-neighbor `Canvas` mask (`dissolveMask`) driven by precomputed radial-distance + pseudo-random noise thresholds, creating a two-stage translucent-front digital block propagation over `920 ms` (`scale: 1.0` for razor-sharp ASCII alignment, `layer.enabled` disabled at rest).
+- **Files touched:** `modules/background/Wallpaper.qml`, `docs/plans/068-organic-block-dissolve-wallpaper-transition.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/068-organic-block-dissolve-wallpaper-transition.md` | `docs/ai-trace.md#t-045` | Commits: `cda8cbf4`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests the digital block-propagation transition via `>ascii` and wallpaper switches.
+
 ## [T-044] 2026-12-13 — High-Detail TrueColor ASCII Wallpapers, Gradient-Dissolve Transition & Launcher/Nexus Controls (`orion`)
 - **Requested task:** Convert wallpapers into high-detail TrueColor ASCII art, add a smooth gradient-dissolve transition on all wallpaper changes (from Nexus, Launcher, Random, or ASCII toggle), and make ASCII mode toggleable from both Nexus and the Launcher.
 - **Solution summary:**

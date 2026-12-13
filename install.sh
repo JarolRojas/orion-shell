@@ -109,15 +109,42 @@ install_aur_packages() {
     "$helper" -S --needed --noconfirm "${missing[@]}"
 }
 
+detect_gpu_video_packages() {
+    local vendor_file vendor
+    local has_intel=0 has_amd=0
+
+    for vendor_file in /sys/class/drm/card*/device/vendor; do
+        [[ -r "$vendor_file" ]] || continue
+        vendor="$(<"$vendor_file")"
+        case "$vendor" in
+            0x8086) has_intel=1 ;;
+            0x1002) has_amd=1 ;;
+        esac
+    done
+
+    if (( has_intel )); then
+        echo intel-media-driver
+    fi
+    if (( has_amd )); then
+        echo mesa
+    fi
+}
+
 install_deps() {
     info "Checking Arch dependencies."
+    local gpu_pkgs=()
+    mapfile -t gpu_pkgs < <(detect_gpu_video_packages)
+    if (( ${#gpu_pkgs[@]} -gt 0 )); then
+        info "Detected GPU video packages for screen recording: ${gpu_pkgs[*]}"
+    fi
     install_official_packages \
         hyprland xdg-desktop-portal-hyprland git bash python python-pillow dconf \
         cmake ninja pkgconf qt6-base qt6-declarative qt6-shadertools \
         qt6-imageformats aubio libpipewire libqalculate lm_sensors ddcutil \
         brightnessctl pipewire pipewire-pulse wireplumber networkmanager bluez \
         bluez-utils power-profiles-daemon libnotify grim slurp swappy \
-        wl-clipboard cliphist foot inter-font ttf-cascadia-code-nerd dart-sass
+        wl-clipboard cliphist foot inter-font ttf-cascadia-code-nerd dart-sass \
+        "${gpu_pkgs[@]}"
     install_aur_packages \
         quickshell-git caelestia-cli libcava qt6-m3shapes-git \
         ttf-material-symbols-variable ttf-rubik-vf gpu-screen-recorder

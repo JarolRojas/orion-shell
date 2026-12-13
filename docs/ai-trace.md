@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-046] 2026-12-13 — Fix Canvas Mask Rendering for Organic Block-Propagation Wallpaper Dissolve (`orion`) {#t-046}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-046]`) | **Plan:** `docs/plans/069-fix-canvas-mask-propagation.md`
+- **Commits (immutable):** `3c683c6e` — `fix(wallpaper): render dissolve canvas via ShaderEffectSource sibling so block animation plays`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 33s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/069-fix-canvas-mask-propagation.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - Qt6 skips `Canvas.onPaint` when `visible: false`, and nesting `Canvas` inside a `layer.enabled` `Image` creates a circular texture dependency. Making `Canvas` (`visible: true`) a sibling of `CachingImage` and piping it through `ShaderEffectSource { hideSource: true; live: true; smooth: false }` into `MultiEffect.maskSource` fixes live painting cleanly.
+
 ## [T-045] 2026-12-13 — Organic Digital Block-Propagation Wallpaper Dissolve (`orion`) {#t-045}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-045]`) | **Plan:** `docs/plans/068-organic-block-dissolve-wallpaper-transition.md`
 - **Commits (immutable):** `cda8cbf4` — `feat(wallpaper): add organic digital block-propagation dissolve transition`

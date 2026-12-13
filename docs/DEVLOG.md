@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-046] 2026-12-13 — Fix Canvas Mask Rendering for Organic Block-Propagation Wallpaper Dissolve (`orion`)
+- **Requested task:** Fix the organic block-propagation wallpaper dissolve so the block wave actually renders smoothly instead of popping in abruptly at the end.
+- **Solution summary:**
+  - Restructured `imgComp` in `modules/background/Wallpaper.qml` to use an `Item { id: slide }` root with `Canvas { id: dissolveMask; visible: true }`, `ShaderEffectSource { id: maskSrc; sourceItem: dissolveMask; hideSource: true; live: true; smooth: false }`, and `CachingImage` as siblings, resolving Qt6's skipped `onPaint` on invisible `Canvas` items and eliminating the circular layer dependency.
+  - Added single-shot `tryStart()` called from both `onStatusChanged` and `Component.onCompleted` so already-cached wallpapers also play the full `920 ms` propagation animation.
+- **Files touched:** `modules/background/Wallpaper.qml`, `docs/plans/069-fix-canvas-mask-propagation.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/069-fix-canvas-mask-propagation.md` | `docs/ai-trace.md#t-046` | Commits: `3c683c6e`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests `>ascii` and wallpaper switches to confirm the organic block-propagation wave plays cleanly.
+
 ## [T-045] 2026-12-13 — Organic Digital Block-Propagation Wallpaper Dissolve (`orion`)
 - **Requested task:** Replace the simple horizontal wallpaper wipe with an organic digital decomposition wave propagating across the entire screen on every wallpaper and ASCII toggle change.
 - **Solution summary:**

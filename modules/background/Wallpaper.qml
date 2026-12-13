@@ -162,13 +162,13 @@ Item {
                 property: "revealProgress"
                 from: 0
                 to: 1
-                duration: 1750
-                easing.type: Easing.OutCubic
+                duration: OrionConfig.wallpaperTransitionMs
+                easing.type: Easing.InOutSine
             }
 
             Timer {
                 running: root.current !== slide && root.current?.status === Image.Ready
-                interval: 1820
+                interval: OrionConfig.wallpaperTransitionMs + 100
                 onTriggered: slide.destroy()
             }
         }

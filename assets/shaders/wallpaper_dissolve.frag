@@ -45,20 +45,17 @@ float fbm(vec2 p) {
 }
 
 void main() {
-    // Keep the bloom balanced near the screen center
-    vec2 center = mix(vec2(0.5, 0.5), origin1, 0.45);
-
-    // Aspect-corrected radial distance from the wave origin
-    vec2 delta = (qt_TexCoord0 - center) * vec2(1.7778, 1.0);
-    float r = length(delta);
-    vec2 dir = r > 0.0001 ? delta / r : vec2(1.0, 0.0);
+    // Aspect-corrected diagonal expansion from top-left (0, 0) to bottom-right (1, 1)
+    vec2 delta = qt_TexCoord0 * vec2(1.7778, 1.0);
+    float r = length(delta) / 2.04;
+    vec2 dir = length(delta) > 0.0001 ? normalize(delta) : vec2(0.87, 0.49);
 
     // Organic fluid warp of the wavefront
-    float warp = fbm(delta * 2.6 + vec2(seed * 0.13, -seed * 0.09)) * 0.32 + fbm(delta * 5.2 - progress * 0.6) * 0.10;
-    float field = r * 0.58 + warp;
+    float warp = fbm(delta * 2.2 + vec2(seed * 0.13, -seed * 0.09)) * 0.24 + fbm(delta * 4.5 - progress * 0.5) * 0.08;
+    float field = r * 0.85 + warp;
 
     // Normalized so progress 0 is invisible and 1 is fully settled
-    float p = progress * 1.48 - 0.12;
+    float p = progress * 1.38 - 0.05;
 
     // Soft feathered reveal mask
     float reveal = smoothstep(-0.10, 0.06, p - field);

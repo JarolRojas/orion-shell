@@ -31,6 +31,9 @@ Singleton {
     property string asciiDensity: "high"
     property string asciiColorMode: "truecolor"
 
+    readonly property int defaultWallpaperTransitionMs: 2400
+    property int wallpaperTransitionMs: defaultWallpaperTransitionMs
+
     readonly property int defaultClipboardMaxItems: 50
     property bool clipboardEnabled: true
     property bool clipboardShowInBar: true
@@ -233,6 +236,11 @@ Singleton {
         root.save();
     }
 
+    function setWallpaperTransitionMs(ms: int): void {
+        root.wallpaperTransitionMs = Math.max(400, Math.min(4400, ms));
+        root.save();
+    }
+
     function setClipboardEnabled(enabled: bool): void {
         root.clipboardEnabled = enabled;
         root.save();
@@ -292,6 +300,7 @@ Singleton {
             asciiWallpaper: root.asciiWallpaper,
             asciiDensity: root.asciiDensity,
             asciiColorMode: root.asciiColorMode,
+            wallpaperTransitionMs: root.wallpaperTransitionMs,
             clipboard: {
                 enabled: root.clipboardEnabled,
                 showInBar: root.clipboardShowInBar,
@@ -343,6 +352,8 @@ Singleton {
                     root.asciiDensity = data.asciiDensity;
                 if (data && (data.asciiColorMode === "truecolor" || data.asciiColorMode === "mono"))
                     root.asciiColorMode = data.asciiColorMode;
+                if (data && typeof data.wallpaperTransitionMs === "number")
+                    root.wallpaperTransitionMs = Math.max(400, Math.min(4400, data.wallpaperTransitionMs));
                 const clipboard = data && data.clipboard;
                 if (clipboard && typeof clipboard === "object") {
                     if (typeof clipboard.enabled === "boolean")

@@ -188,6 +188,17 @@ PageBase {
             onToggled: OrionConfig.setAsciiWallpaper(checked)
         }
 
+        SliderRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+
+            visible: Config.background.wallpaperEnabled
+            icon: "animation"
+            label: Tr.tr("Wallpaper transition")
+            value: (OrionConfig.wallpaperTransitionMs - 400) / 4000
+            valueLabel: `${(OrionConfig.wallpaperTransitionMs / 1000).toFixed(1)}s`
+            onMoved: v => OrionConfig.setWallpaperTransitionMs(Math.round((400 + Math.max(0, Math.min(1, v)) * 4000) / 100) * 100)
+        }
+
         ToggleRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
 

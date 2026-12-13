@@ -75,8 +75,8 @@ Loader {
 
                     StyledRect {
                         Layout.alignment: Qt.AlignHCenter
-                        width: 56
-                        height: 56
+                        implicitWidth: 56
+                        implicitHeight: 56
                         radius: Tokens.rounding.full
                         color: SessionModal.destructive ? Qt.alpha(Colours.palette.m3error, 0.16) : Qt.alpha(Colours.palette.m3primary, 0.16)
 
@@ -143,8 +143,9 @@ Loader {
                         spacing: Tokens.spacing.medium
 
                         StyledRect {
-                            width: 44
-                            height: 44
+                            Layout.alignment: Qt.AlignTop
+                            implicitWidth: 44
+                            implicitHeight: 44
                             radius: Tokens.rounding.full
                             color: Qt.alpha(Colours.palette.m3error, 0.16)
 
@@ -287,6 +288,7 @@ Loader {
     }
 
     component StatusChip: StyledRect {
+        id: chip
         required property string label
         required property bool ok
 
@@ -294,11 +296,23 @@ Loader {
         radius: Tokens.rounding.large
         color: ok ? Qt.alpha(Colours.palette.m3primary, 0.12) : Qt.alpha(Colours.palette.m3error, 0.12)
 
-        StyledText {
+        Row {
             anchors.centerIn: parent
-            text: parent.label
-            color: parent.ok ? Colours.palette.m3primary : Colours.palette.m3error
-            font: Tokens.font.body.builders.small.build()
+            spacing: 4
+
+            MaterialIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: chip.ok ? "check_circle" : "cancel"
+                color: chip.ok ? Colours.palette.m3primary : Colours.palette.m3error
+                fontStyle: Tokens.font.icon.small
+            }
+
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: chip.label
+                color: chip.ok ? Colours.palette.m3primary : Colours.palette.m3error
+                font: Tokens.font.body.builders.small.weight(Font.Medium).build()
+            }
         }
     }
 }

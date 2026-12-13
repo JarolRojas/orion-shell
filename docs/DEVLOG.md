@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-057] 2026-12-13 — Remove All Wheel/Scroll Handling from Nexus `SliderRow` (`orion`)
+- **Requested task:** Revert horizontal scroll handling on Nexus sliders so neither vertical nor horizontal scroll adjusts sliders (click/drag only).
+- **Solution summary:**
+  - Cleanly reverted `5b6f8004` via `git revert` (`be44d37d`), leaving `modules/nexus/common/SliderRow.qml` completely free of wheel handlers.
+- **Files touched:** `modules/nexus/common/SliderRow.qml`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** `docs/ai-trace.md#t-057` | Commits: `be44d37d` (reverts `5b6f8004`)
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** Ready to push to GitHub when user confirms.
+
 ## [T-056] 2026-12-13 — Horizontal-Only Scroll Adjustment on Nexus `SliderRow` (`orion`)
 - **Requested task:** Allow adjusting Nexus sliders with horizontal scroll (touchpad 2-finger horizontal swipe / horizontal wheel) while keeping vertical scroll dedicated strictly to page scrolling.
 - **Solution summary:**

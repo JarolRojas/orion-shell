@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-057] 2026-12-13 — Remove All Wheel/Scroll Handling from Nexus `SliderRow` (`orion`) {#t-057}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-057]`)
+- **Commits (immutable):** `be44d37d` — `Revert "feat(nexus): allow horizontal-only scroll adjustment on SliderRow"`
+- **Execution:** `agy` clean `git revert` (`5b6f8004`); preserved immutable history.
+- **Technical reasoning & mental model:**
+  - `modules/nexus/common/SliderRow.qml` now uses plain `StyledSlider` (click/drag only) with zero wheel/scroll handlers so scrolling Nexus pages never alters settings.
+
 ## [T-056] 2026-12-13 — Horizontal-Only Scroll Adjustment on Nexus `SliderRow` (`orion`) {#t-056}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-056]`) | **Plan:** `docs/plans/079-horizontal-scroll-on-nexus-sliders.md`
 - **Commits (immutable):** `5b6f8004` — `feat(nexus): allow horizontal-only scroll adjustment on SliderRow`

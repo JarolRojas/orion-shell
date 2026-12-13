@@ -2,6 +2,18 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-044] 2026-12-13 — High-Detail TrueColor ASCII Wallpapers, Gradient-Dissolve Transition & Launcher/Nexus Controls (`orion`)
+- **Requested task:** Convert wallpapers into high-detail TrueColor ASCII art, add a smooth gradient-dissolve transition on all wallpaper changes (from Nexus, Launcher, Random, or ASCII toggle), and make ASCII mode toggleable from both Nexus and the Launcher.
+- **Solution summary:**
+  - Created `tools/ascii-wallpaper.py` (Python 3 + Pillow, zero extra packages): Sobel edge-aware + dense luminance-ramp TrueColor/Mono ASCII renderer with pre-rendered `CaskaydiaCove Nerd Font Mono` glyph masks, atomic PNG output, and instant SHA-1 cache hits in `~/.cache/orion/ascii-wallpapers/`.
+  - Persisted `asciiWallpaper`, `asciiDensity` (`high`), and `asciiColorMode` (`truecolor`) in `services/OrionConfig.qml` and wired automatic cached ASCII generation + `toggleAscii()` IPC in `services/Wallpapers.qml`.
+  - Upgraded `modules/background/Wallpaper.qml` with a feathered horizontal gradient-dissolve wipe (`MultiEffect` mask) + subtle `1.035 -> 1.0` scale settle (`layer.enabled` auto-disabled when idle for 0 GPU overhead).
+  - Added the `ASCII wallpaper` toggle in `modules/nexus/pages/WallpaperAndStyle.qml` and the built-in `Toggle ASCII Wallpaper` action (`>ascii`) in `modules/launcher/services/Actions.qml`.
+- **Files touched:** `tools/ascii-wallpaper.py`, `services/OrionConfig.qml`, `services/Wallpapers.qml`, `modules/background/Wallpaper.qml`, `modules/nexus/pages/WallpaperAndStyle.qml`, `modules/launcher/services/Actions.qml`, `docs/plans/066-ascii-wallpaper-engine.md`, `docs/plans/067-wallpaper-dissolve-and-ascii-ui.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plans: `066`, `067` | `docs/ai-trace.md#t-044` | Commits: `eaffefda`, `a86b762c`
+- **Verification:** `python3 tools/ascii-wallpaper.py` live benchmark (`1920x1080` TrueColor PNG in `1.38s` cold), `./tools/check-gates.sh` (pass: 59 QML, 5 bash, 2 Lua), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors), `qs -c caelestia ipc show` confirms `wallpaper.toggleAscii()`.
+- **Next step:** User tests toggling ASCII mode from Nexus and Launcher (`>ascii`) and switching wallpapers to inspect the gradient-dissolve transition.
+
 ## [T-043] 2026-12-13 — Delete Local Wallpapers in Nexus & Remove Redundant Browse Button (`orion`)
 - **Requested task:** Allow deleting local wallpapers directly from Nexus, and remove the redundant `Browse` button so only `Upload` and `Random` remain.
 - **Solution summary:**

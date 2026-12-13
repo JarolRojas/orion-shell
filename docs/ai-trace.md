@@ -2,6 +2,16 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-044] 2026-12-13 — High-Detail TrueColor ASCII Wallpapers, Gradient-Dissolve Transition & Launcher/Nexus Controls (`orion`) {#t-044}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-044]`) | **Plans:** `docs/plans/066-ascii-wallpaper-engine.md`, `docs/plans/067-wallpaper-dissolve-and-ascii-ui.md`
+- **Commits (immutable):**
+  - `eaffefda` — `feat(wallpaper): add edge-aware ascii wallpaper generator and cached service`
+  - `a86b762c` — `feat(wallpaper): add gradient dissolve transition and ascii controls in nexus and launcher`
+- **Execution:** `Kimi (attempt 2/5, kimi-k3.1-pro)` for Plan 066; `DeepSeek (deepseek-flash)` for Plan 067 (committed `a86b762c`, gates verified green by `agy`, `0` Claude tokens).
+- **Technical reasoning & mental model:**
+  - Keeping `actualCurrent` as the original wallpaper path and exposing `current` as `(OrionConfig.asciiWallpaper && asciiCachePath ? asciiCachePath : actualCurrent)` guarantees toggling ASCII off instantly restores the original without duplicating files in `~/Pictures/Wallpapers/`.
+  - `Wallpaper.qml` disables `layer.enabled` once `revealProgress === 1`, so the `MultiEffect` gradient-wipe mask only uses GPU memory during the ~750 ms transition and costs zero idle resources.
+
 ## [T-043] 2026-12-13 — Delete Local Wallpapers in Nexus & Remove Redundant Browse Button (`orion`) {#t-043}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-043]`) | **Plans:** `docs/plans/064-nexus-delete-wallpaper.md`, `docs/plans/065-remove-browse-wallpaper-button.md`
 - **Commits (immutable):**

@@ -2,6 +2,18 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-039] 2026-12-13 — Session Confirmation Modal & Hibernate Readiness Diagnostic (`orion`)
+- **Requested task:** Add a confirmation modal for every session action (`Log out`, `Shut down`, `Hibernate`, `Reboot`), and for `Hibernate` check if hibernation resume is configured first — showing a diagnostic modal with what is missing and Arch setup steps when incomplete.
+- **Solution summary:**
+  - Created `services/SessionModal.qml` singleton holding confirmation modal state and an unprivileged `Process` check (`busctl CanHibernate`, `/sys/power/resume` + `/proc/cmdline`, `/etc/mkinitcpio.conf`, `swapon`) with `copyGuide()` (`wl-copy`) and `openArchWiki()` (`xdg-open`).
+  - Created `modules/session/ConfirmModal.qml` (`WlrLayer.Overlay`, `WlrKeyboardFocus.Exclusive`) with dimmed backdrop, keyboard shortcuts (`Escape` cancel, `Enter` confirm when unblocked), diagnostic checklist + setup steps when hibernate is not configured, and clean confirmation buttons otherwise.
+  - Wired all 4 buttons in `modules/session/Content.qml` to `SessionModal.requestAction(...)` and instantiated `Session.ConfirmModal {}` in `shell.qml`.
+  - Follow-up fix (`41d216bf`) added missing `qs.components.containers` / `QtQuick.Layouts` imports, `MaterialIcon.fontStyle`, and `RowLayout` footers.
+- **Files touched:** `services/SessionModal.qml`, `modules/session/ConfirmModal.qml`, `modules/session/Content.qml`, `shell.qml`, `docs/plans/057-session-confirm-and-hibernate-modal.md`, `docs/plans/058-fix-session-confirm-modal.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plans: `057`, `058` | `docs/ai-trace.md#t-039` | Commits: `42ddaff5`, `41d216bf`
+- **Verification:** `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User clicks each session button (especially `Hibernate`) to verify the confirmation modal and hibernate diagnostic card live.
+
 ## [T-038] 2026-12-13 — Unfolding Hover Labels on Session Buttons (`orion`)
 - **Requested task:** Add a descriptive label that unfolds horizontally on hover to the right or left of each session button depending on the bar position (`OrionConfig.barOnRight`).
 - **Solution summary:**

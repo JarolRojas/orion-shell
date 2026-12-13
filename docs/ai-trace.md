@@ -2,6 +2,16 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-039] 2026-12-13 — Session Confirmation Modal & Hibernate Readiness Diagnostic (`orion`) {#t-039}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-039]`) | **Plans:** `docs/plans/057-session-confirm-and-hibernate-modal.md`, `docs/plans/058-fix-session-confirm-modal.md`
+- **Commits (immutable):**
+  - `42ddaff5` — `feat(session): add confirmation modal and hibernate readiness check`
+  - `41d216bf` — `fix(session): import containers and fix confirm modal layout`
+- **Execution:** `Kimi (attempt 1/5, kimi-k3.1-pro, 425s)` for Plan 057; `DeepSeek (attempt 1/4, deepseek-flash, 25s)` for Plan 058 follow-up fix (0 Claude tokens).
+- **Technical reasoning & mental model:**
+  - `qmllint` did not flag missing `qs.components.containers` because `StyledWindow` was unresolved; live reload caught `StyledWindow is not a type` immediately, and Plan 058 fixed the import, `MaterialIcon.fontStyle`, `Row` sibling verticalCenter anchor, and `RowLayout` footers.
+  - Separating modal state + hibernate probe into `services/SessionModal.qml` keeps `ConfirmModal.qml` purely visual and prevents the side session drawer from staying open behind the centered overlay.
+
 ## [T-038] 2026-12-13 — Unfolding Hover Labels on Session Buttons (`orion`) {#t-038}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-038]`) | **Plan:** `docs/plans/056-session-button-hover-labels.md`
 - **Commits (immutable):** `1e6a3f39` — `feat(session): add unfolding hover labels to session buttons`

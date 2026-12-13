@@ -15,7 +15,7 @@ StyledRect {
 
     required property var props
     required property ScreenState screenState
-    readonly property real nonAnimHeight: btnLayout.implicitHeight + listOrControls.implicitHeight + layout.spacing + layout.anchors.margins * 2
+    readonly property real nonAnimHeight: layout.implicitHeight + layout.anchors.margins * 2
 
     implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
 
@@ -97,21 +97,36 @@ StyledRect {
                         icon: "screenshot_region"
                         text: Tr.tr("Record region")
                         activeText: Tr.trCtx("Region", "recording mode")
-                        onClicked: Recorder.start(["-r"])
-                    },
-                    MenuItem {
-                        icon: "select_to_speak"
-                        text: Tr.tr("Record fullscreen with sound")
-                        activeText: Tr.trCtx("Fullscreen", "recording mode")
-                        onClicked: Recorder.start(["-s"])
-                    },
-                    MenuItem {
-                        icon: "volume_up"
-                        text: Tr.tr("Record region with sound")
-                        activeText: Tr.trCtx("Region", "recording mode")
-                        onClicked: Recorder.start(["-sr"])
+                        onClicked: Recorder.start(["--region"])
                     }
                 ]
+            }
+        }
+
+        RowLayout {
+            id: audioLayout
+
+            visible: !Recorder.running
+            spacing: Tokens.spacing.medium
+
+            IconTextButton {
+                Layout.fillWidth: true
+                isToggle: true
+                type: IconTextButton.Tonal
+                checked: Recorder.recordSystemAudio
+                icon: Recorder.recordSystemAudio ? "volume_up" : "volume_off"
+                text: Tr.tr("System audio")
+                onClicked: Recorder.recordSystemAudio = !Recorder.recordSystemAudio
+            }
+
+            IconTextButton {
+                Layout.fillWidth: true
+                isToggle: true
+                type: IconTextButton.Tonal
+                checked: Recorder.recordMic
+                icon: Recorder.recordMic ? "mic" : "mic_off"
+                text: Tr.tr("Microphone")
+                onClicked: Recorder.recordMic = !Recorder.recordMic
             }
         }
 

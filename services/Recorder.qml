@@ -10,6 +10,8 @@ Singleton {
     readonly property alias running: props.running
     readonly property alias paused: props.paused
     readonly property alias elapsed: props.elapsed
+    property alias recordSystemAudio: props.recordSystemAudio
+    property alias recordMic: props.recordMic
     property int refCount: 0
     property bool needsStart
     property list<string> startArgs
@@ -17,8 +19,17 @@ Singleton {
     property bool needsPause
 
     function start(extraArgs = []): void {
+        const args = ["--start"];
+
+        if (extraArgs.includes("-r") || extraArgs.includes("--region"))
+            args.push("--region");
+        if (props.recordSystemAudio)
+            args.push("--system-audio");
+        if (props.recordMic)
+            args.push("--mic");
+
         needsStart = true;
-        startArgs = extraArgs;
+        startArgs = args;
         checkProc.running = true;
     }
 
@@ -39,6 +50,9 @@ Singleton {
         property bool paused: false
         property real elapsed: 0 // Might get too large for int
 
+        property bool recordSystemAudio: true
+        property bool recordMic: false
+
         reloadableId: "recorder"
     }
 
@@ -51,14 +65,14 @@ Singleton {
             const running = code === 0;
 
             if (running && root.needsStop) {
-                Quickshell.execDetached(["sh", "-c", "exec caelestia record </dev/null >/dev/null 2>&1"]);
+                Quickshell.execDetached(["bash", Quickshell.shellPath("tools/orion-record.sh"), "--stop"]);
                 props.running = false;
                 props.paused = false;
             } else if (running && root.needsPause) {
-                Quickshell.execDetached(["sh", "-c", "exec caelestia record -p </dev/null >/dev/null 2>&1"]);
+                Quickshell.execDetached(["bash", Quickshell.shellPath("tools/orion-record.sh"), "--pause"]);
                 props.paused = !props.paused;
             } else if (!running && root.needsStart) {
-                commandProc.exec(["sh", "-c", "exec caelestia record \"$@\" </dev/null >/dev/null 2>&1", "_", ...root.startArgs]);
+                commandProc.exec(["bash", Quickshell.shellPath("tools/orion-record.sh"), ...root.startArgs]);
                 props.running = true;
                 props.paused = false;
                 props.elapsed = 0;

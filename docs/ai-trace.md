@@ -2,6 +2,15 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-049] 2026-12-13 — Smooth Monospace-Proportioned "ASCII Painting" Shader Transition (`orion`) {#t-049}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-049]`) | **Plan:** `docs/plans/072-smooth-ascii-paint-shader.md`
+- **Commits (immutable):**
+  - `bb41805e` — `feat(wallpaper): smooth ASCII painting shader transition`
+  - `ef58ba0e` — `build(wallpaper): recompile smooth ascii paint shader qsb`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 29s, 0 Claude tokens)` for `.frag` + QML; `agy` compiled `.frag.qsb` atomically via `tmp -> mv` and reloaded shell.
+- **Technical reasoning & mental model:**
+  - Switching from `96x54` mosaic-quantized cells + hard `step()` flicker to `160x54` tall monospace character cells sampling crisp `qt_TexCoord0` with top-to-bottom `glyphFill` and `smoothstep` + `sin(f*pi)*(1-f)` phosphor glow creates a silky, organic "ASCII being painted" transition over `1350 ms` (`InOutSine`).
+
 ## [T-048] 2026-12-13 — GPU `ShaderEffect` (`.qsb`) Block-Decomposition Wallpaper Wave & WallItem Anchor Fix (`orion`) {#t-048}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-048]`) | **Plan:** `docs/plans/071-claude-gpu-shader-wallpaper-dissolve.md`
 - **Commits (immutable):** `1626fb28` — `feat(wallpaper): replace canvas mask with GPU qsb ShaderEffect block-decomposition wave` (supersedes `9ce8bac0`, `3c683c6e`, `cda8cbf4`)

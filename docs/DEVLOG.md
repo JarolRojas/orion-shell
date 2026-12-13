@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-049] 2026-12-13 — Smooth Monospace-Proportioned "ASCII Painting" Shader Transition (`orion`)
+- **Requested task:** Make the GPU wallpaper transition smoother and feel like ASCII characters being painted across the desktop rather than abrupt flashing mosaic blocks.
+- **Solution summary:**
+  - Refined `assets/shaders/wallpaper_dissolve.frag` (and recompiled `assets/shaders/wallpaper_dissolve.frag.qsb` atomically) to use a fine `160x54` monospace-proportioned character grid, full-screen `[0.0, 0.78]` diagonal + organic radial propagation wave, crisp real-texture sampling with top-to-bottom per-character `glyphFill`, smooth `smoothstep` alpha fade, and a gentle phosphor bell-curve accent highlight (`0.30`).
+  - Updated `modules/background/Wallpaper.qml` to `1350 ms` `Easing.InOutSine` (cleanup timer `1420 ms`).
+- **Files touched:** `assets/shaders/wallpaper_dissolve.frag`, `assets/shaders/wallpaper_dissolve.frag.qsb`, `modules/background/Wallpaper.qml`, `docs/plans/072-smooth-ascii-paint-shader.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/072-smooth-ascii-paint-shader.md` | `docs/ai-trace.md#t-049` | Commits: `bb41805e`, `ef58ba0e`
+- **Verification:** `/usr/lib/qt6/bin/qsb` compile OK, `./tools/check-gates.sh` (pass), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests the smooth ASCII painting wave with `>ascii` and wallpaper switches.
+
 ## [T-048] 2026-12-13 — GPU `ShaderEffect` (`.qsb`) Block-Decomposition Wallpaper Wave & WallItem Anchor Fix (`orion`)
 - **Requested task:** Fix the non-rendering invisible `Canvas` wallpaper animation by moving to a real GPU fragment shader (`ShaderEffect` + compiled `.frag.qsb`) that visibly propagates an organic digital block-decomposition wave across the screen on all wallpaper/ASCII switches.
 - **Solution summary:**

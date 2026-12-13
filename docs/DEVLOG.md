@@ -2,6 +2,15 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-058] 2026-12-13 — Auto-Detect GPU Vendor for VA-API Screen Recording Drivers in `install.sh` (`orion`)
+- **Requested task:** Add VA-API hardware video encoding driver installation to `install.sh` for `gpu-screen-recorder`, detecting GPU vendor dynamically so non-Intel systems don't install Intel drivers.
+- **Solution summary:**
+  - Added `detect_gpu_video_packages()` in `install.sh` inspecting `/sys/class/drm/card*/device/vendor` (Intel `0x8086` -> `intel-media-driver`, AMD `0x1002` -> `mesa`, NVIDIA/VM -> no extra package) and wired detected packages into `install_deps()`.
+- **Files touched:** `install.sh`, `docs/plans/080-install-gpu-vaapi-autodetect.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/080-install-gpu-vaapi-autodetect.md` | `docs/ai-trace.md#t-058` | Commits: `2c283b84`
+- **Verification:** `./tools/check-gates.sh` (pass, `bash -n`), live function test on this MSI hybrid Intel+NVIDIA laptop outputs `intel-media-driver`.
+- **Next step:** User can run `sudo pacman -S intel-media-driver` (or `./install.sh --update --skip-build`) to enable hardware screen recording on this laptop.
+
 ## [T-057] 2026-12-13 — Remove All Wheel/Scroll Handling from Nexus `SliderRow` (`orion`)
 - **Requested task:** Revert horizontal scroll handling on Nexus sliders so neither vertical nor horizontal scroll adjusts sliders (click/drag only).
 - **Solution summary:**

@@ -2,6 +2,13 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-058] 2026-12-13 — Auto-Detect GPU Vendor for VA-API Screen Recording Drivers in `install.sh` (`orion`) {#t-058}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-058]`) | **Plan:** `docs/plans/080-install-gpu-vaapi-autodetect.md`
+- **Commits (immutable):** `2c283b84` — `feat(installer): auto-detect GPU vendor for VA-API screen recording drivers`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 33s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/080-install-gpu-vaapi-autodetect.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - Reading `/sys/class/drm/card*/device/vendor` directly requires zero extra tools (no `pciutils`/`lspci`), deduplicates multi-connector DRM nodes, and cleanly selects `intel-media-driver` on Intel/hybrid GPUs and `mesa` on AMD while staying safe in VMs/containers.
+
 ## [T-057] 2026-12-13 — Remove All Wheel/Scroll Handling from Nexus `SliderRow` (`orion`) {#t-057}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-057]`)
 - **Commits (immutable):** `be44d37d` — `Revert "feat(nexus): allow horizontal-only scroll adjustment on SliderRow"`

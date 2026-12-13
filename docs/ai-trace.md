@@ -2,6 +2,14 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, technical reasoning, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-038] 2026-12-13 — Unfolding Hover Labels on Session Buttons (`orion`) {#t-038}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-038]`) | **Plan:** `docs/plans/056-session-button-hover-labels.md`
+- **Commits (immutable):** `1e6a3f39` — `feat(session): add unfolding hover labels to session buttons`
+- **Execution:** `DeepSeek (attempt 1/4, deepseek-flash, 28s, 0 Claude tokens)` via `./tools/run-coder.sh docs/plans/056-session-button-hover-labels.md --coder deepseek-auto`.
+- **Technical reasoning & mental model:**
+  - `sessionWrapper` only clips when `sidebar.visible`, so `labelPill` inside `SessionButton` renders cleanly outside the session column without altering `button.implicitWidth` or deforming `sessionBg`.
+  - Using `x: OrionConfig.barOnRight ? button.width + gap : -width - gap` with animated `width` (`Anim.FastSpatial`) and `clip: true` smoothly unfolds the label away from the screen edge in both bar orientations while keeping zero dynamic `anchors.left`/`anchors.right` bindings.
+
 ## [T-037] 2026-12-13 — Hide Volume/Brightness OSD While Session Menu Is Open (`orion`) {#t-037}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-037]`) | **Plan:** `docs/plans/055-hide-osd-during-session.md`
 - **Commits (immutable):** `933a137c` — `fix(osd): hide volume and brightness osd while session menu is open`

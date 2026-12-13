@@ -2,6 +2,16 @@
 
 Reverse-chronological record of completed tasks in `~/orion-shell` (fork of `caelestia-dots/shell` v2.5.0, GPL-3.0). Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-038] 2026-12-13 — Unfolding Hover Labels on Session Buttons (`orion`)
+- **Requested task:** Add a descriptive label that unfolds horizontally on hover to the right or left of each session button depending on the bar position (`OrionConfig.barOnRight`).
+- **Solution summary:**
+  - Added `labelText` (`Log out`, `Shut down`, `Hibernate`, `Reboot`) to each `SessionButton` in `modules/session/Content.qml`.
+  - Added an animated unfolding `StyledRect` pill (`labelPill`) inside `SessionButton` positioned strictly via `x:` (no dynamic `anchors.left`/`right`), expanding rightward when `OrionConfig.barOnRight` is true and leftward otherwise.
+- **Files touched:** `modules/session/Content.qml`, `docs/plans/056-session-button-hover-labels.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Traceability:** Plan: `docs/plans/056-session-button-hover-labels.md` | `docs/ai-trace.md#t-038` | Commits: `1e6a3f39`
+- **Verification:** `./tools/check-gates.sh` (pass, including zero dynamic anchors check), `caelestia shell -r -d` (`Configuration Loaded`, 0 log errors).
+- **Next step:** User tests hover labels on both bar positions (left and right).
+
 ## [T-037] 2026-12-13 — Hide Volume/Brightness OSD While Session Menu Is Open (`orion`)
 - **Requested task:** Prevent the volume and brightness OSD sliders from appearing next to the power/session menu when it is open.
 - **Solution summary:**
